@@ -27,6 +27,19 @@ python3 tools/make_board.py --image Image --initrd initramfs.cpio --out board.dt
 إذا كانت الأدوات المحلية تُسمّى `as` و`ld` بدل البادئة الافتراضية، مرّر
 `ARM64_AS=as ARM64_LD=ld` كمتغيري بيئة.
 
+لفحص الجهاز قبل بناء أي شيء أو تنزيل صورة Linux:
+
+```sh
+python3 tools/linux_gate.py --preflight
+```
+
+يفتح الفحص `/dev/kvm` ويستعلم عن إصدار واجهة KVM. يرفض المضيف الافتراضي
+المعروف (بما فيه مختبر TCG)، ويطبع `candidate` إذا كان الجهاز مرشحًا فقط.
+لا تثبت هذه الإشارات أن العتاد فعلي، ولا يثبت فتح الجهاز توفر GICv3؛
+يتطلب الدمج تأكيد مصدر العتاد مع سجل الإقلاع الكامل.
+
+بعد تأكيد العتاد:
+
 ```sh
 python3 tools/linux_gate.py --image /path/to/trusted/arm64/Image --out /tmp/tayf-evidence-run1
 ```

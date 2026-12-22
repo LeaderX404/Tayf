@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import linux_gate
 import linux_tcg_lab
 import make_initramfs
+import native_host
 
 
 def minimal_elf(program_type=1):
@@ -91,9 +92,47 @@ class LinuxGateTests(unittest.TestCase):
         self.assertFalse(linux_tcg_lab.check(b"\n".join(lines[::-1])))
         self.assertFalse(linux_tcg_lab.check(b"\n".join(lines + (markers[5],))))
 
+    def test_emulated_arm_host_is_rejected_before_opening_kvm(self):
+        with patch.object(native_host.platform, "system", return_value="Linux"), \
+             patch.object(native_host.platform, "machine", return_value="aarch64"), \
+             patch.object(native_host, "host_field", side_effect=["linux,dummy-virt", None]), \
+             patch.object(native_host, "detect_vm", return_value=None), \
+             patch.object(native_host.os, "open") as open_kvm:
+            host, reason = native_host.assess()
+            self.assertEqual(host["board_model"], "linux,dummy-virt")
+            self.assertIn("emulated", reason)
+            open_kvm.assert_not_called()
+
+    def test_kvm_device_without_access_is_rejected(self):
+        with patch.object(native_host.platform, "system", return_value="Linux"), \
+             patch.object(native_host.platform, "machine", return_value="aarch64"), \
+             patch.object(native_host, "host_field", return_value="Example GICv3 Board"), \
+             patch.object(native_host, "detect_vm", return_value="none"), \
+             patch.object(native_host, "KVM", Path("/dev/null")), \
+             patch.object(native_host.os, "open", side_effect=PermissionError(13, "Denied")):
+            _, reason = native_host.assess()
+            self.assertIn("Denied", reason)
+
+    def test_version_ioctl_is_required_and_closes_fd(self):
+        with patch.object(native_host.platform, "system", return_value="Linux"), \
+             patch.object(native_host.platform, "machine", return_value="aarch64"), \
+             patch.object(native_host, "host_field", return_value="Example GICv3 Board"), \
+             patch.object(native_host, "detect_vm", return_value="none"), \
+             patch.object(native_host, "KVM", Path("/dev/null")), \
+             patch("fcntl.ioctl", return_value=12) as ioctl, \
+             patch.object(native_host.os, "close", wraps=os.close) as close:
+            host, reason = native_host.assess()
+            self.assertIsNone(reason)
+            self.assertEqual(host["kvm_api_version"], 12)
+            fd = ioctl.call_args.args[0]
+            ioctl.assert_called_once_with(fd, native_host.KVM_GET_API_VERSION, 0)
+            close.assert_called_once_with(fd)
+        with self.assertRaises(OSError):
+            os.fstat(fd)
+
     def test_unsupported_host_cannot_boot_or_pass(self):
         with tempfile.TemporaryDirectory() as tmp, \
-             patch.object(linux_gate.platform, "machine", return_value="x86_64"), \
+             patch.object(native_host.platform, "machine", return_value="x86_64"), \
              patch.object(linux_gate.subprocess, "run") as run:
             out = Path(tmp) / "evidence"
             self.assertEqual(linux_gate.run_gate(Path("/missing-image"), out), 77)

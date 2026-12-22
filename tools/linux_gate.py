@@ -4,12 +4,11 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
-import os
 from pathlib import Path
-import platform
-import stat
 import subprocess
 import sys
+
+import native_host
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = b"TAYF_LINUX_OK"
@@ -37,8 +36,8 @@ def require_clean():
 
 def run_gate(image, out):
     out.mkdir(mode=0o700)
-    receipt = {"schema": 1, "status": "error", "utc": datetime.now(timezone.utc).isoformat(),
-               "host": {"machine": platform.machine(), "kernel": platform.release()},
+    receipt = {"schema": 2, "status": "error", "utc": datetime.now(timezone.utc).isoformat(),
+               "host": {},
                "steps": {}, "sha256": {}}
 
     def step(name, command, timeout):
@@ -56,12 +55,9 @@ def run_gate(image, out):
 
     rc = 1
     try:
-        if platform.system() != "Linux" or receipt["host"]["machine"] != "aarch64":
-            raise NotImplementedError("requires a native Linux aarch64 host")
-        kvm = Path("/dev/kvm")
-        if (not kvm.exists() or not stat.S_ISCHR(kvm.stat().st_mode)
-                or not os.access(kvm, os.R_OK | os.W_OK)):
-            raise NotImplementedError("requires read/write access to /dev/kvm")
+        receipt["host"], blocked = native_host.assess()
+        if blocked:
+            raise NotImplementedError(blocked)
         receipt["commit"] = require_clean()
         initrd = out / "initramfs.cpio"
         board = out / "board.dtb"
@@ -103,9 +99,20 @@ def run_gate(image, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--image", required=True, type=Path)
-    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--preflight", action="store_true",
+                        help="inspect host readiness without building or starting a guest")
+    parser.add_argument("--image", type=Path)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.preflight:
+        if args.image is not None or args.out is not None:
+            parser.error("--preflight cannot be combined with --image or --out")
+        host, blocked = native_host.assess()
+        print(json.dumps({"status": "skipped" if blocked else "candidate",
+                          "host": host, "reason": blocked}, indent=2, sort_keys=True))
+        return 77 if blocked else 0
+    if args.image is None or args.out is None:
+        parser.error("--image and --out are required unless using --preflight")
     try:
         out = args.out.resolve()
         if out.is_relative_to(ROOT) and not out.is_relative_to(ROOT / "build"):
