@@ -18,7 +18,7 @@ _start:
     movk x0, #0xfee1, lsl #16      // LINUX_REBOOT_MAGIC1
     movz x1, #0x1969
     movk x1, #0x2812, lsl #16      // LINUX_REBOOT_MAGIC2
-    movz x2, #0xcdef
+    movz x2, #0xfedc
     movk x2, #0x4321, lsl #16      // LINUX_REBOOT_CMD_POWER_OFF
     mov x3, #0
     mov x8, #142                   // reboot()
