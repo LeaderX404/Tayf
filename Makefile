@@ -5,13 +5,16 @@ WARNINGS := -std=c11 -Wall -Wextra -Wpedantic -Werror
 all: build/tayf
 build:
 	mkdir -p $@
-build/tayf: src/tayf.c src/boot_plan.c src/boot_plan.h src/guest.h | build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) src/tayf.c src/boot_plan.c $(LDFLAGS) -o $@
+build/tayf: src/tayf.c src/boot_plan.c src/boot_plan.h src/guest.h src/uart.h src/uart.c | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) src/tayf.c src/boot_plan.c src/uart.c $(LDFLAGS) -o $@
 build/test-guest: tests/test_guest.c src/guest.h | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) tests/test_guest.c $(LDFLAGS) -o $@
 build/test-stage: tests/test_stage.c src/boot_plan.c src/boot_plan.h | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) tests/test_stage.c src/boot_plan.c $(LDFLAGS) -o $@
-test: build/tayf build/test-guest build/test-stage
+build/test-uart: tests/test_uart.c src/uart.c src/uart.h | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) tests/test_uart.c src/uart.c $(LDFLAGS) -o $@
+test: build/tayf build/test-guest build/test-stage build/test-uart
+	./build/test-uart
 	./build/test-guest
 	sh tests/test_cli.sh
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_boot_plan.py
@@ -19,4 +22,4 @@ test: build/tayf build/test-guest build/test-stage
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf build/test-guest build/test-stage
+	rm -f build/tayf build/test-guest build/test-stage build/test-uart

@@ -1,4 +1,4 @@
-#define _POSIX_C_SOURCE 200809L
+#define _GNU_SOURCE
 #include "boot_plan.h"
 
 #include <errno.h>
@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 #define RAM_BASE UINT64_C(0x40000000)
@@ -174,8 +175,10 @@ static int prepare(const char *image, const char *dtb, const char *initrd,
         status = print_plan(in, &l);
         goto done;
     }
-    ram = calloc(1, (size_t)RAM_BYTES);
-    if (!ram) {
+    ram = mmap(NULL, (size_t)RAM_BYTES, PROT_READ | PROT_WRITE,
+               MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (ram == MAP_FAILED) {
+        ram = NULL;
         perror("guest RAM allocation");
         goto done;
     }
@@ -195,7 +198,7 @@ static int prepare(const char *image, const char *dtb, const char *initrd,
     ram = NULL;
     status = 0;
 done:
-    free(ram);
+    if (ram) munmap(ram, (size_t)RAM_BYTES);
     for (size_t i = 0; i < 3; ++i)
         if (in[i].fd >= 0) close(in[i].fd);
     return status;
@@ -215,6 +218,6 @@ int tayf_boot_stage(const char *image, const char *dtb, const char *initrd,
 
 void tayf_boot_dispose(struct tayf_staged_boot *boot)
 {
-    free(boot->ram);
+    if (boot->ram) munmap(boot->ram, boot->ram_bytes);
     *boot = (struct tayf_staged_boot){0};
 }
