@@ -1,0 +1,9 @@
+{
+  "schema": "nasij.declaration.v1",
+  "id": "tayf",
+  "kind": "system",
+  "status": "planned",
+  "provides": [],
+  "requires": [],
+  "proof_path": "README.md"
+}
