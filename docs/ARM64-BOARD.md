@@ -55,3 +55,7 @@ python3 tools/linux_gate.py --image /path/to/trusted/arm64/Image --out /tmp/tayf
 SHA-256 للصورة: `0c57da85c644612106cba32d3528151c73b752ad72eb0f20b898f677406e5e65`  
 SHA-256 لملف initramfs: `b5c05b718b652eecde58eb4e548263d8716d5a3c5a8f4f634f2d22ad9f42517f`  
 SHA-256 لسجل إقلاع TCG المرجعي: `377e344f61283ade74e9a38e3429d97ac92eed5231ab9840419820c4ce34b9e8`
+
+أثبت [الاختبار المتداخل](validation/ARM64-NESTED-TCG.md) أيضًا إقلاع Debian
+داخل طيف عبر KVM على مضيف ARM64 مُحاكى بالكامل. هذه نتيجة وظيفية منفصلة
+وليست اجتيازًا لشرط العتاد الأصلي.

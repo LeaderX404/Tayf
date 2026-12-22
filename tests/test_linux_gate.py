@@ -12,6 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import linux_gate
+import linux_tcg_lab
 import make_initramfs
 
 
@@ -80,6 +81,15 @@ class LinuxGateTests(unittest.TestCase):
             self.assertEqual(linux_gate.marker_count(log), 0)
         self.assertEqual(linux_gate.marker_count(b"console\r\nTAYF_LINUX_OK\r\n"), 1)
         self.assertEqual(linux_gate.marker_count(b"TAYF_LINUX_OK\nTAYF_LINUX_OK\n"), 2)
+
+    def test_nested_log_requires_order_and_inner_poweroff(self):
+        markers = linux_tcg_lab.EXPECTED
+        boot = b"[time] reboot: Power down"
+        lines = markers[:6] + (boot,) + markers[6:]
+        self.assertTrue(linux_tcg_lab.check(b"\n".join(lines)))
+        self.assertFalse(linux_tcg_lab.check(b"\n".join(markers + (boot,))))
+        self.assertFalse(linux_tcg_lab.check(b"\n".join(lines[::-1])))
+        self.assertFalse(linux_tcg_lab.check(b"\n".join(lines + (markers[5],))))
 
     def test_unsupported_host_cannot_boot_or_pass(self):
         with tempfile.TemporaryDirectory() as tmp, \
