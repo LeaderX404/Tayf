@@ -50,6 +50,23 @@ class BootPlanner(unittest.TestCase):
         self.assertEqual(plan["initrd_end"], "0x40600004")
         self.assertNotIn("initrd_start", self.accept())
 
+    def test_stage_copies_real_bytes_and_keeps_zero_fill(self):
+        self.img.write_bytes(header() + b"tail")
+        for extra in ([], [self.initrd]):
+            p = subprocess.run(["./build/test-stage", self.img, self.dtb, *extra],
+                               capture_output=True, text=True, timeout=3)
+            self.assertEqual((p.returncode, p.stdout, p.stderr), (0, "", ""))
+            p = subprocess.run(["./build/tayf", "stage", self.img, self.dtb, *extra],
+                               capture_output=True, text=True, timeout=3)
+            self.assertEqual((p.returncode, p.stdout, p.stderr), (0, "TAYF_FILES_STAGED\n", ""))
+
+    def test_stage_invalid_layout_is_not_reported_as_success(self):
+        self.dtb.write_bytes(fdt(strings_bytes=9))
+        p = subprocess.run(["./build/tayf", "stage", self.img, self.dtb, self.initrd],
+                           capture_output=True, text=True, timeout=3)
+        self.assertEqual((p.returncode, p.stdout), (1, ""))
+        self.assertIn("invalid DTB", p.stderr)
+
     def test_padded_image_reserves_file_extent(self):
         with self.img.open("r+b") as stream:
             stream.truncate(0x410000)

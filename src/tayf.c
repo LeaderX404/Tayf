@@ -153,7 +153,14 @@ int main(int argc, char **argv)
     if (argc == 2 && strcmp(argv[1], "smoke") == 0) return kvm_entry(1);
     if ((argc == 4 || argc == 5) && strcmp(argv[1], "plan") == 0)
         return tayf_boot_plan(argv[2], argv[3], argc == 5 ? argv[4] : NULL);
-    fputs("usage: tayf {probe|smoke|plan Image board.dtb [initrd]}\n", argc == 2 &&
+    if ((argc == 4 || argc == 5) && strcmp(argv[1], "stage") == 0) {
+        struct tayf_staged_boot boot;
+        int rc = tayf_boot_stage(argv[2], argv[3], argc == 5 ? argv[4] : NULL, &boot);
+        if (rc) return rc;
+        tayf_boot_dispose(&boot);
+        return puts("TAYF_FILES_STAGED") == EOF || fflush(stdout) != 0;
+    }
+    fputs("usage: tayf {probe|smoke} or tayf {plan|stage} Image board.dtb [initrd]\n", argc == 2 &&
           strcmp(argv[1], "--help") == 0 ? stdout : stderr);
     return argc == 2 && strcmp(argv[1], "--help") == 0 ? 0 : 2;
 }
