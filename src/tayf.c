@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <string.h>
+#include "boot_plan.h"
 
 #if defined(__linux__) && defined(__aarch64__)
 #include <errno.h>
@@ -150,7 +151,9 @@ int main(int argc, char **argv)
 {
     if (argc == 2 && strcmp(argv[1], "probe") == 0) return kvm_entry(0);
     if (argc == 2 && strcmp(argv[1], "smoke") == 0) return kvm_entry(1);
-    fputs("usage: tayf {probe|smoke}\n", argc == 2 &&
+    if ((argc == 4 || argc == 5) && strcmp(argv[1], "plan") == 0)
+        return tayf_boot_plan(argv[2], argv[3], argc == 5 ? argv[4] : NULL);
+    fputs("usage: tayf {probe|smoke|plan Image board.dtb [initrd]}\n", argc == 2 &&
           strcmp(argv[1], "--help") == 0 ? stdout : stderr);
     return argc == 2 && strcmp(argv[1], "--help") == 0 ? 0 : 2;
 }
