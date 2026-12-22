@@ -1,5 +1,7 @@
 CC ?= cc
 CFLAGS ?= -O2
+ARM64_AS ?= aarch64-linux-gnu-as
+ARM64_LD ?= aarch64-linux-gnu-ld
 WARNINGS := -std=c11 -Wall -Wextra -Wpedantic -Werror
 .PHONY: all test test-arm64 clean
 all: build/tayf
@@ -13,13 +15,18 @@ build/test-stage: tests/test_stage.c src/boot_plan.c src/boot_plan.h | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) tests/test_stage.c src/boot_plan.c $(LDFLAGS) -o $@
 build/test-uart: tests/test_uart.c src/uart.c src/uart.h | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) tests/test_uart.c src/uart.c $(LDFLAGS) -o $@
+build/arm64-init.o: tests/fixtures/arm64-init.S | build
+	$(ARM64_AS) -o $@ $<
+build/arm64-init: build/arm64-init.o
+	$(ARM64_LD) -static -no-pie --build-id=none -o $@ $<
 test: build/tayf build/test-guest build/test-stage build/test-uart
 	./build/test-uart
 	./build/test-guest
 	sh tests/test_cli.sh
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_boot_plan.py
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_board.py
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_linux_gate.py
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf build/test-guest build/test-stage build/test-uart
+	rm -f build/tayf build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
