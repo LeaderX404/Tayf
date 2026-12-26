@@ -10,10 +10,12 @@ import json
 from pathlib import Path
 from .x86_boot import Machine as BootMachine, Segment, MAX_IMAGE, RAM_SIZE
 from .rv32 import Trap, sx
+from .legacy_timer import Timer
 
 MASK = 0xFFFFFFFF
 PG, WP, PE = 1 << 31, 1 << 16, 1
 MAX_STEPS = 200_000
+MAX_VIRTUAL_STEPS = 50_000_000
 
 
 @dataclass(frozen=True)
@@ -38,6 +40,9 @@ class Machine(BootMachine):
         self.page_faults = []
         self.user_writes = []
         self.software_interrupts = 0
+        self.timer = Timer()
+        self.timer_trace = []
+        self.batched_iterations = 0
 
     def phys_write(self, address, size, value):
         if not 0 <= address <= RAM_SIZE - size:
@@ -301,6 +306,14 @@ class Machine(BootMachine):
     def step(self):
         if self.halted:
             return
+        self.timer.update(self.steps)
+        if self.interrupts and self.timer.ready():
+            if len(self.timer_trace)>=4096:
+                raise Trap("IRQ trace budget")
+            self.timer_trace.append((self.cpl,self.cr3,self.ip))
+            self.irq(self.timer.accept(),self.ip)
+            self.steps+=1
+            return
         start=self.ip
         try:
             self.execute()
@@ -365,17 +378,21 @@ class Machine(BootMachine):
                     raise Trap("unsupported MOV group")
                 self.assign(d,width,self.fetch(width//8))
             elif opcode==0xC1:
-                if kind!=5:
+                if kind not in (4,5):
                     raise Trap("unsupported shift")
                 count=self.fetch()&31
                 val=self.operand(d,width)
                 if count:
-                    self.carry=bool((val>>(count-1))&1)
-                    val>>=count
+                    if kind==4:
+                        self.carry=bool((val>>(width-count))&1) if count<=width else False
+                        val=(val<<count)&((1<<width)-1)
+                    else:
+                        self.carry=bool((val>>(count-1))&1)
+                        val>>=count
                     self.zero=val==0
                     self.assign(d,width,val)
             else:
-                op=({0:"add",1:"or",7:"cmp"}.get(kind) if opcode!=0xF6
+                op=({0:"add",1:"or",6:"xor",7:"cmp"}.get(kind) if opcode!=0xF6
                     else "test" if kind==0 else None)
                 val=sx(self.fetch(),8) if opcode==0x83 else self.fetch(width//8)
                 result=self.alu(op,self.operand(d,width),val,width)
@@ -387,9 +404,13 @@ class Machine(BootMachine):
             val=self.alu(op,self.get(0,width),self.fetch(width//8),width)
             if op not in ("cmp","test"):
                 self.put(0,width,val)
-        elif opcode==0xA1:
+        elif opcode in (0xA1,0xA3):
             offset=self.fetch(4 if wide else 2)
-            self.put(0,bits,self.mem_read(self.linear(3,offset,bits//8),bits//8))
+            address=self.linear(3,offset,bits//8)
+            if opcode==0xA1:
+                self.put(0,bits,self.mem_read(address,bits//8))
+            else:
+                self.mem_write(address,bits//8,self.get(0,bits))
         elif opcode==0x0F:
             op=self.fetch()
             if 0x80<=op<=0x8F:
@@ -503,13 +524,16 @@ class Machine(BootMachine):
                 if rep:
                     self.put(1,addr_bits,self.get(1,addr_bits)-1)
             self.rep_elements+=count
-        elif opcode in (0xEC,0xEE):
+        elif opcode in (0xE6,0xEC,0xEE):
             if self.cpl:
                 raise Trap("user I/O unsupported")
+            port=self.fetch() if opcode==0xE6 else self.get(2,16)
             if opcode==0xEC:
-                self.put(0,8,self.uart.read(self.get(2,16)))
+                self.put(0,8,self.uart.read(port))
+            elif port in (0x20,0x21,0xA0,0xA1,0x40,0x43):
+                self.timer.write(port,self.get(0,8),self.steps)
             else:
-                self.uart.write(self.get(2,16),self.get(0,8))
+                self.uart.write(port,self.get(0,8))
         elif 0x48<=opcode<=0x4F:
             reg=opcode-0x48
             self.put(reg,bits,self.get(reg,bits)-1)
@@ -542,13 +566,52 @@ class Machine(BootMachine):
         else:
             raise Trap(f"unsupported x86 opcode {opcode:#x}")
 
+    def batch_dec_jnz(self,remaining):
+        """Exact shortcut for DEC ECX; JNZ back to DEC (32-bit near form).
+
+        No external effects except flags/ECX/EIP. Do not cross an IRQ boundary,
+        a page boundary, or an instruction budget. Live step() never batches.
+        """
+        if self.cpl!=3 or not self.segments[1].wide or not 2<=self.regs[1]<=MASK or remaining<2:
+            return False
+        if self.ip&4095>4089 or self.ip+6>self.segments[1].limit:
+            return False
+        try:
+            address=self.linear(1,self.ip,7)
+            if address&4095>4089:
+                return False
+            if self.mem_read(address,7)!=int.from_bytes(b"\x49\x0f\x85\xf9\xff\xff\xff","little"):
+                return False
+        except (PageFault,Trap):
+            return False
+        self.timer.update(self.steps)
+        if self.interrupts and self.timer.ready():
+            return False
+        limit=remaining
+        if self.timer.next_tick is not None:
+            limit=min(limit,self.timer.next_tick-self.steps)
+        n=min(self.regs[1],limit//2)
+        if n<2:
+            return False
+        self.regs[1]-=n
+        self.zero=self.regs[1]==0
+        if self.zero:
+            self.ip+=7
+        self.steps+=2*n
+        self.batched_iterations+=n
+        return True
+
     def run(self,budget=MAX_STEPS):
-        if type(budget) is not int or not 1<=budget<=MAX_STEPS:
+        if type(budget) is not int or not 1<=budget<=MAX_VIRTUAL_STEPS:
             raise ValueError("invalid IA-32 budget")
-        for _ in range(budget):
-            if self.halted:
-                return bytes(self.uart.output)
-            self.step()
+        deadline=self.steps+budget
+        dispatches=0
+        while not self.halted and self.steps<deadline:
+            if dispatches>=MAX_STEPS:
+                raise Trap("IA-32 host dispatch budget")
+            if not self.batch_dec_jnz(deadline-self.steps):
+                self.step()
+            dispatches+=1
         if not self.halted:
             raise Trap("IA-32 instruction budget")
         return bytes(self.uart.output)
@@ -564,11 +627,12 @@ class Machine(BootMachine):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image",type=Path)
+    parser.add_argument("--budget",type=int,default=MAX_STEPS)
     args=parser.parse_args()
     with args.image.open("rb") as f:
         machine=Machine(f.read(MAX_IMAGE+1))
-    machine.run()
-    print(json.dumps(machine.report(),sort_keys=True))
+    machine.run(args.budget)
+    print(json.dumps({**machine.report(),"timer_trace":machine.timer_trace,"batched_iterations":machine.batched_iterations},sort_keys=True))
 
 
 if __name__=="__main__":

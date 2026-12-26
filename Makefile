@@ -30,6 +30,7 @@ test: build/tayf build/test-guest build/test-stage build/test-uart
 	$(MAKE) test-isa
 	$(MAKE) test-sovereign
 	$(MAKE) test-u4
+	$(MAKE) test-u5
 test-universal:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_universal.py
 test-burhan:
@@ -59,3 +60,14 @@ test-arm64: test
 	sh tests/test_arm64.sh
 clean:
 	rm -f build/tayf build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
+
+.PHONY: test-u5 test-k2 test-live
+test-u5:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_u5.py
+test-k2:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/k2_gate.py --seed "$(BURHAN_SEED)" --rukn-root "$(RUKN_ROOT)"
+test-live:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/live_gate.py --seed "$(BURHAN_SEED)" --image "$(RUKN_K2_IMAGE)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)"
+.PHONY: test-accelerators-u5
+test-accelerators-u5:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/accelerator_u5_gate.py --seed "$(BURHAN_SEED)"

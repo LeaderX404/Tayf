@@ -1,0 +1,38 @@
+استورد "بروتوكول.burhan"
+دالة تحقق(شرط، وصف)
+    إن ليس شرط
+        ارفض("Tayf live: " + وصف)
+    نهاية
+نهاية
+دالة اطلب(م، رقم، أمر، خصائص)
+    تحقق(مرصاد_أرسل(م، {"type": "request"، "seq": رقم، "command": أمر، "arguments": خصائص})، "send")
+    اجعل رد = مرصاد_استقبل(م)
+    تحقق(رد != لاشيء و رد["type"] == "response" و رد["request_seq"] == رقم و رد["success"]، أمر)
+    أرجع رد["body"]
+نهاية
+دالة حدث(م، اسمها)
+    اجعل رد = مرصاد_استقبل(م)
+    تحقق(رد != لاشيء و رد["type"] == "event" و رد["event"] == اسمها، اسمها)
+نهاية
+اجعل م = شبكة_اتصل(حاول_عد(لينكس_وسيط(1)))
+تحقق(م >= 0، "connect")
+اطلب(م، 1، "initialize"، {})
+اطلب(م، 2، "launch"، {"program": "rukn"، "token": لينكس_وسيط(2)})
+حدث(م، "initialized")
+اطلب(م، 3، "configurationDone"، {})
+حدث(م، "stopped")
+اجعل قبل = اطلب(م، 4، "variables"، {"variablesReference": 1})["variables"]
+تحقق(قبل[0]["name"] == "eip" و قبل[3]["value"] == "0"، "entry")
+اطلب(م، 5، "next"، {"threadId": 1})
+حدث(م، "stopped")
+اجعل بعد = اطلب(م، 6، "variables"، {"variablesReference": 1})["variables"]
+تحقق(بعد[0]["value"] != قبل[0]["value"] و بعد[3]["value"] == "1"، "actual step")
+اطلب(م، 7، "next"، {"threadId": 1})
+حدث(م، "stopped")
+اجعل آخر = اطلب(م، 8، "variables"، {"variablesReference": 1})["variables"]
+تحقق(آخر[3]["value"] == "2"، "second step")
+اطلب(م، 9، "continue"، {"threadId": 1})
+حدث(م، "terminated")
+اطلب(م، 10، "disconnect"، {})
+شبكة_أغلق(م)
+اطبع_سطر "MIRSAD LIVE DAP PASS"
