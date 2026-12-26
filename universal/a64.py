@@ -57,8 +57,37 @@ class Machine:
                 self.sp = val
             else:
                 self.x[rd] = val
-        elif w & 0xFC000000 == 0x14000000:  # B
+        elif w & 0x7C000000 == 0x14000000:  # B / BL
+            if sf:
+                self.x[30] = nxt
             nxt = (self.pc + sx(w & 0x03FFFFFF, 26) * 4) & MASK64
+        elif w & 0x7E000000 == 0x34000000:  # CBZ / CBNZ
+            nonzero = bool(self.reg(rd) & mask)
+            if nonzero == bool(w & (1 << 24)):
+                nxt = (self.pc + sx((w >> 5) & 0x7FFFF, 19) * 4) & MASK64
+        elif w & 0xFFFFFC1F in (0xD61F0000, 0xD63F0000, 0xD65F0000):  # BR/BLR/RET
+            rn = (w >> 5) & 31
+            nxt = self.reg(rn)
+            if nxt & 3:
+                raise Trap("A64 misaligned branch target")
+            if w & 0xFFFFFC1F == 0xD63F0000:
+                self.x[30] = (self.pc + 4) & MASK64
+        elif w & 0x3F200000 == 0x0B000000:  # ADD/SUB shifted register, no flags
+            rn, rm = (w >> 5) & 31, (w >> 16) & 31
+            shift, amount = (w >> 22) & 3, (w >> 10) & 63
+            width = 64 if sf else 32
+            if shift == 3 or amount >= width:
+                raise Trap("A64 invalid register shift")
+            rhs = self.reg(rm) & mask
+            if shift == 0:
+                rhs <<= amount
+            elif shift == 1:
+                rhs >>= amount
+            else:
+                rhs = sx(rhs, width) >> amount
+            lhs = self.reg(rn) & mask
+            if rd != 31:
+                self.x[rd] = (lhs - rhs if w & (1 << 30) else lhs + rhs) & mask
         elif w & 0xFFC00000 == 0x39000000:  # STRB unsigned offset
             rn = (w >> 5) & 31
             addr = (self.reg(rn, sp=True) + ((w >> 10) & 0xFFF)) & MASK64

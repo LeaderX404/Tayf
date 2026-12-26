@@ -1,4 +1,4 @@
-"""Bounded functional RV32I v2.1 user-mode interpreter (not a Linux kernel VM)."""
+"""Bounded functional RV32I v2.1 / optional M v2.0 user-mode interpreter (not a Linux kernel VM)."""
 from dataclasses import dataclass
 import argparse
 import struct
@@ -33,7 +33,28 @@ class Effect:
     syscall: bool = False
 
 
-def decode(word, pc, regs, load):
+def muldiv(f3, a, b):
+    """RV32M v2.0: integer-only arithmetic, including all corner cases."""
+    sa, sb = sx(a, 32), sx(b, 32)
+    if f3 == 0:
+        return a * b
+    if f3 == 1:
+        return (sa * sb) >> 32
+    if f3 == 2:
+        return (sa * b) >> 32
+    if f3 == 3:
+        return (a * b) >> 32
+    if b == 0:
+        return MASK if f3 in (4, 5) else a
+    if f3 in (5, 7):
+        return a // b if f3 == 5 else a % b
+    q = abs(sa) // abs(sb)
+    if (sa < 0) != (sb < 0):
+        q = -q
+    return q if f3 == 4 else sa - q * sb
+
+
+def decode(word, pc, regs, load, *, enable_m=False):
     """Decode and calculate one architectural transition; writes are deferred."""
     op, rd, f3 = word & 127, (word >> 7) & 31, (word >> 12) & 7
     r1, r2, f7 = (word >> 15) & 31, (word >> 20) & 31, word >> 25
@@ -85,6 +106,10 @@ def decode(word, pc, regs, load):
             raise Trap("misaligned store")
         store = (address, width, b & ((1 << (8 * width)) - 1))
         rd = 0
+    elif op == 0x33 and f7 == 1:
+        if not enable_m:
+            illegal()
+        value = muldiv(f3, a, b)
     elif op == 0x13 or op == 0x33:
         immediate = op == 0x13
         rhs = imm & MASK if immediate else b
@@ -203,10 +228,11 @@ def load_elf(blob):
 
 
 class Machine:
-    def __init__(self, blob, stdin=b""):
+    def __init__(self, blob, stdin=b"", *, enable_m=False):
         if len(stdin) > MAX_IO:
             raise Trap("stdin budget")
         self.pc, self.memory = load_elf(blob)
+        self.enable_m = enable_m
         self.regs = [0] * 32
         self.regs[2] = STACK_TOP
         self.stdin, self.input_pos = bytes(stdin), 0
@@ -222,7 +248,7 @@ class Machine:
         if self.pc & 3:
             raise Trap("misaligned fetch")
         word = int.from_bytes(self.memory.read(self.pc, 4, X), "little")
-        effect = decode(word, self.pc, self.regs, self.memory.load)
+        effect = decode(word, self.pc, self.regs, self.memory.load, enable_m=self.enable_m)
         if effect.store:
             addr, width, value = effect.store
             self.memory.write(addr, value.to_bytes(width, "little"))
@@ -269,6 +295,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("elf", type=Path)
     parser.add_argument("--stdin", type=Path)
+    parser.add_argument("--isa", choices=("rv32i", "rv32im"), default="rv32i")
     parser.add_argument("--steps", type=int, default=MAX_STEPS)
     args = parser.parse_args()
     try:
@@ -278,7 +305,7 @@ def main():
         if args.stdin:
             with args.stdin.open("rb") as f:
                 data = f.read(MAX_IO + 1)
-        status, out, err = Machine(blob, data).run(args.steps)
+        status, out, err = Machine(blob, data, enable_m=args.isa == "rv32im").run(args.steps)
     except (Trap, ValueError, OSError) as exc:
         print(f"tayf-rv32: {exc}", file=sys.stderr)
         return 125
