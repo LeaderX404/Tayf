@@ -5,12 +5,12 @@
 | المكوّن | الموجود بحسب المصدر المثبت | الاستفادة في طيف |
 | --- | --- | --- |
 | [برهان](https://github.com/LeaderX404/Burhan/tree/cdadecf1bc124ecdddf6f28470899af624535706) | مترجم Linux x86-64 ذاتي الاستضافة | U0: مرجع حسابي مستقل مكتوب ببرهان، يُترجم ويُقارن مع المحاكاة. لاحقًا وصف النماذج وعقودها. |
-| [Burhan-DB](https://github.com/LeaderX404/Burhan-DB/tree/67a944fd2d78a6e790fe6dea304d8221963f02a5) | دفتر أدلة وفروع وإجابات معرفية موثقة | U3/U6: موصل أدلة مستقل لاحقًا وفق عقد L0/L1؛ لا نخلط مجهولاً بباطل أو توقيعًا بحقيقة. |
-| [مَعْزَل](https://github.com/LeaderX404/Mazal/tree/238c90476c2c93d68b0beaea12a4a2b46a4ae095cabbca80328c7eb28dfaf2ae) | مشغل Wasm مقيد على Linux x86-64 | مرشح لعزل نماذج Wasm الخارجية؛ ليس عزلًا لضيف KVM، ويتطلب تأهيل موصل وحدود زمن وذاكرة. |
-| [رُكن](https://github.com/LeaderX404/Rukn-OS/tree/446f5852a43443fbe21ea360aee68b5d60eb15c1) | شاهد BIOS/i386 وتجربة عزل عمليات K1 | ضيف مرجعي U3: نجح قطاع K0 الحقيقي على نموذج x86 محدود؛ K1 لا يزال خارج النطاق. |
-| [مِرصاد](https://github.com/LeaderX404/Mirsad/tree/5d24f0ffddf02aa593ddd8cfe4639d8f73ba33b7) | DAP لنطاق محدود من برامج برهان | مرشح لواجهة التصحيح بعد تعريف بروتوكول حالة طيف؛ لا يدعم تصحيح VM حاليًا. |
-| [إكسير](https://github.com/LeaderX404/Iksir/tree/d39b7d645ea425eed5dee797ba7d229392c353fe) | مسار استدلال آلي | U3: مدخلات اختبار Q8 من gemv_bench.rs المثبت، parity مع برهان على GPU/NPU؛ لا تنفيذ Rust ولا مساس بمعيار إكسير الألماسي. |
-| [رقيم / VALCRYPTIA](https://github.com/LeaderX404/valcryptia/tree/51183d4d5df48c7b15e0704677a40abce5f6b32d) | واجهة تدفق وأحداث وصلاحيات وكيل | عرض حالات المحاكاة والتجارب من بيانات حقيقية فقط، بعد تعريف API ومصادقة. |
+| [Burhan-DB](https://github.com/LeaderX404/Burhan-DB/tree/67a944fd2d78a6e790fe6dea304d8221963f02a5) | دفتر أدلة وفروع وإجابات معرفية موثقة | U4: موصل L0 محلي فعلي ولقطة خمس عقد مرتبطة ببصمة تقرير K1؛ لا نخلط مجهولاً بباطل أو توقيعًا بحقيقة. |
+| [مَعْزَل](https://github.com/LeaderX404/Mazal/tree/238c90476c2c93d68b0beaea12a4a2b46a4ae095cabbca80328c7eb28dfaf2ae) | مشغل Wasm مقيد على Linux x86-64 | U4: run/verify فعلي لوحدة Wasm المثبتة؛ رفض عبث الخرج. ليس عزل ضيف KVM أو محرك طيف. |
+| [رُكن](https://github.com/LeaderX404/Rukn-OS/tree/446f5852a43443fbe21ea360aee68b5d60eb15c1) | شاهد BIOS/i386 وتجربة عزل عمليات K1 | U4: إقلاع K1 الحقيقي في fault/normal واجتياز المدقق الأصلي؛ K2+ خارج النطاق. |
+| [مِرصاد](https://github.com/LeaderX404/Mirsad/tree/5d24f0ffddf02aa593ddd8cfe4639d8f73ba33b7) | DAP لنطاق محدود من برامج برهان | U4: إعادة عرض لقطتي حالة K1 عبر DAP فعلي؛ ليس تصحيحًا حيًا للضيف. |
+| [إكسير](https://github.com/LeaderX404/Iksir/tree/d39b7d645ea425eed5dee797ba7d229392c353fe) | مسار استدلال آلي | U3/U4: مدخلات Q8 وQ1 الأصلية، parity مع برهان؛ لا تنفيذ Rust ولا مساس بمعيار إكسير الألماسي. |
+| [رقيم / VALCRYPTIA](https://github.com/LeaderX404/valcryptia/tree/51183d4d5df48c7b15e0704677a40abce5f6b32d) | واجهة تدفق وأحداث وصلاحيات وكيل | U4: تصدير StudioSession واختبار محددات replay الأصلية؛ الربط الحي والمصادقة لاحقًا. |
 
 ## التكامل الفعلي الأول: برهان
 المصدر المثبت: `لينكس/إكس86_64/بذرة1` في مراجعة برهان أعلاه.
@@ -24,6 +24,9 @@
 
 ## U3: إقلاع رُكن وحمل إكسير
 راجع [SOVEREIGN-U3](SOVEREIGN-U3.md) و[سجل التحقق](validation/SOVEREIGN-U3.md). بُنيت صورة K0 من مصدر رُكن الحقيقي ببرهان، ونُفّذت تعليماتها حتى الوضع المحمي وخرج UART. مرجع Q8 مستقل ببرهان يقارن نموذجَي المسرّعات.
+
+## U4: تحقق تشغيل المنظومة
+[بوابات رُكن K1 والربط الفعلي](SOVEREIGN-U4.md) · [سجل النتائج](validation/SOVEREIGN-U4.md).
 
 ## نسيج
 يبقى `nasij.component.json` على `planned` دون قدرات إنتاجية أو تبعيات تشغيلية معلنة. لا يتحول الاختبار التجريبي إلى إعلان نشر أو اعتماد.

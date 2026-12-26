@@ -33,6 +33,9 @@ class Machine:
         if off % 4 or not 0 <= off <= len(self.code) - 4:
             raise Trap("A64 instruction fetch outside code")
         w = int.from_bytes(self.code[off:off+4], "little")
+        return self.execute(w)
+
+    def execute(self, w):
         kind = w & 0x7F800000
         sf, rd = w >> 31, w & 31
         mask = MASK64 if sf else 0xFFFFFFFF

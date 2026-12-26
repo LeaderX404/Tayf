@@ -1,0 +1,8 @@
+BURHAN-DB/1
+5
+set	:L0	:O%09:tayf-k1-fault%09+	:sha256:ce8247371ba665c289029ed84df844b7f9a071306c47ee9c3ef91a99fd2a5b56
+set	:L0	:O%09:tayf-k1-normal%09+	:sha256:ce8247371ba665c289029ed84df844b7f9a071306c47ee9c3ef91a99fd2a5b56
+set	:L0	:O%09:tayf-k1-isolation%09+	:sha256:ce8247371ba665c289029ed84df844b7f9a071306c47ee9c3ef91a99fd2a5b56
+set	:L0	:R%09:tayf-k1-verified%09+%09:tayf-k1-fault%09+%09:tayf-k1-normal%09+%09:tayf-k1-isolation%09+	:tayf-u4-local-gate-v1
+set	:L0	:D%094%091%092%093	:sha256:ce8247371ba665c289029ed84df844b7f9a071306c47ee9c3ef91a99fd2a5b56
+END

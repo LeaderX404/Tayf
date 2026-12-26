@@ -3,7 +3,7 @@ CFLAGS ?= -O2
 ARM64_AS ?= aarch64-linux-gnu-as
 ARM64_LD ?= aarch64-linux-gnu-ld
 WARNINGS := -std=c11 -Wall -Wextra -Wpedantic -Werror
-.PHONY: all test test-arm64 test-universal test-burhan test-isa test-rv32-burhan test-sovereign test-rukn-iksir clean
+.PHONY: all test test-arm64 test-universal test-burhan test-isa test-rv32-burhan test-sovereign test-rukn-iksir test-u4 test-k1 test-q1-burhan test-ecosystem clean
 all: build/tayf
 build:
 	mkdir -p $@
@@ -29,6 +29,7 @@ test: build/tayf build/test-guest build/test-stage build/test-uart
 	$(MAKE) test-universal
 	$(MAKE) test-isa
 	$(MAKE) test-sovereign
+	$(MAKE) test-u4
 test-universal:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_universal.py
 test-burhan:
@@ -44,6 +45,16 @@ test-sovereign:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_accelerators.py
 test-rukn-iksir:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/sovereign_gate.py --seed "$(BURHAN_SEED)" --rukn-builder "$(RUKN_BUILDER)"
+test-u4:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_x86_pm.py
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_system_isas.py
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_fabric_accelerators.py
+test-k1:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/k1_gate.py --seed "$(BURHAN_SEED)" --rukn-root "$(RUKN_ROOT)"
+test-q1-burhan:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/q1_burhan.py --seed "$(BURHAN_SEED)"
+test-ecosystem:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/ecosystem_gate.py --seed "$(BURHAN_SEED)" --rukn-root "$(RUKN_ROOT)" --bdb-root "$(BDB_ROOT)" --mirsad-root "$(MIRSAD_ROOT)" --mazal-root "$(MAZAL_ROOT)" --raqim-root "$(RAQIM_ROOT)"
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:

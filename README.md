@@ -4,6 +4,8 @@
 
 [الرؤية والهدف الأسمى](docs/VISION.md) · [خريطة الطريق التشغيلية](docs/ROADMAP.md) · [التكامل مع المنظومة](docs/ECOSYSTEM.md)
 
+**مسار U4:** [إقلاع رُكن K1 في Ring 3، نظم RV64 وAArch64، ناقل المسرّعات، وربط المنظومة](docs/SOVEREIGN-U4.md) — [أدلة التشغيل](docs/validation/SOVEREIGN-U4.md).
+
 **مسار U3:** [إقلاع رُكن K0 الحقيقي، RV32IM، توسعة AArch64، ونماذج GPU/NPU](docs/SOVEREIGN-U3.md) — [الدليل المنفذ](docs/validation/SOVEREIGN-U3.md).
 
 **مسار U2:** [محاكاة تعليمات RV32I الفعلية وشاهد AArch64 البرمجي](docs/ISA-U2.md). المحاكاة المرجعية ليست إقلاع Linux كاملًا أو اعتماد ARM64 عتاديًا.
