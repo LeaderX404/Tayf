@@ -3,7 +3,7 @@ CFLAGS ?= -O2
 ARM64_AS ?= aarch64-linux-gnu-as
 ARM64_LD ?= aarch64-linux-gnu-ld
 WARNINGS := -std=c11 -Wall -Wextra -Wpedantic -Werror
-.PHONY: all test test-arm64 clean
+.PHONY: all test test-arm64 test-universal test-burhan clean
 all: build/tayf
 build:
 	mkdir -p $@
@@ -26,6 +26,11 @@ test: build/tayf build/test-guest build/test-stage build/test-uart
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_boot_plan.py
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_board.py
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_linux_gate.py
+	$(MAKE) test-universal
+test-universal:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_universal.py
+test-burhan:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/burhan_oracle.py --seed "$(BURHAN_SEED)"
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
