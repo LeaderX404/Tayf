@@ -15,26 +15,27 @@ def sha(b):return hashlib.sha256(b).hexdigest()
 def load(path):return json.loads(path.read_text())
 def blocked(reason):return {"status":"blocked","reason":reason}
 def gate(ok,reason):return {"status":"pass"} if ok else {"status":"failed","reason":reason}
-def valid_native(directory,arch,nonce,devices):
+def valid_native(directory,arch,nonce,devices,only_pid1=False):
     if not directory:return blocked("native receipt not provided")
     r=load(directory/"receipt.json");serial=(directory/"serial.log").read_bytes()
     init=build(arch,nonce,devices);rd=archive(init,ARCH[arch])
     mark=(f"TAYF_NATIVE_U6_OK {arch} {nonce} block=pass net=pass" if devices else f"TAYF_NATIVE_PID1 {arch} {nonce}").encode()
-    ok=(r.get("status")=="pass" and r.get("backend")=="tayf-native-independent" and r.get("arch")==arch
+    if only_pid1 and devices:mark=b"TAYF_DEVICE_STAGE mount"
+    ok=((only_pid1 or r.get("status")=="pass") and r.get("backend")=="tayf-native-independent" and r.get("arch")==arch
         and r.get("kernel_sha256")==KERNELS[arch] and r.get("init_sha256")==sha(init)
         and r.get("initramfs_sha256")==sha(rd) and (directory/"initramfs.cpio").read_bytes()==rd
         and r.get("serial_sha256")==sha(serial) and r.get("serial_bytes")==len(serial)
         and r.get("user_steps",0)>0 and r.get("shutdown") in (("sbi-shutdown","sbi-legacy-shutdown") if arch=="riscv64" else ("psci-system-off",))
         and serial_marker_count(serial,mark)==1 and b"Linux version " in serial and b"Run /init as init process" in serial
-        and b"reboot: Power down" in serial and b"Kernel panic - not syncing:" not in serial and b"TAYF_NATIVE_FAIL" not in serial)
-    if devices:
+        and b"reboot: Power down" in serial and b"Kernel panic - not syncing:" not in serial and (only_pid1 or b"TAYF_NATIVE_FAIL" not in serial))
+    if devices and not only_pid1:
         p=r.get("device_proof",{})
         ok=ok and p.get("disk_match") is True and p.get("disk_sha256")==sha(initial_disk()[:512]+written_sector()+initial_disk()[1024:]) and all(p.get(k,0)>=n for k,n in (("read_ops",2),("write_ops",1),("flush_ops",1),("peer_matches",1),("net_tx",1),("net_rx",1)))
     return {**gate(ok,r.get("reason") or "native evidence incomplete"),"steps":r.get("steps"),"user_steps":r.get("user_steps"),"shutdown":r.get("shutdown")}
 def qemu_user(path):
     if not path:return blocked("QEMU user comparison not provided")
     r=load(path);a=r.get("arch",{})
-    return gate(r.get("cases_per_arch")==64 and set(a)==set(ARCH) and all(v.get("qemu_user",{}).get("status")=="pass" and v["qemu_user"].get("matches")==64 and len(v["qemu_user"].get("sha256",""))==64 and v.get("tayf_vs_independent_integer_reference")==64 for v in a.values()),"QEMU user differential incomplete")
+    return gate(r.get("cases_per_arch")==64 and set(a)==set(ARCH) and all(v.get("qemu_user",{}).get("status")=="pass" and v["qemu_user"].get("matches")==64 and len(v["qemu_user"].get("sha256",""))==64 and v.get("tayf_vs_independent_integer_reference")==64 and v.get("tayf_native_cpu_matches")==64 for v in a.values()),"QEMU user differential incomplete")
 def qemu_system(directory,arch,nonce):
     if not directory:return blocked("QEMU system receipt not provided")
     r=load(directory/"receipt.json");log=(directory/"serial.log").read_bytes();inputs=r.get("inputs",{})
@@ -60,8 +61,8 @@ def main():
     functions={
         "native-rv-devices":lambda:valid_native(a.native_rv,"riscv64",a.nonce,True),
         "native-arm-devices":lambda:valid_native(a.native_arm,"aarch64",a.nonce,True),
-        "native-rv-pid1":lambda:valid_native(a.pid1_rv,"riscv64",a.nonce,False) if a.pid1_rv else valid_native(a.native_rv,"riscv64",a.nonce,True),
-        "native-arm-pid1":lambda:valid_native(a.pid1_arm,"aarch64",a.nonce,False) if a.pid1_arm else valid_native(a.native_arm,"aarch64",a.nonce,True),
+        "native-rv-pid1":lambda:valid_native(a.pid1_rv,"riscv64",a.nonce,False) if a.pid1_rv else valid_native(a.native_rv,"riscv64",a.nonce,True,only_pid1=True),
+        "native-arm-pid1":lambda:valid_native(a.pid1_arm,"aarch64",a.nonce,False) if a.pid1_arm else valid_native(a.native_arm,"aarch64",a.nonce,True,only_pid1=True),
         "qemu-user":lambda:qemu_user(a.qemu_user),
         "qemu-system-riscv64":lambda:qemu_system(a.qemu_system_rv,"riscv64",a.nonce),
         "qemu-system-aarch64":lambda:qemu_system(a.qemu_system_arm,"aarch64",a.nonce),

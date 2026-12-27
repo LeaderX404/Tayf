@@ -38,7 +38,7 @@ def main():
                         if m.net.status&15==15 and m.net.queues[0]["ready"]:m.net.process(0)
             mark=f"TAYF_NATIVE_U6_OK {a.arch} {nonce} block=pass net=pass"
         else:mark=f"TAYF_NATIVE_PID1 {a.arch} {nonce}"
-        result.update(run(m,a.arch,require_marker=mark.encode(),progress=progress if a.progress else None,service=service if a.devices else None))
+        result.update(run(m,a.arch,require_marker=mark.encode(),pid1_marker=b"TAYF_DEVICE_STAGE mount" if a.devices else mark.encode(),progress=progress if a.progress else None,service=service if a.devices else None))
         if a.devices:
             expected=initial_disk()[:512]+written_sector()+initial_disk()[1024:]
             proof={"disk_match":m.block.disk==expected,"disk_sha256":hashlib.sha256(m.block.disk).hexdigest(),"read_ops":m.block.total_reads,"write_ops":m.block.total_writes,"flush_ops":m.block.total_flushes,"peer_matches":matches,"net_tx":m.net.total_tx,"net_rx":m.net.total_rx}

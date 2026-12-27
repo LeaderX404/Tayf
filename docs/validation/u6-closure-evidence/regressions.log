@@ -5,19 +5,19 @@ CLI contract passed
 PYTHONDONTWRITEBYTECODE=1 python3 tests/test_boot_plan.py
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 0.051s
+Ran 9 tests in 0.054s
 
 OK
 PYTHONDONTWRITEBYTECODE=1 python3 tests/test_board.py
 ....
 ----------------------------------------------------------------------
-Ran 4 tests in 0.355s
+Ran 4 tests in 0.394s
 
 OK
 PYTHONDONTWRITEBYTECODE=1 python3 tests/test_linux_gate.py
 .........
 ----------------------------------------------------------------------
-Ran 9 tests in 0.087s
+Ran 9 tests in 0.152s
 
 OK
 make test-universal
@@ -25,7 +25,7 @@ make[1]: Entering directory '/workspace/scratch/0d45aa38a973/tayf-audit'
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_universal.py
 ..............
 ----------------------------------------------------------------------
-Ran 14 tests in 0.012s
+Ran 14 tests in 0.018s
 
 OK
 make[1]: Leaving directory '/workspace/scratch/0d45aa38a973/tayf-audit'
@@ -34,7 +34,7 @@ make[1]: Entering directory '/workspace/scratch/0d45aa38a973/tayf-audit'
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_rv32.py
 .............
 ----------------------------------------------------------------------
-Ran 13 tests in 0.058s
+Ran 13 tests in 0.105s
 
 OK
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_a64.py
@@ -61,7 +61,7 @@ OK
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_accelerators.py
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.007s
+Ran 6 tests in 0.006s
 
 OK
 make[1]: Leaving directory '/workspace/scratch/0d45aa38a973/tayf-audit'
@@ -76,13 +76,13 @@ OK
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_system_isas.py
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.001s
+Ran 8 tests in 0.002s
 
 OK
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_fabric_accelerators.py
 ......
 ----------------------------------------------------------------------
-Ran 6 tests in 0.007s
+Ran 6 tests in 0.006s
 
 OK
 make[1]: Leaving directory '/workspace/scratch/0d45aa38a973/tayf-audit'
@@ -91,7 +91,7 @@ make[1]: Entering directory '/workspace/scratch/0d45aa38a973/tayf-audit'
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_u5.py
 ........
 ----------------------------------------------------------------------
-Ran 8 tests in 0.010s
+Ran 8 tests in 0.013s
 
 OK
 make[1]: Leaving directory '/workspace/scratch/0d45aa38a973/tayf-audit'
@@ -100,7 +100,7 @@ make[1]: Entering directory '/workspace/scratch/0d45aa38a973/tayf-audit'
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_u6.py
 ...........
 ----------------------------------------------------------------------
-Ran 11 tests in 0.031s
+Ran 11 tests in 0.034s
 
 OK
 make[1]: Leaving directory '/workspace/scratch/0d45aa38a973/tayf-audit'
@@ -109,7 +109,7 @@ make[1]: Entering directory '/workspace/scratch/0d45aa38a973/tayf-audit'
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_native.py
 ..................
 ----------------------------------------------------------------------
-Ran 18 tests in 0.017s
+Ran 18 tests in 0.041s
 
 OK
 make[1]: Leaving directory '/workspace/scratch/0d45aa38a973/tayf-audit'

@@ -16,8 +16,8 @@
 
 | اختبار | نتيجة |
 |---|---|
-| QEMU RV64 user، 11.2.50 | 64/64 |
-| QEMU A64 user، 2.11.1 | 64/64 |
+| QEMU RV64 user، 11.2.50 | 64/64 (ELF64 + native CPU) |
+| QEMU A64 user، 2.11.1 | 64/64 (ELF64 + native CPU) |
 | QEMU RV64 system، Linux 6.6.0، RAM 64 MiB | PID1 + O_DIRECT block read/write/fsync/re-read + Ethernet send/receive + إغلاق حقيقي، PASS |
 | QEMU A64 system | لم ينفذ؛ لا binary مناسب |
 | gem5 RV64/A64 | blocked؛ محاولة الحصول على artifact الرسمي فشلت |
@@ -30,7 +30,11 @@
 
 - RV64: محاولة أولى واجهت kernel panic بسبب وصول scalar غير محاذٍ. بعد إصلاحه، اجتازت محاولة ثانية الموضع ووصلت إلى تهيئة VirtIO net بعد **60,000,000 خطوة**، لكنها لم تدخل U-mode أو PID1. [الإيصال](u6-closure-evidence/rv-run2.json)، [السجل](u6-closure-evidence/rv-run2.log).
 - ARM64: بعد دعم OSDLR/OSLAR، وصلت النواة إلى اكتشاف debug comparators عند **10,836,801 خطوة** ثم توقفت عند DBGBCR0 غير المدعوم آنذاك؛ أضيف دعم تهيئة comparator المعطّل. [الإيصال](u6-closure-evidence/arm-run2.json)، [السجل](u6-closure-evidence/arm-run2.log).
-- لا دليل PID1/إغلاق native مكتمل في هذه الإيصالات. لا ادعاء أن تأسيس الأجهزة في المحرك يثبت عملها عبر drivers Linux.
+- **RV64 native PID1 والإغلاق: PASS** في [محاولة 3](u6-closure-evidence/rv-run3.json): 84,401,466 خطوة، 78 خطوة U-mode، kernel Linux 6.6.0، /init نفذ getpid==1 ونجح في كتابة مرحلتي mount وblock على /dev/kmsg ثم فشل I/O على vda، ونادى reboot؛ النواة نفذت SBI legacy shutdown. [السجل الخام](u6-closure-evidence/rv-run3.log)، [البوابة المستقلة](u6-closure-evidence/gate.json). الإخفاق في test device لا يلغي إثبات PID1/الإغلاق، ولا يُحتسب نجاحًا للأجهزة.
+- فُحص مصدر Linux v6.6: virtio_blk يملأ ioprio في رأس الطلب، وكان Block يرفض أي قيمة غير صفرية. أصبح الحقل hint غير ملزم لجدولة FIFO؛ أضيف regression لنمط ioprio class 2. إعادة اختبار Linux ضرورية لإثبات الإصلاح. لم تنجح معاينة الشبكة من Linux native حتى الآن.
+- المقارنة من جديد شغلت نفس 128 ملف ELF عبر مسار ELF64 ومسار CPU native؛ يستخدم الأخير test-only syscall witness لتسجيل write/exit بعد استثناءات user، وليس نظام Linux ولا bridge يحل محله عند الإقلاع.
+- برهان DB الحقيقي: تحققت بوابات PID1-RV ومطابقة QEMU CPU وQEMU RV system device ثم استُخدم compiler seed المقفل وملفات DB المقفلة لكتابة وقراءة [snapshot](u6-closure-evidence/closure.bdb)، 5 عقد، رفض digest مختلف. [الحزمة](u6-closure-evidence/ecosystem.json). U6 كامل، ARM PID1، native RV devices والإنتاج جميعها «مجهول».
+
 
 ## إعادة الإنتاج
 

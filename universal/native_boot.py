@@ -111,7 +111,7 @@ def serial_marker_count(serial,marker):
         last=line
     return count
 
-def run(m,arch,*,require_marker=None,progress=None,service=None):
+def run(m,arch,*,require_marker=None,pid1_marker=None,progress=None,service=None):
     recent=deque(maxlen=32);reason=None;user_steps=0;last_serial_size=0
     try:
         while not m.stopped:
@@ -131,5 +131,8 @@ def run(m,arch,*,require_marker=None,progress=None,service=None):
     marker_count=serial_marker_count(serial,require_marker) if require_marker else 0
     # A stop or serial string alone is insufficient. Require a userspace
     # transition plus actual guest shutdown and Linux serial identification.
-    passed=bool(require_marker and marker_count==1 and user_steps>0 and m.stopped and m.stop_reason in ("sbi-shutdown","sbi-legacy-shutdown","psci-system-off") and b"reboot: Power down" in serial and b"TAYF_NATIVE_FAIL" not in serial and b"Kernel panic - not syncing:" not in serial and b"Linux version " in serial and b"Run /init as init process" in serial)
-    return {"status":"pass" if passed else "failed","backend":"tayf-native-independent","steps":m.steps,"requested_budget":m.budget,"user_steps":user_steps,"last_pc":hex(m.pc),"recent_pc":[hex(x) for x in recent],"trap_count":len(traps),"recent_traps":traps[-8:],"device_faults":m.device_faults,"serial_bytes":len(serial),"serial_sha256":hashlib.sha256(serial).hexdigest(),"marker_count":marker_count,"shutdown":m.stop_reason,"reason":reason or (None if passed else "Linux/PID1/shutdown evidence incomplete")}
+    base=bool(user_steps>0 and m.stopped and m.stop_reason in ("sbi-shutdown","sbi-legacy-shutdown","psci-system-off") and b"reboot: Power down" in serial and b"Kernel panic - not syncing:" not in serial and b"Linux version " in serial and b"Run /init as init process" in serial)
+    pid1_count=serial_marker_count(serial,pid1_marker) if pid1_marker else marker_count
+    pid1_pass=base and pid1_count==1
+    passed=bool(require_marker and marker_count==1 and pid1_pass and b"TAYF_NATIVE_FAIL" not in serial)
+    return {"status":"pass" if passed else "failed","backend":"tayf-native-independent","steps":m.steps,"requested_budget":m.budget,"user_steps":user_steps,"last_pc":hex(m.pc),"recent_pc":[hex(x) for x in recent],"trap_count":len(traps),"recent_traps":traps[-8:],"device_faults":m.device_faults,"serial_bytes":len(serial),"serial_sha256":hashlib.sha256(serial).hexdigest(),"marker_count":marker_count,"pid1_marker_count":pid1_count,"pid1_status":"pass" if pid1_pass else "failed","shutdown":m.stop_reason,"reason":reason or (None if passed else "Linux/PID1/shutdown evidence incomplete")}

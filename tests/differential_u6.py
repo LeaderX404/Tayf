@@ -2,6 +2,8 @@
 import argparse,hashlib,json,random,shutil,struct,subprocess,tempfile
 from pathlib import Path
 from universal.elf64 import Process
+from universal.rv64_linux import Machine as NativeRV
+from universal.a64_linux import Machine as NativeARM
 
 def elf(arch,a,b,sub):
     # Two independent loads, add/sub, store the actual 64-bit result to RW
@@ -19,12 +21,41 @@ def elf(arch,a,b,sub):
     h=struct.pack("<16sHHIQQQIHHHHHH",b"\x7fELF\x02\x01\x01"+bytes(9),2,arch,1,text,64,0,0,64,56,2,0,0,0)
     ph=lambda f,o,v,n:struct.pack("<IIQQQQQQ",1,f,o,v,v,n,n,4096)
     return (h+ph(5,4096,text,len(code))+ph(6,8192,data,8)).ljust(4096,b"\0")+code.ljust(4096,b"\0")+bytes(8)
+def native_cpu_fixture(arch,image):
+    # Test-only syscall witness: the native Linux CPU actually executes the
+    # same guest ELF instructions and takes user-mode syscall exceptions.
+    # This harness is NOT used by Linux boot, and is not a Linux emulator.
+    rv=arch==243;m=(NativeRV if rv else NativeARM)(ram_base=0,ram_size=0x30000,budget=64)
+    for i in range(2):
+        typ,flags,off,va,pa,filesz,memsz,align=struct.unpack_from("<IIQQQQQQ",image,64+i*56)
+        if typ!=1 or off+filesz>len(image) or memsz!=filesz:raise ValueError("fixture ELF")
+        m.mem.load(va,image[off:off+filesz])
+    m.pc=0x10000
+    if rv:m.mode=0
+    else:m.el=0
+    result=bytearray()
+    for _ in range(64):
+        pc=m.pc;m.step()
+        if (m.mode if rv else m.el)==0:continue
+        if rv:
+            if not m.traps or m.traps[-1]!=(0,pc,8,0):raise AssertionError("unexpected native RV exception")
+            regs=m.regs;nr,a,b,n=regs[17],regs[10],regs[11],regs[12]
+        else:
+            if not m.exceptions or m.exceptions[-1][0:3]!=(0,pc+4,(0x15<<26)|(1<<25)):raise AssertionError("unexpected native A64 exception")
+            regs=m.x;nr,a,b,n=regs[8],regs[0],regs[1],regs[2]
+        if nr==93 and a==0:return 0,bytes(result)
+        if nr!=64 or a!=1 or n!=8 or b!=0x20000:raise AssertionError("unexpected fixture syscall")
+        result.extend(m.mem.data[b:b+n])
+        if rv:m.mode=0;regs[10]=n
+        else:m.el=0;regs[0]=n;m.sp=m.sys["sp_el0"]
+        m.pc=pc+4
+    raise AssertionError("native fixture did not exit")
 def run(qemu=True):
     rng=random.Random(51183);result={"schema":"tayf.differential.u6.v1","cases_per_arch":64,"arch":{}}
     with tempfile.TemporaryDirectory() as d:
         for name,arch in (("riscv64",243),("aarch64",183)):
             q=shutil.which("qemu-"+name) if qemu else None
-            report={"tayf_vs_independent_integer_reference":0,"qemu_user":{"status":"blocked","reason":"QEMU user-mode executable unavailable","matches":0}}
+            report={"tayf_vs_independent_integer_reference":0,"tayf_native_cpu_matches":0,"qemu_user":{"status":"blocked","reason":"QEMU user-mode executable unavailable","matches":0}}
             if q:
                 v=subprocess.run([q,"--version"],capture_output=True,text=True,timeout=4)
                 if v.returncode:v=subprocess.run([q,"-version"],capture_output=True,text=True,timeout=4)
@@ -37,6 +68,8 @@ def run(qemu=True):
                 code,stdout=Process(image).run()
                 if (code,stdout)!=(0,expected):raise AssertionError((name,i,code,stdout,expected))
                 report["tayf_vs_independent_integer_reference"]+=1
+                if native_cpu_fixture(arch,image)!=(code,stdout):raise AssertionError("native CPU fixture mismatch")
+                report["tayf_native_cpu_matches"]+=1
                 hashes.append(hashlib.sha256(image).digest())
                 if q:
                     path=Path(d)/"guest.elf";path.write_bytes(image);path.chmod(0o700)
