@@ -15,6 +15,10 @@ def sha(b):return hashlib.sha256(b).hexdigest()
 def load(path):return json.loads(path.read_text())
 def blocked(reason):return {"status":"blocked","reason":reason}
 def gate(ok,reason):return {"status":"pass"} if ok else {"status":"failed","reason":reason}
+def diagnostic_args(r):
+    args=r.get("layout",{}).get("cmdline","").split()
+    allowed={"console","earlycon","keep_bootcon","loglevel","rdinit","panic","nokaslr","maxcpus","initcall_debug"}
+    return [x for x in args if x.split("=",1)[0] not in allowed]
 def valid_native(directory,arch,nonce,devices,only_pid1=False):
     if not directory:return blocked("native receipt not provided")
     r=load(directory/"receipt.json");serial=(directory/"serial.log").read_bytes()
@@ -32,9 +36,7 @@ def valid_native(directory,arch,nonce,devices,only_pid1=False):
         p=r.get("device_proof",{})
         ok=ok and p.get("disk_match") is True and p.get("disk_sha256")==sha(initial_disk()[:512]+written_sector()+initial_disk()[1024:]) and all(p.get(k,0)>=n for k,n in (("read_ops",2),("write_ops",1),("flush_ops",1),("peer_matches",1),("net_tx",1),("net_rx",1)))
     report={**gate(ok,r.get("reason") or "native evidence incomplete"),"steps":r.get("steps"),"user_steps":r.get("user_steps"),"shutdown":r.get("shutdown")}
-    args=r.get("layout",{}).get("cmdline","").split()
-    allowed={"console","earlycon","keep_bootcon","loglevel","rdinit","panic","nokaslr","maxcpus","initcall_debug"}
-    extra=[x for x in args if x.split("=",1)[0] not in allowed]
+    extra=diagnostic_args(r)
     if extra:
         report["diagnostic_bootargs"]=extra
         if ok:report.update(status="diagnostic-pass",reason="functional evidence only; nonstandard boot options")
@@ -60,8 +62,10 @@ def native_device_part(directory,arch,nonce,part):
         ok=base and serial_marker_count(serial,mark)==1 and all(p.get(k,0)>=1 for k in ("peer_matches","net_tx","net_rx"))
     else:raise ValueError("device part")
     result={**gate(ok,"Linux device evidence incomplete"),"steps":r.get("steps"),"proof":p}
-    if ok and "initcall_blacklist=" in r.get("layout",{}).get("cmdline",""):
-        result.update(status="diagnostic-pass",reason="functional evidence only; diagnostic boot options")
+    extra=diagnostic_args(r)
+    if extra:
+        result["diagnostic_bootargs"]=extra
+        if ok:result.update(status="diagnostic-pass",reason="functional evidence only; diagnostic boot options")
     return result
 def qemu_user(path):
     if not path:return blocked("QEMU user comparison not provided")

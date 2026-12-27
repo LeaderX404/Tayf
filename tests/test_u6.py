@@ -95,6 +95,12 @@ class U6(unittest.TestCase):
             self.assertEqual(struct.unpack(">I",response)[0],60)
             self.assertEqual(g.recv(60,socket.MSG_WAITALL),frame(nonce,True))
         t.join(2);self.assertFalse(t.is_alive());self.assertEqual(state["received"],1)
+    def test_closure_diagnostic_bootargs(self):
+        from u6_closure_gate import diagnostic_args
+        receipt={"layout":{"cmdline":"console=hvc0 rdinit=/init initcall_debug maxcpus=1"}}
+        self.assertEqual(diagnostic_args(receipt),[])
+        receipt["layout"]["cmdline"]+=" initcall_blacklist=jent_mod_init cryptomgr.notests=1"
+        self.assertEqual(diagnostic_args(receipt),["initcall_blacklist=jent_mod_init","cryptomgr.notests=1"])
     def test_modern_net_header_num_buffers(self):
         from universal.virtio_net import HDR
         from u6_workload import ip_frames

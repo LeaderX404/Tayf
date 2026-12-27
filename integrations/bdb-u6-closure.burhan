@@ -18,19 +18,27 @@
     اجعل ب = ادعاء_قدم(دفتر، "tayf-native-qemu-user-parity"، "+"، مصدر)
     اجعل ج = ادعاء_قدم(دفتر، "tayf-qemu-rv64-system-device-reference"، "+"، مصدر)
     اجعل د = ادعاء_قدم(دفتر، "tayf-native-rv64-linux-block"، "+"، مصدر)
-    اجعل قاعدة = ادعاء_قاعدة(دفتر، "tayf-u6-closure-observations"، "+"، [["tayf-native-rv64-pid1-shutdown"، "+"], ["tayf-native-qemu-user-parity"، "+"], ["tayf-qemu-rv64-system-device-reference"، "+"], ["tayf-native-rv64-linux-block"، "+"]]، "tayf-u6-closure-observation-gate-v2")
-    ادعاء_استنتج(دفتر، قاعدة، [أ، ب، ج، د]، مصدر)
+    اجعل دليل_شبكة = ادعاء_قدم(دفتر، "tayf-native-rv64-linux-net"، "+"، مصدر)
+    اجعل قاعدة_أجهزة = ادعاء_قاعدة(دفتر، "tayf-native-rv64-device-certified"، "+"، [["tayf-native-rv64-pid1-shutdown"، "+"], ["tayf-native-rv64-linux-block"، "+"], ["tayf-native-rv64-linux-net"، "+"]]، "tayf-native-rv64-device-gate-v3")
+    اجعل دليل_أجهزة = ادعاء_استنتج(دفتر، قاعدة_أجهزة، [أ، د، دليل_شبكة]، مصدر)
+    اجعل قاعدة = ادعاء_قاعدة(دفتر، "tayf-u6-closure-observations"، "+"، [["tayf-native-qemu-user-parity"، "+"], ["tayf-qemu-rv64-system-device-reference"، "+"], ["tayf-native-rv64-device-certified"، "+"]]، "tayf-u6-closure-observation-gate-v3")
+    ادعاء_استنتج(دفتر، قاعدة، [ب، ج، دليل_أجهزة]، مصدر)
     ادعاء_احفظ(دفتر، مسار)
 وإلا إن أمر != "read"
     ارفض("Unknown evidence command")
 نهاية
 اجعل دفتر = ادعاء_افتح(مسار)
-اجعل قرص = ادعاء_اسأل(دفتر، "tayf-native-rv64-linux-block"، 6)
+اجعل قرص = ادعاء_اسأل(دفتر، "tayf-native-rv64-linux-block"، 9)
 إن قرص["حالة"] != "صحيح"
     ارفض("Block evidence missing")
 نهاية
-اجعل حكم = ادعاء_اسأل(دفتر، "tayf-u6-closure-observations"، 6)
-إن حكم["حالة"] != "صحيح" أو طول(حكم["البرهان"]) != 6
+اجعل شبكة = ادعاء_اسأل(دفتر، "tayf-native-rv64-linux-net"، 9)
+اجعل أجهزة = ادعاء_اسأل(دفتر، "tayf-native-rv64-device-certified"، 9)
+إن شبكة["حالة"] != "صحيح" أو أجهزة["حالة"] != "صحيح"
+    ارفض("Network or composite evidence missing")
+نهاية
+اجعل حكم = ادعاء_اسأل(دفتر، "tayf-u6-closure-observations"، 9)
+إن حكم["حالة"] != "صحيح" أو طول(حكم["البرهان"]) != 9
     ارفض("L0 evidence mismatch")
 نهاية
 لكل عقدة في حكم["البرهان"]
@@ -38,13 +46,15 @@
         ارفض("Evidence source mismatch")
     نهاية
 نهاية
-لكل اسم في ["tayf-u6-complete"، "tayf-production-certified"، "tayf-native-rv64-device-certified"، "tayf-native-arm64-pid1-certified"]
-    اجعل مجهول = ادعاء_اسأل(دفتر، اسم، 6)
+لكل اسم في ["tayf-u6-complete"، "tayf-production-certified"، "tayf-native-arm64-pid1-certified"]
+    اجعل مجهول = ادعاء_اسأل(دفتر، اسم، 9)
     إن مجهول["حالة"] != "مجهول"
         ارفض("Unverified gate must remain unknown")
     نهاية
     اطبع_سطر اسم + "=" + مجهول["حالة"]
 نهاية
 اطبع_سطر "tayf-native-rv64-linux-block=" + قرص["حالة"]
+اطبع_سطر "tayf-native-rv64-linux-net=" + شبكة["حالة"]
+اطبع_سطر "tayf-native-rv64-device-certified=" + أجهزة["حالة"]
 اطبع_سطر "tayf-u6-closure-observations=" + حكم["حالة"]
 اطبع_سطر "proof-nodes=" + نص(طول(حكم["البرهان"]))

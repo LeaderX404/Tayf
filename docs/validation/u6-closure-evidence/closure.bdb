@@ -1,9 +1,12 @@
 BURHAN-DB/1
-6
-set	:L0	:O%09:tayf-native-rv64-pid1-shutdown%09+	:sha256:f1985cb2a94a3a4da6992269616ed6bbfd84dbeab7fe5c624a0b394a91a91c03
-set	:L0	:O%09:tayf-native-qemu-user-parity%09+	:sha256:f1985cb2a94a3a4da6992269616ed6bbfd84dbeab7fe5c624a0b394a91a91c03
-set	:L0	:O%09:tayf-qemu-rv64-system-device-reference%09+	:sha256:f1985cb2a94a3a4da6992269616ed6bbfd84dbeab7fe5c624a0b394a91a91c03
-set	:L0	:O%09:tayf-native-rv64-linux-block%09+	:sha256:f1985cb2a94a3a4da6992269616ed6bbfd84dbeab7fe5c624a0b394a91a91c03
-set	:L0	:R%09:tayf-u6-closure-observations%09+%09:tayf-native-rv64-pid1-shutdown%09+%09:tayf-native-qemu-user-parity%09+%09:tayf-qemu-rv64-system-device-reference%09+%09:tayf-native-rv64-linux-block%09+	:tayf-u6-closure-observation-gate-v2
-set	:L0	:D%095%091%092%093%094	:sha256:f1985cb2a94a3a4da6992269616ed6bbfd84dbeab7fe5c624a0b394a91a91c03
+9
+set	:L0	:O%09:tayf-native-rv64-pid1-shutdown%09+	:sha256:4370cb11902e64bf289636fd6c95c7dc7b5e2163c98b6ef80c81a957f479a460
+set	:L0	:O%09:tayf-native-qemu-user-parity%09+	:sha256:4370cb11902e64bf289636fd6c95c7dc7b5e2163c98b6ef80c81a957f479a460
+set	:L0	:O%09:tayf-qemu-rv64-system-device-reference%09+	:sha256:4370cb11902e64bf289636fd6c95c7dc7b5e2163c98b6ef80c81a957f479a460
+set	:L0	:O%09:tayf-native-rv64-linux-block%09+	:sha256:4370cb11902e64bf289636fd6c95c7dc7b5e2163c98b6ef80c81a957f479a460
+set	:L0	:O%09:tayf-native-rv64-linux-net%09+	:sha256:4370cb11902e64bf289636fd6c95c7dc7b5e2163c98b6ef80c81a957f479a460
+set	:L0	:R%09:tayf-native-rv64-device-certified%09+%09:tayf-native-rv64-pid1-shutdown%09+%09:tayf-native-rv64-linux-block%09+%09:tayf-native-rv64-linux-net%09+	:tayf-native-rv64-device-gate-v3
+set	:L0	:D%096%091%094%095	:sha256:4370cb11902e64bf289636fd6c95c7dc7b5e2163c98b6ef80c81a957f479a460
+set	:L0	:R%09:tayf-u6-closure-observations%09+%09:tayf-native-qemu-user-parity%09+%09:tayf-qemu-rv64-system-device-reference%09+%09:tayf-native-rv64-device-certified%09+	:tayf-u6-closure-observation-gate-v3
+set	:L0	:D%098%092%093%097	:sha256:4370cb11902e64bf289636fd6c95c7dc7b5e2163c98b6ef80c81a957f479a460
 END
