@@ -32,6 +32,7 @@ test: build/tayf build/test-guest build/test-stage build/test-uart
 	$(MAKE) test-u4
 	$(MAKE) test-u5
 	$(MAKE) test-u6
+	$(MAKE) test-native
 test-universal:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_universal.py
 test-burhan:
@@ -83,3 +84,17 @@ test-competitors-u6:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/competitors_u6.py
 test-ecosystem-u6:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/u6_ecosystem_gate.py --seed "$(BURHAN_SEED)" --wasm-seed "$(BURHAN_WASM_SEED)" --rukn-root "$(RUKN_ROOT)" --bdb-root "$(BDB_ROOT)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)" --mazal-root "$(MAZAL_ROOT)"
+
+.PHONY: test-native
+test-native:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_native.py
+
+# External CPU references are optional; never linked to Tayf or used for boot.
+.PHONY: test-native-differential test-native-live test-native-evidence
+test-native-differential:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/native_differential.py --reference "$(TINYEMU_REFERENCE)" --unicorn "$(UNICORN_REFERENCE)"
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/native_a64_differential.py --reference "$(UNICORN_REFERENCE)"
+test-native-live:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_live_gate.py --seed "$(BURHAN_SEED)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)" --rv-kernel "$(RV_IMAGE)" --arm-kernel "$(ARM_IMAGE)" --out "$(LIVE_OUT)"
+test-native-evidence:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_evidence_gate.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --rv-diff "$(RV_DIFF)" --arm-diff "$(ARM_DIFF)" --rv-boot "$(RV_BOOT)" --arm-boot "$(ARM_BOOT)" --live "$(LIVE_OUT)" --out "$(EVIDENCE_OUT)"

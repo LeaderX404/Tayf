@@ -10,19 +10,19 @@ class Net:
     device_id=1
     queue_count=2
     offered=1<<32
-    def __init__(self,ram):
-        if type(ram) is not bytearray:raise ValueError("guest RAM")
-        self.ram=ram;self.peer=None;self.reset()
+    def __init__(self,ram,*,ram_base=0):
+        if type(ram) is not bytearray or type(ram_base) is not int or not 0<=ram_base<=2**64-len(ram):raise ValueError("guest RAM")
+        self.ram=ram;self.ram_base=ram_base;self.peer=None;self.reset()
     def reset(self):
         self.status=self.irq=self.sel=self.dsel=self.fsel=0
         self.features=0;self.queues=[dict(n=0,ready=0,desc=0,avail=0,used=0,last=0) for _ in range(self.queue_count)]
         self.frames=[];self.tx_count=self.rx_count=self.dropped_frames=0
     def range(self,a,n):
-        if not 0<=a<=len(self.ram)-n or n<0:raise Trap("virtio DMA range")
+        if not 0<=a-self.ram_base<=len(self.ram)-n or n<0:raise Trap("virtio DMA range")
     def read(self,a,n):
-        self.range(a,n);return bytes(self.ram[a:a+n])
+        self.range(a,n);return bytes(self.ram[a-self.ram_base:a-self.ram_base+n])
     def write(self,a,data):
-        self.range(a,len(data));self.ram[a:a+len(data)]=data
+        self.range(a,len(data));self.ram[a-self.ram_base:a-self.ram_base+len(data)]=data
     def get(self,a,n):return int.from_bytes(self.read(a,n),"little")
     def put(self,a,n,v):self.write(a,(v%(1<<(8*n))).to_bytes(n,"little"))
     def reg(self,off,write=None):

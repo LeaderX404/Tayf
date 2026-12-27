@@ -4,7 +4,7 @@
 
 [الرؤية والهدف الأسمى](docs/VISION.md) · [خريطة الطريق التشغيلية](docs/ROADMAP.md) · [التكامل مع المنظومة](docs/ECOSYSTEM.md)
 
-**مسار U6:** [VirtIO Block/Net، PLIC، PTX متفرع، MaxPool2D، إثبات المنظومة الحي](docs/SOVEREIGN-U6.md) — [التحقق المنفذ وحالة بوابات Linux والمنافسين](docs/validation/SOVEREIGN-U6.md). Linux عبر QEMU بوابة خارجية غير منفذة في هذه البيئة؛ لا ادعاء إقلاع مستقل.
+**مسار U6:** [VirtIO Block/Net، PLIC، PTX متفرع، MaxPool2D، إثبات المنظومة الحي](docs/SOVEREIGN-U6.md) — [التحقق المنفذ وحالة بوابات Linux والمنافسين](docs/validation/SOVEREIGN-U6.md). [المحرك المستقل RV64/A64، نواتا Linux حقيقيتان ومطابقة TinyEMU/Unicorn](docs/validation/SOVEREIGN-U6-NATIVE.md). الدخول إلى النواة محقق جزئيًا؛ لم يثبت PID1 أو إغلاق U6.
 
 **مسار U5:** [رُكن K2.1–K2.3 الحقيقي، ELF64، Sv39، VirtIO-Net، PTX وEthos-U55](docs/SOVEREIGN-U5.md) — [التحقق المنفذ](docs/validation/SOVEREIGN-U5.md). الربط الحي المحلي بمِرصاد ورقيم؛ ليس اعتمادًا شاملًا للعتاد.
 

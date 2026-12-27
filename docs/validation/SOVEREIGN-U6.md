@@ -1,5 +1,7 @@
 # U6 — سجل التحقق الفعلي (2026-12-27)
 
+**تحديث:** السجل التالي تاريخي للدفعة السابقة؛ [نتائج النواتين الحقيقيتين على محرك طيف والمطابقة الخارجية](SOVEREIGN-U6-NATIVE.md).
+
 البيئة Linux x86-64، GCC، Python وNode 24. غياب QEMU system/user، gem5، GPGPU-Sim، cross compilers، /dev/kvm ونواتي Linux. لم تُطلق خدمات مدفوعة، ولم يُدمج main. نتائج blocked ليست PASS.
 
 ## الاختبارات المحلية

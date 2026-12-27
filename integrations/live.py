@@ -8,6 +8,8 @@ from universal.x86_pm import Machine
 from universal.rv32 import Trap
 def now():return datetime.now(timezone.utc).isoformat()
 class Session:
+    program='rukn';thread_name='IA-32'
+    def instruction_pointer(self):return self.machine.ip
     def __init__(self,image):
         self.machine=Machine(image);self.token=secrets.token_urlsafe(24);self.lock=threading.Lock()
         stamp=now();self.data={"id":"tayf-"+secrets.token_hex(8),"title":"Tayf / Rukn live","createdAt":stamp,"updatedAt":stamp,"model":"tayf.x86.pm.v1","events":[]}
@@ -34,6 +36,23 @@ class Session:
     def finish(self):
         if self.machine.halted or len(self.data["events"])>=128:raise ValueError("live budget/halt")
         t=time.monotonic_ns();self.machine.run(200000-self.machine.steps);self.record("continue",(time.monotonic_ns()-t)/1e6)
+class NativeSession(Session):
+    """Observe the actual pinned native kernel entry, with a small DAP step budget."""
+    program="native-linux"
+    def __init__(self,machine,arch):
+        if arch not in ("riscv64","aarch64"):raise ValueError("native architecture")
+        self.machine=machine;self.arch=arch;self.thread_name=arch;self.token=secrets.token_urlsafe(24);self.lock=threading.Lock()
+        stamp=now();self.data={"id":"tayf-"+secrets.token_hex(8),"title":"Tayf / native Linux entry","createdAt":stamp,"updatedAt":stamp,"model":"tayf.native."+arch+".v1","events":[]}
+        self.record("entry",0)
+    def instruction_pointer(self):return self.machine.pc
+    def state(self):
+        m=self.machine
+        return {"pc":m.pc,"privilege":m.mode if self.arch=="riscv64" else m.el,"arch":self.arch,"steps":m.steps,"halted":m.stopped,"serial_hex":bytes(m.uart.output).hex()}
+    def step(self):
+        if self.machine.stopped or self.machine.steps>=64 or len(self.data["events"])>=65:raise ValueError("native live budget")
+        t=time.monotonic_ns();self.machine.step();self.record("next",(time.monotonic_ns()-t)/1e6)
+    def finish(self):raise ValueError("native DAP continue disabled; use explicit bounded native loader")
+    def publish_workload(self,report):raise ValueError("not a Rukn workload session")
 class DAP(socketserver.StreamRequestHandler):
     def handle(self):
         self.request.settimeout(15);s=self.server.session;seq=0;phase=0
@@ -56,10 +75,10 @@ class DAP(socketserver.StreamRequestHandler):
             if not isinstance(args,dict):return
             with s.lock:
                 if cmd=="initialize" and phase==0:phase=1;body={"supportsConfigurationDoneRequest":True}
-                elif cmd=="launch" and phase==1 and args=={"program":"rukn","token":s.token}:phase=2;after=("initialized",{})
+                elif cmd=="launch" and phase==1 and args=={"program":s.program,"token":s.token}:phase=2;after=("initialized",{})
                 elif cmd=="configurationDone" and phase==2:phase=3;after=("stopped",{"reason":"entry","threadId":1,"allThreadsStopped":True})
-                elif cmd=="threads" and phase==3:body={"threads":[{"id":1,"name":"IA-32"}]}
-                elif cmd=="stackTrace" and phase==3 and args.get("threadId")==1:body={"stackFrames":[{"id":1,"name":"guest","line":1,"column":1,"instructionPointerReference":hex(s.machine.ip)}],"totalFrames":1}
+                elif cmd=="threads" and phase==3:body={"threads":[{"id":1,"name":s.thread_name}]}
+                elif cmd=="stackTrace" and phase==3 and args.get("threadId")==1:body={"stackFrames":[{"id":1,"name":"guest","line":1,"column":1,"instructionPointerReference":hex(s.instruction_pointer())}],"totalFrames":1}
                 elif cmd=="scopes" and phase==3 and args.get("frameId")==1:body={"scopes":[{"name":"CPU","variablesReference":1,"expensive":False}]}
                 elif cmd=="variables" and phase==3 and args.get("variablesReference")==1:body={"variables":[{"name":k,"value":str(v),"variablesReference":0} for k,v in s.state().items()]}
                 elif cmd in ("next","stepIn") and phase==3 and args.get("threadId")==1:

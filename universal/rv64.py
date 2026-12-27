@@ -114,7 +114,7 @@ class Machine:
         r1,r2,f7=(w>>15)&31,(w>>20)&31,w>>25
         a,b=self.regs[r1],self.regs[r2]
         imm=sx(w>>20,12)
-        nxt=(self.pc+4)&MASK
+        nxt=(self.pc+getattr(self,"instruction_length",4))&MASK
         val=0
         def bad():
             raise Fault(2,w)
@@ -212,7 +212,7 @@ class Machine:
             val=old
         else:
             bad()
-        if nxt&3:
+        if nxt&(getattr(self,"instruction_alignment",4)-1):
             raise Fault(0,nxt)
         if rd:
             self.regs[rd]=val&MASK

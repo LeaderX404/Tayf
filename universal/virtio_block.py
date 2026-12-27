@@ -10,11 +10,11 @@ MAX_DISK=16<<20
 class Block(Net):
     device_id=2
     queue_count=1
-    def __init__(self,ram,image,readonly=False):
+    def __init__(self,ram,image,readonly=False,*,ram_base=0):
         if type(image) is not bytes or not 0<len(image)<=MAX_DISK or len(image)%SECTOR or type(readonly) is not bool:raise Trap("virtio block image")
         self.disk=bytearray(image);self.readonly=readonly
         self.offered=(1<<32)|(1<<9)|((1<<5) if readonly else 0)
-        super().__init__(ram)
+        super().__init__(ram,ram_base=ram_base)
     def reset(self):
         super().reset();self.read_ops=self.write_ops=self.flush_ops=0
     def reg(self,off,write=None):
