@@ -1,0 +1,8 @@
+BURHAN-DB/1
+5
+set	:L0	:O%09:tayf-u6-devices%09+	:sha256:bd9d1f3a3011b212e7848c1467e0f19bb4a1d474be57061b25c724ef9f6ba382
+set	:L0	:O%09:tayf-u6-iksir-mazal%09+	:sha256:bd9d1f3a3011b212e7848c1467e0f19bb4a1d474be57061b25c724ef9f6ba382
+set	:L0	:O%09:tayf-u6-k2-live%09+	:sha256:bd9d1f3a3011b212e7848c1467e0f19bb4a1d474be57061b25c724ef9f6ba382
+set	:L0	:R%09:tayf-u6-local-verified%09+%09:tayf-u6-devices%09+%09:tayf-u6-iksir-mazal%09+%09:tayf-u6-k2-live%09+	:tayf-u6-local-gate-v1
+set	:L0	:D%094%091%092%093	:sha256:bd9d1f3a3011b212e7848c1467e0f19bb4a1d474be57061b25c724ef9f6ba382
+END

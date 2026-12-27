@@ -18,6 +18,16 @@ class Session:
     def record(self,why,elapsed):
         st=now();self.data["updatedAt"]=st
         self.data["events"].append({"id":self.data["id"]+"-"+str(len(self.data["events"])),"timestamp":st,"type":"tool_call","agent":"Tayf","model":self.data["model"],"input":why,"output":json.dumps(self.state()),"duration":elapsed,"status":"completed"})
+    def publish_workload(self,report):
+        """Host-only evidence event; not a remote write endpoint."""
+        if not isinstance(report,dict) or report.get("schema")!="tayf.u6.workload.v1":raise ValueError("U6 workload schema")
+        payload=json.dumps(report,sort_keys=True)
+        if len(payload)>16384:raise ValueError("U6 workload budget")
+        with self.lock:
+            if not self.machine.halted or len(self.data["events"])>=128:raise ValueError("workload state")
+            stamp=now();self.data["updatedAt"]=stamp
+            self.data["events"].append({"id":self.data["id"]+"-"+str(len(self.data["events"])),"timestamp":stamp,
+                "type":"tool_call","agent":"Tayf","model":"tayf.u6.workload.v1","input":"native device/accelerator workload","output":payload,"duration":0,"status":"completed"})
     def step(self):
         if self.machine.halted or self.machine.steps>=200000 or len(self.data["events"])>=128:raise ValueError("live budget/halt")
         t=time.monotonic_ns();self.machine.step();self.record("next",(time.monotonic_ns()-t)/1e6)

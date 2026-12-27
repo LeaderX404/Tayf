@@ -31,6 +31,7 @@ test: build/tayf build/test-guest build/test-stage build/test-uart
 	$(MAKE) test-sovereign
 	$(MAKE) test-u4
 	$(MAKE) test-u5
+	$(MAKE) test-u6
 test-universal:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_universal.py
 test-burhan:
@@ -71,3 +72,14 @@ test-live:
 .PHONY: test-accelerators-u5
 test-accelerators-u5:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/accelerator_u5_gate.py --seed "$(BURHAN_SEED)"
+
+.PHONY: test-u6
+test-u6:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_u6.py
+.PHONY: test-differential-u6 test-competitors-u6 test-ecosystem-u6
+test-differential-u6:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/differential_u6.py
+test-competitors-u6:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/competitors_u6.py
+test-ecosystem-u6:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/u6_ecosystem_gate.py --seed "$(BURHAN_SEED)" --wasm-seed "$(BURHAN_WASM_SEED)" --rukn-root "$(RUKN_ROOT)" --bdb-root "$(BDB_ROOT)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)" --mazal-root "$(MAZAL_ROOT)"
