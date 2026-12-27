@@ -63,6 +63,14 @@ class GIC:
                 k={0:"cpu",4:"pmr",8:"bpr"}[o]
                 if value is None:return getattr(self,k)
                 setattr(self,k,value&{0:1,4:255,8:7}[o]);return
+            if 0xd0<=o<=0xdc:
+                # Functional active-priority reset at CPU interface startup.
+                # Active priority manipulation while interrupts are active is
+                # deliberately unsupported rather than silently changing IAR/EOI.
+                if self.active:raise Trap("GIC APR access with active interrupts")
+                if value is None:return 0
+                if value==0:return
+                raise Trap("unsupported GIC APR nonzero write")
             if value is None:
                 if o==0xfc:return 0x0202043b # GICC_IIDR: GICv2 functional interface
                 if o==0xc:

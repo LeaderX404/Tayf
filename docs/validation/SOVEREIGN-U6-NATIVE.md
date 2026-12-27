@@ -42,7 +42,7 @@ python3 -m tools.linux_native --arch riscv64 --kernel "$RV_IMAGE" \
   --cmdline "console=hvc0 earlycon=sbi rdinit=/init panic=0 nokaslr maxcpus=1"
 python3 -m tools.linux_native --arch aarch64 --kernel "$ARM_IMAGE" \
   --kernel-sha256 dbe1ff1bbc30e2771676a16a88eb397ad3e9884cba7c5b1db2bd576dc449fe40 \
-  --out build/native-arm --nonce 0123456789abcdef0123456789abcdef --budget 15000000
+  --out build/native-arm --nonce 0123456789abcdef0123456789abcdef --budget 10000000
 ```
 
 ## المنظومة
@@ -58,7 +58,9 @@ make test-native-evidence BURHAN_SEED="$SEED" BDB_ROOT="$BDB" RV_DIFF=build/nati
 
 - RV Linux 6.6.0: [15,000,000 خطوة](u6-native-evidence/rv64-console-uart.json) مع 16550، PC افتراضي مرتفع، 139 أثر trap/IRQ، بلا خرج UART. باختيار SBI console (نواة TinyEMU) أعاد طيف التنفيذ: [10,000,000 خطوة](u6-native-evidence/rv64-console-sbi.json)، [2986 بايت](u6-native-evidence/rv64-console-sbi.log) من سجل Linux الحقيقي، SBI 0.2، PLIC، clocksource، SLUB وmount caches. توقف عند حد الخطوات، لم ينفذ U-mode ولم يتحقق PID1.
 - ARM Linux 6.18.62-216: [6,900,806 خطوة](u6-native-evidence/arm64-attempt17.json)، PC افتراضي مرتفع، [5281 بايت](u6-native-evidence/arm64-attempt17.log) من PL011، DT، PSCI، boot alternatives، dentry/inode caches، SWIOTLB وتهيئة الذاكرة. kernel panic عند القراءة من GICC_IIDR غير المنفذ آنذاك؛ ثم أضيف GICC_IIDR وYIELD (single-CPU hint). لا EL0 أو PID1. سجل المحاولة السابقة [6,085,408 خطوة](u6-native-evidence/arm64-attempt16.json) توقف عند LDXP؛ أضيف LDXP/STXP واختُبر 32 حالة أمام Unicorn.
-- الاختبارات: `make test` — 125 اختبار Python + C/CLI؛ [سجل التنفيذ](u6-native-evidence/regressions.log). اختبار رفض fake serial مع غياب U/EL0، اختبار FDT وMMU وGIC وSBI وDMA high RAM. لا نتائج أداء.
+- متابعة ARM64 بعد GICC_IIDR وYIELD: [12,000,000 خطوة](u6-native-evidence/arm64-attempt18.json)، [سجل](u6-native-evidence/arm64-attempt18.log) يثبت وصوله إلى GIC root IRQ handler ولكن kernel panic عند كتابة GICC_APR0. الرقم يتضمن دوران kernel بعد panic، فلا يعبر عن تقدّم إقلاع جديد. أضيفت تهيئة APR0–APR3 عندما لا توجد مقاطعات نشطة فقط.
+- ARM64 بعد تهيئة APR: [10,000,000 خطوة](u6-native-evidence/arm64-attempt19.json) و[5286 بايت سجل](u6-native-evidence/arm64-attempt19.log)؛ GIC وarchitected timer وSMP أحادي CPU وdevtmpfs وPOSIX timers وfutex. انعدام kernel panic وظهور 73 trap/IRQ في الإيصال؛ النهاية حد الخطوات لا خطأ opcode. لا EL0/PID1. طيف الآن يسجّل الميزانية وbootargs ويوقف دوران kernel panic مبكرًا؛ الإيصالات التاريخية سابقة لهذا التعديل.
+- الاختبارات: `make test` — 126 اختبار Python + C/CLI؛ [سجل التنفيذ](u6-native-evidence/regressions.log). اختبار رفض fake serial مع غياب U/EL0، اختبار FDT وMMU وGIC وSBI وDMA high RAM. لا نتائج أداء.
 - برهان DB: [حزمة المشاهدات](u6-native-evidence/ecosystem.json) و[snapshot](u6-native-evidence/native.bdb) جديدان، 5 عقد، verified محليًا «صحيح»، وPID1 والإنتاج «مجهول». إعادة فتح snapshot U6 السابق الفعلي ثم رفض digest مخالف في الجديد. البوابة مثبتة في `tests/native_evidence_gate.py`.
 
 **U6 مفتوحة**: وصول PID1 على النواتين، ثم Linux driver-level block/net (عمليات I/O حقيقية من الضيف)، ومطابقة QEMU/gem5/GPGPU-Sim تحت نفس corpus، وإكمال محاكاة المعماريات/المسرعات. لا دمج main ولا خدمات مدفوعة.

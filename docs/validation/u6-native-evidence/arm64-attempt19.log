@@ -1,0 +1,77 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x000f0000]
+[    0.000000] Linux version 6.18.62 (@9e837854467f) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP Thu Dec 17 11:16:30 UTC 2026
+[    0.000000] KASLR disabled on command line
+[    0.000000] Machine model: Tayf native prototype
+[    0.000000] earlycon: pl11 at MMIO32 0x0000000009000000 (options '')
+[    0.000000] printk: legacy bootconsole [pl11] enabled
+[    0.000000] efi: UEFI not found.
+[    0.000000] OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x0000000047ffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x47fc0300-0x47fc2d7f]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x0000000047ffffff]
+[    0.000000]   Normal   empty
+[    0.000000]   Device   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x0000000047ffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x0000000047ffffff]
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv0.2 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: MIGRATE_INFO_TYPE not supported.
+[    0.000000] percpu: Embedded 19 pages/cpu s48600 r0 d29224 u77824
+[    0.000000] Detected PIPT I-cache on CPU0
+[    0.000000] CPU features: detected: Spectre-v2
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Spectre-BHB
+[    0.000000] CPU features: kernel page table isolation disabled by kernel configuration
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: console=ttyAMA0 earlycon=pl011,mmio32,0x09000000 rdinit=/init panic=0 nokaslr maxcpus=1
+[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000] Dentry cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size adjusted to 0MB
+[    0.000000] software IO TLB: area num 1.
+[    0.000000] software IO TLB: mapped [mem 0x0000000047f27000-0x0000000047f67000] (0MB)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 32768
+[    0.000000] Policy zone: DMA
+[    0.000000] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=255 to nr_cpu_ids=1.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] arch_timer: cp15 timer running at 10.00MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x24e6a1710, max_idle_ns: 440795202120 ns
+[    0.000031] sched_clock: 56 bits at 10MHz, resolution 100ns, wraps every 4398046511100ns
+[    0.010336] Console: colour dummy device 80x25
+[    0.012663] Calibrating delay loop (skipped), value calculated using timer frequency.. 20.00 BogoMIPS (lpj=40000)
+[    0.014184] pid_max: default: 32768 minimum: 301
+[    0.019236] LSM: initializing lsm=capability,landlock,selinux
+[    0.025976] landlock: Up and running.
+[    0.026752] SELinux:  Initializing.
+[    0.045643] Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    0.047044] Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    0.149640] rcu: Hierarchical SRCU implementation.
+[    0.150267] rcu: 	Max phase no-delay instances is 1000.
+[    0.169761] EFI services will not be available.
+[    0.175631] smp: Bringing up secondary CPUs ...
+[    0.176520] smp: Brought up 1 node, 1 CPU
+[    0.177301] SMP: Total of 1 processors activated.
+[    0.177978] CPU: All CPU(s) started at EL1
+[    0.178616] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.181752] alternatives: applying system-wide alternatives
+[    0.210714] Memory: 107040K/131072K available (12608K kernel code, 1032K rwdata, 3004K rodata, 2240K init, 573K bss, 22576K reserved, 0K cma-reserved)
+[    0.226703] devtmpfs: initialized
+[    0.292219] Floating-point is not implemented
+[    0.292822] Advanced SIMD is not implemented
+[    0.301995] posixtimers hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.303817] futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).

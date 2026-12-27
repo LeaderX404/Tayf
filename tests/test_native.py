@@ -55,6 +55,8 @@ class Native(unittest.TestCase):
         g=GIC({48:lambda:True})
         g.reg(DIST,4,1);g.reg(DIST+0x104,4,1<<16)
         self.assertEqual(g.reg(CPU+0xfc,4),0x0202043b)
+        for o in range(0xd0,0xe0,4):
+            g.reg(CPU+o,4,0);self.assertEqual(g.reg(CPU+o,4),0)
         g.reg(CPU,4,1);g.reg(CPU+4,4,255)
         self.assertTrue(g.pending());self.assertEqual(g.reg(CPU+0xc,4),48)
         self.assertFalse(g.pending());g.reg(CPU+0x10,4,48);self.assertTrue(g.pending())
@@ -84,6 +86,12 @@ class Native(unittest.TestCase):
         m.mem.access(0x1000+((va>>39)&511)*8,8,0x2003)
         m.mem.access(0x2000,8,0x401) # valid AF 1GiB block
         self.assertEqual(m.translate(va),0x2000)
+    def test_panic_not_counted_as_progress(self):
+        m=ARM(ram_base=0,ram_size=4096,budget=5000)
+        m.mem.load(0,struct.pack("<I",0x14000000));m.steps=4095
+        m.uart.output.extend(b"Kernel panic - not syncing: regression fixture")
+        r=run(m,"aarch64",require_marker=b"marker")
+        self.assertEqual((r["status"],r["reason"],r["steps"]),("failed","Linux kernel panic observed",4096))
     def test_serial_spoof_not_boot(self):
         m=ARM(ram_base=0,ram_size=4096,budget=1)
         m.uart.output.extend(b"Linux version fake\nRun /init as init process\nmarker\n")
