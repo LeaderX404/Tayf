@@ -31,7 +31,38 @@ def valid_native(directory,arch,nonce,devices,only_pid1=False):
     if devices and not only_pid1:
         p=r.get("device_proof",{})
         ok=ok and p.get("disk_match") is True and p.get("disk_sha256")==sha(initial_disk()[:512]+written_sector()+initial_disk()[1024:]) and all(p.get(k,0)>=n for k,n in (("read_ops",2),("write_ops",1),("flush_ops",1),("peer_matches",1),("net_tx",1),("net_rx",1)))
-    return {**gate(ok,r.get("reason") or "native evidence incomplete"),"steps":r.get("steps"),"user_steps":r.get("user_steps"),"shutdown":r.get("shutdown")}
+    report={**gate(ok,r.get("reason") or "native evidence incomplete"),"steps":r.get("steps"),"user_steps":r.get("user_steps"),"shutdown":r.get("shutdown")}
+    args=r.get("layout",{}).get("cmdline","").split()
+    allowed={"console","earlycon","keep_bootcon","loglevel","rdinit","panic","nokaslr","maxcpus","initcall_debug"}
+    extra=[x for x in args if x.split("=",1)[0] not in allowed]
+    if extra:
+        report["diagnostic_bootargs"]=extra
+        if ok:report.update(status="diagnostic-pass",reason="functional evidence only; nonstandard boot options")
+    return report
+def pid1_receipt(directory,arch,nonce):
+    if not directory:return blocked("native receipt not provided")
+    r=load(directory/"receipt.json")
+    devices=r.get("init_sha256")==sha(build(arch,nonce,True))
+    return valid_native(directory,arch,nonce,devices,only_pid1=True)
+def native_device_part(directory,arch,nonce,part):
+    if not directory:return blocked("native device receipt not provided")
+    r=load(directory/"receipt.json");serial=(directory/"serial.log").read_bytes()
+    init=build(arch,nonce,True);rd=archive(init,ARCH[arch]);p=r.get("device_proof",{})
+    base=(r.get("backend")=="tayf-native-independent" and r.get("arch")==arch and r.get("kernel_sha256")==KERNELS[arch]
+          and r.get("init_sha256")==sha(init) and r.get("initramfs_sha256")==sha(rd)
+          and (directory/"initramfs.cpio").read_bytes()==rd and r.get("serial_sha256")==sha(serial)
+          and r.get("serial_bytes")==len(serial) and r.get("user_steps",0)>0
+          and b"Linux version " in serial and b"Run /init as init process" in serial)
+    if part=="block":
+        ok=base and serial_marker_count(serial,b"TAYF_DEVICE_STAGE block_verified")==1 and p.get("disk_match") is True and p.get("disk_sha256")==sha(initial_disk()[:512]+written_sector()+initial_disk()[1024:]) and all(p.get(k,0)>=n for k,n in (("read_ops",2),("write_ops",1),("flush_ops",1)))
+    elif part=="net":
+        mark=f"TAYF_NATIVE_U6_OK {arch} {nonce} block=pass net=pass".encode()
+        ok=base and serial_marker_count(serial,mark)==1 and all(p.get(k,0)>=1 for k in ("peer_matches","net_tx","net_rx"))
+    else:raise ValueError("device part")
+    result={**gate(ok,"Linux device evidence incomplete"),"steps":r.get("steps"),"proof":p}
+    if ok and "initcall_blacklist=" in r.get("layout",{}).get("cmdline",""):
+        result.update(status="diagnostic-pass",reason="functional evidence only; diagnostic boot options")
+    return result
 def qemu_user(path):
     if not path:return blocked("QEMU user comparison not provided")
     r=load(path);a=r.get("arch",{})
@@ -61,8 +92,12 @@ def main():
     functions={
         "native-rv-devices":lambda:valid_native(a.native_rv,"riscv64",a.nonce,True),
         "native-arm-devices":lambda:valid_native(a.native_arm,"aarch64",a.nonce,True),
-        "native-rv-pid1":lambda:valid_native(a.pid1_rv,"riscv64",a.nonce,False) if a.pid1_rv else valid_native(a.native_rv,"riscv64",a.nonce,True,only_pid1=True),
-        "native-arm-pid1":lambda:valid_native(a.pid1_arm,"aarch64",a.nonce,False) if a.pid1_arm else valid_native(a.native_arm,"aarch64",a.nonce,True,only_pid1=True),
+        "native-rv-pid1":lambda:pid1_receipt(a.pid1_rv or a.native_rv,"riscv64",a.nonce),
+        "native-arm-pid1":lambda:pid1_receipt(a.pid1_arm or a.native_arm,"aarch64",a.nonce),
+        "native-rv-block":lambda:native_device_part(a.native_rv,"riscv64",a.nonce,"block"),
+        "native-rv-net":lambda:native_device_part(a.native_rv,"riscv64",a.nonce,"net"),
+        "native-arm-block":lambda:native_device_part(a.native_arm,"aarch64",a.nonce,"block"),
+        "native-arm-net":lambda:native_device_part(a.native_arm,"aarch64",a.nonce,"net"),
         "qemu-user":lambda:qemu_user(a.qemu_user),
         "qemu-system-riscv64":lambda:qemu_system(a.qemu_system_rv,"riscv64",a.nonce),
         "qemu-system-aarch64":lambda:qemu_system(a.qemu_system_arm,"aarch64",a.nonce),

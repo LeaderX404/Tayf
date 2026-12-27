@@ -25,7 +25,7 @@ class Machine(Base):
     instruction_alignment=2
     instruction_length=4
     def __init__(self,*,ram_base=0x80000000,ram_size=64<<20,disk=None,budget=10_000_000):
-        if not 1<=budget<=100_000_000:raise ValueError("RV64 budget")
+        if not 1<=budget<=500_000_000:raise ValueError("RV64 budget")
         self.mem=RAM(ram_base,ram_size);self.ram=self.mem.data
         self.pc=ram_base;self.regs=[0]*32;self.mode=1;self.steps=0
         self.csrs={c:0 for c in (MSTATUS,MIE,MTVEC,MSCRATCH,MEPC,MCAUSE,MTVAL,STVEC,SSCRATCH,SEPC,SCAUSE,STVAL,SATP,MEDELEG,MIDELEG,0x306,0x106)}

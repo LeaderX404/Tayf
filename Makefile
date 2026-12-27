@@ -98,3 +98,10 @@ test-native-live:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_live_gate.py --seed "$(BURHAN_SEED)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)" --rv-kernel "$(RV_IMAGE)" --arm-kernel "$(ARM_IMAGE)" --out "$(LIVE_OUT)"
 test-native-evidence:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_evidence_gate.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --rv-diff "$(RV_DIFF)" --arm-diff "$(ARM_DIFF)" --rv-boot "$(RV_BOOT)" --arm-boot "$(ARM_BOOT)" --live "$(LIVE_OUT)" --out "$(EVIDENCE_OUT)"
+
+# Strict acceptance: missing engines/receipts never become PASS.
+.PHONY: test-u6-closure test-u6-closure-db
+test-u6-closure:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/u6_closure_gate.py --nonce "$(U6_NONCE)" --native-rv "$(RV_BOOT)" --native-arm "$(ARM_BOOT)" $(if $(RV_PID1),--pid1-rv "$(RV_PID1)") $(if $(ARM_PID1),--pid1-arm "$(ARM_PID1)") --qemu-user "$(QEMU_USER)" --qemu-system-rv "$(QEMU_RV_SYSTEM)" --qemu-system-arm "$(QEMU_ARM_SYSTEM)" --competitors "$(U6_COMPETITORS)"
+test-u6-closure-db:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/u6_closure_db.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --native-rv "$(RV_BOOT)" --qemu-user "$(QEMU_USER)" --qemu-system-rv "$(QEMU_RV_SYSTEM)" --nonce "$(U6_NONCE)" --out "$(EVIDENCE_OUT)"

@@ -7,10 +7,10 @@
 - ذاكرة ترجمات page walks اختيارية، محدودة الحجم، تبطل عند كتابة CPU/DMA لصفحة جدول سبق ملاحظتها. لا ادعاء بأنها TLB زمني. فك RVC وbitmasks مخزنان مؤقتًا.
 - وصول RV64 scalar غير محاذٍ إلى RAM، مع فحص الصفحتين قبل الكتابة وعدم السماح باستعماله مع MMIO أو atomics.
 - سجلات قفل debug على ARM64 وإعداد أول comparator في وضع التعطيل؛ تفعيله غير مدعوم ويُرفض.
-- VirtIO config reads حقيقية: MAC على net وسعة block، DMA cache/exclusive invalidation.
+- VirtIO QueueReady=0 يوقف DMA والمُعالجة؛ تم اختباره؛ دعم config reads: MAC على net وسعة block، DMA cache/exclusive invalidation.
 - `tools/native_guest.py`: يولّد ELF64 لمنصتي Linux، يتحقق من `getpid()==1`؛ يكتب nonce عبر `/dev/kmsg`، ينادي reboot؛ في وضع الأجهزة يركّب devtmpfs، يفتح /dev/vda مع O_DIRECT، يقرأ قطاعًا ويتحقق منه، يكتب قطاعًا آخر ويفرغه ويعيد قراءته، يفتح AF_PACKET على eth0 ويتبادل إطار Ethernet مع peer معزول. لا host syscall bridge.
 - `tools/linux_native.py --devices` يقارن أيضًا القرص النهائي، عدد عمليات القراءة/الكتابة/flush، وإطار nonce واتجاهيه؛ لا نجاح من سجل نصي وحده.
-- `tests/u6_closure_gate.py`: تحقق مستقل من الإيصالات والأرشيفات والسجل، مع gate منفصلة لكل معمارية، ورمز 77 عند غياب الأدلة. ليست شهادة إنتاج ولا توقيعًا.
+- `tests/u6_closure_gate.py`: تحقق مستقل من الإيصالات والأرشيفات والسجل، مع بوابات مستقلة لـ PID1 وBlock وNet ولكل معمارية، ورمز 77 عند غياب الأدلة. ليست شهادة إنتاج ولا توقيعًا.
 
 ## النتائج المقاسة
 
@@ -22,7 +22,7 @@
 | QEMU A64 system | لم ينفذ؛ لا binary مناسب |
 | gem5 RV64/A64 | blocked؛ محاولة الحصول على artifact الرسمي فشلت |
 | GPGPU-Sim | blocked؛ runtime وCUDA غير متاحين |
-| اختبارات الانحدار | 132 Python + C/CLI، PASS |
+| اختبارات الانحدار | 134 Python + C/CLI، PASS |
 
 المرجع QEMU يستخدم نفس ELF/CPIO ونفس صورة نواة RV64 والأقراص وnonce؛ اختلاف CPU model والـDTB يجعلها مطابقة وظيفية لا أداءً أو cycle accuracy. QEMU ARM user قديم، ولا يثبت ARM system. [QEMU user](u6-closure-evidence/qemu-user.json)، [QEMU system receipt](u6-closure-evidence/qemu-rv-devices.json)، [serial](u6-closure-evidence/qemu-rv-devices.log)، [external inputs](u6-closure-evidence/external-inputs.json)، [competitors](u6-closure-evidence/competitors.json)، [regressions](u6-closure-evidence/regressions.log).
 
@@ -31,7 +31,11 @@
 - RV64: محاولة أولى واجهت kernel panic بسبب وصول scalar غير محاذٍ. بعد إصلاحه، اجتازت محاولة ثانية الموضع ووصلت إلى تهيئة VirtIO net بعد **60,000,000 خطوة**، لكنها لم تدخل U-mode أو PID1. [الإيصال](u6-closure-evidence/rv-run2.json)، [السجل](u6-closure-evidence/rv-run2.log).
 - ARM64: بعد دعم OSDLR/OSLAR، وصلت النواة إلى اكتشاف debug comparators عند **10,836,801 خطوة** ثم توقفت عند DBGBCR0 غير المدعوم آنذاك؛ أضيف دعم تهيئة comparator المعطّل. [الإيصال](u6-closure-evidence/arm-run2.json)، [السجل](u6-closure-evidence/arm-run2.log).
 - **RV64 native PID1 والإغلاق: PASS** في [محاولة 3](u6-closure-evidence/rv-run3.json): 84,401,466 خطوة، 78 خطوة U-mode، kernel Linux 6.6.0، /init نفذ getpid==1 ونجح في كتابة مرحلتي mount وblock على /dev/kmsg ثم فشل I/O على vda، ونادى reboot؛ النواة نفذت SBI legacy shutdown. [السجل الخام](u6-closure-evidence/rv-run3.log)، [البوابة المستقلة](u6-closure-evidence/gate.json). الإخفاق في test device لا يلغي إثبات PID1/الإغلاق، ولا يُحتسب نجاحًا للأجهزة.
-- فُحص مصدر Linux v6.6: virtio_blk يملأ ioprio في رأس الطلب، وكان Block يرفض أي قيمة غير صفرية. أصبح الحقل hint غير ملزم لجدولة FIFO؛ أضيف regression لنمط ioprio class 2. إعادة اختبار Linux ضرورية لإثبات الإصلاح. لم تنجح معاينة الشبكة من Linux native حتى الآن.
+- استُعيد إثبات PID1/RV shutdown في [محاولة مستقلة مع initcall_debug](u6-closure-evidence/rv-diagnostic1.json)، 92,565,648 خطوة و78 خطوة U-mode، نفس إخفاق القرص القديم. [السجل](u6-closure-evidence/rv-diagnostic1.log). هذه النواة لا تدعم initcall_blacklist لغياب CONFIG_KALLSYMS.
+- ARM64 دون blacklist وصل حد 100,000,000 خطوة في تهيئة التعمية، بلا EL0 أو shutdown: [الإيصال](u6-closure-evidence/arm-run3.json)، [السجل](u6-closure-evidence/arm-run3.log). رُفع السقف القابل للضبط إلى 500 مليون خطوة دون أي تغيير افتراضي لدقة الساعة. المحاولات التشخيصية مع initcall_blacklist=jent_mod_init غير صالحة لشهادة إنتاج؛ بوابة الإغلاق تميّز diagnostic-pass عن PASS.
+- فُحص مصدر Linux v6.6: virtio_blk يملأ ioprio في رأس الطلب، وكان Block يرفض أي قيمة غير صفرية. أصبح الحقل hint غير ملزم لجدولة FIFO؛ أضيف regression لنمط ioprio class 2. إعادة الاختبار الفعلية [rv-devices2](u6-closure-evidence/rv-devices2.json) وصلت PID1 وvirtio block: read/write/fsync/re-read من Linux، 3 قراءات وكتابة واحدة وflush واحد؛ بصمة القرص النهائية تطابق QEMU (2bdd9267aa2d857f19e8a28a72c2d05508754f6940751e236f1695e7624d4eb0). بعد نجاح القرص وارتباط eth0 وقع kernel panic عند كتابة MMIO أثناء إرسال الشبكة، 84,242,432 خطوة و8,384 خطوة U-mode. هذه المحاولة لا تثبت إغلاقًا طبيعيًا ولا شبكة. [السجل الخام](u6-closure-evidence/rv-devices2.log).
+- VirtIO Net الحديث: تجاهل حقل num_buffers الخاص بالاستقبال عند TX مع استمرار رفض offload غير المدعوم، ووضع num_buffers=1 في RX؛ اختبار انحدار ناجح. إعادة إقلاع Linux بهذه المعالجة مطلوبة/قيد التنفيذ، فلا يعد هذا إثباتًا وظيفيًا للشبكة.
+- نتيجة البوابة الحالية: PID1-RV وBlock-RV وQEMU user وQEMU RV system PASS؛ Net-RV وPID1-ARM لم يجتازا، وأدلة ARM devices ومنافسَي gem5 وGPGPU-Sim غير متوفرة. U6 مفتوحة.
 - المقارنة من جديد شغلت نفس 128 ملف ELF عبر مسار ELF64 ومسار CPU native؛ يستخدم الأخير test-only syscall witness لتسجيل write/exit بعد استثناءات user، وليس نظام Linux ولا bridge يحل محله عند الإقلاع.
 - برهان DB الحقيقي: تحققت بوابات PID1-RV ومطابقة QEMU CPU وQEMU RV system device ثم استُخدم compiler seed المقفل وملفات DB المقفلة لكتابة وقراءة [snapshot](u6-closure-evidence/closure.bdb)، 5 عقد، رفض digest مختلف. [الحزمة](u6-closure-evidence/ecosystem.json). U6 كامل، ARM PID1، native RV devices والإنتاج جميعها «مجهول».
 

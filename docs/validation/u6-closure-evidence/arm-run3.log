@@ -1,0 +1,167 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x000f0000]
+[    0.000000] Linux version 6.18.62 (@9e837854467f) (gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP Thu Dec 17 11:16:30 UTC 2026
+[    0.000000] KASLR disabled on command line
+[    0.000000] Machine model: Tayf native prototype
+[    0.000000] earlycon: pl11 at MMIO32 0x0000000009000000 (options '')
+[    0.000000] printk: legacy bootconsole [pl11] enabled
+[    0.000000] printk: debug: skip boot console de-registration.
+[    0.000000] efi: UEFI not found.
+[    0.000000] OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x0000000047ffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x47fc0300-0x47fc2d7f]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x0000000047ffffff]
+[    0.000000]   Normal   empty
+[    0.000000]   Device   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x0000000047ffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x0000000047ffffff]
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv0.2 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: MIGRATE_INFO_TYPE not supported.
+[    0.000000] percpu: Embedded 19 pages/cpu s48600 r0 d29224 u77824
+[    0.000000] pcpu-alloc: s48600 r0 d29224 u77824 alloc=19*4096
+[    0.000000] pcpu-alloc: [0] 0 
+[    0.000000] Detected PIPT I-cache on CPU0
+[    0.000000] CPU features: detected: Spectre-v2
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Spectre-BHB
+[    0.000000] CPU features: kernel page table isolation disabled by kernel configuration
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: console=ttyAMA0 earlycon=pl011,mmio32,0x09000000 keep_bootcon loglevel=8 rdinit=/init panic=0 nokaslr maxcpus=1
+[    0.000000] printk: log buffer data + meta data: 131072 + 458752 = 589824 bytes
+[    0.000000] Dentry cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size adjusted to 0MB
+[    0.000000] software IO TLB: area num 1.
+[    0.000000] software IO TLB: mapped [mem 0x0000000047f27000-0x0000000047f67000] (0MB)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 32768
+[    0.000000] Policy zone: DMA
+[    0.000000] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=255 to nr_cpu_ids=1.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.000000] arch_timer: cp15 timer running at 10.00MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0xffffffffffffff max_cycles: 0x24e6a1710, max_idle_ns: 440795202120 ns
+[    0.000031] sched_clock: 56 bits at 10MHz, resolution 100ns, wraps every 4398046511100ns
+[    0.010345] Console: colour dummy device 80x25
+[    0.012673] Calibrating delay loop (skipped), value calculated using timer frequency.. 20.00 BogoMIPS (lpj=40000)
+[    0.014194] pid_max: default: 32768 minimum: 301
+[    0.019245] LSM: initializing lsm=capability,landlock,selinux
+[    0.025986] landlock: Up and running.
+[    0.026761] SELinux:  Initializing.
+[    0.045653] Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    0.047053] Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    0.149673] rcu: Hierarchical SRCU implementation.
+[    0.150300] rcu: 	Max phase no-delay instances is 1000.
+[    0.169794] EFI services will not be available.
+[    0.175664] smp: Bringing up secondary CPUs ...
+[    0.176553] smp: Brought up 1 node, 1 CPU
+[    0.177334] SMP: Total of 1 processors activated.
+[    0.178011] CPU: All CPU(s) started at EL1
+[    0.178649] CPU features: detected: Data cache clean to the PoU not required for I/D coherence
+[    0.181785] alternatives: applying system-wide alternatives
+[    0.210747] Memory: 107040K/131072K available (12608K kernel code, 1032K rwdata, 3004K rodata, 2240K init, 573K bss, 22576K reserved, 0K cma-reserved)
+[    0.226737] devtmpfs: initialized
+[    0.293908] Floating-point is not implemented
+[    0.294743] Advanced SIMD is not implemented
+[    0.303853] posixtimers hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.305444] futex hash table entries: 256 (16384 bytes on 1 NUMA nodes, total 16 KiB, linear).
+[    0.361918] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.385786] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    0.388596] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.390575] audit: initializing netlink subsys (disabled)
+[    0.406903] thermal_sys: Registered thermal governor 'step_wise'
+[    0.408099] audit: type=2000 audit(0.348:1): state=initialized audit_enabled=0 res=1
+[    0.410285] cpuidle: using governor menu
+[    0.415594] hw-breakpoint: found 1 breakpoint and 1 watchpoint registers.
+[    0.417062] ASID allocator initialised with 256 entries
+[    0.421287] Serial: AMBA PL011 UART driver
+[    0.465841] 9000000.serial: ttyAMA0 at MMIO 0x9000000 (irq = 0, base_baud = 0) is a PL011 rev1
+[    0.467309] printk: console [ttyAMA0] enabled
+[    0.467309] printk: console [ttyAMA0] enabled
+[    0.508742] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.508742] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.510214] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.510214] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.512027] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.512027] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.513500] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.513500] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.515077] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.515077] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.516781] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.516781] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.518362] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.518362] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.519834] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.519834] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.558801] ACPI: Interpreter disabled.
+[    0.558801] ACPI: Interpreter disabled.
+[    0.562185] iommu: Default domain type: Translated
+[    0.562185] iommu: Default domain type: Translated
+[    0.563444] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.563444] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.588804] SCSI subsystem initialized
+[    0.588804] SCSI subsystem initialized
+[    0.592101] pps_core: LinuxPPS API ver. 1 registered
+[    0.592101] pps_core: LinuxPPS API ver. 1 registered
+[    0.593340] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.593340] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.595738] PTP clock support registered
+[    0.595738] PTP clock support registered
+[    0.645699] clocksource: Switched to clocksource arch_sys_counter
+[    0.645699] clocksource: Switched to clocksource arch_sys_counter
+[    0.683608] pnp: PnP ACPI: disabled
+[    0.683608] pnp: PnP ACPI: disabled
+[    1.067324] NET: Registered PF_INET protocol family
+[    1.067324] NET: Registered PF_INET protocol family
+[    1.076531] IP idents hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    1.076531] IP idents hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    1.115457] tcp_listen_portaddr_hash hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    1.115457] tcp_listen_portaddr_hash hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    1.118013] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.118013] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.120262] TCP established hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    1.120262] TCP established hash table entries: 1024 (order: 1, 8192 bytes, linear)
+[    1.123292] TCP bind hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[    1.123292] TCP bind hash table entries: 1024 (order: 3, 32768 bytes, linear)
+[    1.126818] TCP: Hash tables configured (established 1024 bind 1024)
+[    1.126818] TCP: Hash tables configured (established 1024 bind 1024)
+[    1.130260] UDP hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    1.130260] UDP hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    1.133160] UDP-Lite hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    1.133160] UDP-Lite hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    1.141239] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.141239] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.143978] PCI: CLS 0 bytes, default 64
+[    1.143978] PCI: CLS 0 bytes, default 64
+[    1.170313] Trying to unpack rootfs image as initramfs...
+[    1.170313] Trying to unpack rootfs image as initramfs...
+[    1.183181] Freeing initrd memory: 8K
+[    1.183181] Freeing initrd memory: 8K
+[    1.211474] workingset: timestamp_bits=42 max_order=15 bucket_order=0
+[    1.211474] workingset: timestamp_bits=42 max_order=15 bucket_order=0
+[    1.277812] Key type cifs.spnego registered
+[    1.277812] Key type cifs.spnego registered
+[    1.280837] Key type cifs.idmap registered
+[    1.280837] Key type cifs.idmap registered
+[    1.288953] fuse: init (API version 7.45)
+[    1.288953] fuse: init (API version 7.45)
+[    1.325280] SGI XFS with security attributes, no debug enabled
+[    1.325280] SGI XFS with security attributes, no debug enabled
+[    1.347137] 9p: Installing v9fs 9p2000 file system support
+[    1.347137] 9p: Installing v9fs 9p2000 file system support
+[    1.388863] cryptd: max_cpu_qlen set to 1000
+[    1.388863] cryptd: max_cpu_qlen set to 1000

@@ -1,6 +1,6 @@
 import random,struct,unittest
 from u6_workload import run,PTX,pool_stream,Guest,BLK,NET
-from universal.platforms import RiscV,MIDELEG,SIE,SEIP
+from universal.platforms import RiscV,Arm64,MIDELEG,SIE,SEIP
 from universal.rv64_supervisor import STVEC,SEPC,SCAUSE,MSTATUS
 from universal.plic import BASE as PLIC
 from universal.ptx import run as ptx
@@ -95,6 +95,29 @@ class U6(unittest.TestCase):
             self.assertEqual(struct.unpack(">I",response)[0],60)
             self.assertEqual(g.recv(60,socket.MSG_WAITALL),frame(nonce,True))
         t.join(2);self.assertFalse(t.is_alive());self.assertEqual(state["received"],1)
+    def test_modern_net_header_num_buffers(self):
+        from universal.virtio_net import HDR
+        from u6_workload import ip_frames
+        tx,rx=Guest(RiscV),Guest(Arm64);tx.m.net.connect(rx.m.net)
+        for g in (tx,rx):g.setup(NET,1,[0x4000,0x5000])
+        packet=ip_frames()[0]
+        rx.desc(0x4000,0,0x6000,2048,2);rx.post(0x4000)
+        # Linux VERSION_1 header tail may be unspecified in TX.
+        data=bytes(HDR-2)+b"\x7f\x23"+packet
+        tx.m.ram[0x7000:0x7000+len(data)]=data
+        tx.desc(0x5000,0,0x7000,len(data),0);tx.post(0x5000);tx.mmio(NET+0x50,1)
+        self.assertEqual(bytes(rx.m.ram[0x6000:0x6000+HDR]),bytes(HDR-2)+b"\x01\x00")
+        self.assertEqual(bytes(rx.m.ram[0x6000+HDR:0x6000+HDR+len(packet)]),packet)
+        self.assertEqual((tx.m.net.tx_count,rx.m.net.rx_count),(1,1))
+    def test_queue_stop_synchronizes_no_dma(self):
+        b=Block(bytearray(65536),bytes(1024));q=0x1000
+        b.reg(0x70,1);b.reg(0x70,3);b.reg(0x24,1);b.reg(0x20,1);b.reg(0x70,11)
+        for off,v in ((0x30,0),(0x38,8),(0x80,q),(0x90,q+0x100),(0xa0,q+0x200),(0x44,1),(0x70,15)):b.reg(off,v)
+        b.reg(0x44,0);self.assertEqual(b.reg(0x44),0)
+        before=bytes(b.ram)
+        with self.assertRaises(Trap):b.reg(0x50,0)
+        with self.assertRaises(Trap):b.process(0)
+        self.assertEqual(bytes(b.ram),before)
     def test_queue_negotiation(self):
         b=Block(bytearray(65536),bytes(1024))
         b.reg(0x70,1);b.reg(0x70,3);b.reg(0x24,0);b.reg(0x20,1<<31);b.reg(0x70,11)

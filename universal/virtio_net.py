@@ -57,6 +57,10 @@ class Net:
         if off==0x50:
             if self.status&15!=15 or self.status&192 or v>=len(self.queues) or not self.queues[v]["ready"]:raise Trap("virtio queue notify")
             self.process(v);return
+        # MMIO QueueReady=0 is the transport's synchronized stop operation.
+        # Stop all DMA first; this synchronous model has no in-flight requests.
+        if off==0x44 and v==0 and q:
+            q.update(n=0,ready=0,desc=0,avail=0,used=0,last=0);return
         if not q or q["ready"]:raise Trap("virtio queue unavailable/locked")
         if off==0x38:
             if not 1<=v<=MAXQ or v&(v-1):raise Trap("virtio queue size")
@@ -113,6 +117,7 @@ class Net:
         self.frames.append(frame)
     def process(self,index):
         q=self.queues[index];n=q["n"];rx=index==0
+        if not q["ready"] or self.status&15!=15 or self.status&192:raise Trap("virtio processing inactive queue")
         count=(self.get(q["avail"]+2,2)-q["last"])&65535
         if count>n:raise Trap("virtio avail overrun")
         for _ in range(count):
@@ -120,7 +125,9 @@ class Net:
             head=self.get(q["avail"]+4+2*(q["last"]%n),2)
             chain=self.chain(q,head,rx);used=0
             if rx:
-                data=bytes(HDR)+self.frames[0]
+                # VERSION_1 uses a 12-byte header; without mergeable RX buffers
+                # num_buffers is exactly one, per VirtIO 1.2 section 5.1.6.4.
+                data=bytes(HDR-2)+b"\x01\x00"+self.frames[0]
                 if sum(l for _,l in chain)<len(data):raise Trap("virtio RX buffer too small")
                 for a,l in chain:
                     part=data[used:used+l]
@@ -128,7 +135,9 @@ class Net:
                 self.frames.pop(0);self.rx_count+=1;self.total_rx+=1
             else:
                 data=b"".join(self.read(a,l) for a,l in chain)
-                if not HDR+14<=len(data)<=HDR+1514 or any(data[:HDR]) :raise Trap("virtio TX header/frame/budget")
+                if not HDR+14<=len(data)<=HDR+1514 or any(data[:HDR-2]):raise Trap("virtio TX header/frame/budget")
+                # num_buffers is receive-only. Linux initializes the 10-byte
+                # TX header even when VERSION_1 requires 12 bytes; ignore tail.
                 target=self.peer if self.peer is not None else self
                 target.receive(data[HDR:]);self.tx_count+=1;self.total_tx+=1
             self.finish(q,head,used)

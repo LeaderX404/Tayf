@@ -1,0 +1,753 @@
+Linux version 6.6.0 (jt@toolbx) (riscv64-buildroot-linux-musl-gcc.br_real (Buildroot -gf1259ab-dirty) 13.4.0, GNU ld (GNU Binutils) 2.43.1) #1 SMP Sun Jan 25 14:15:41 EST 2026
+Machine model: Tayf native prototype
+SBI specification v0.2 detected
+SBI implementation ID=0x0 Version=0x0
+SBI TIME extension detected
+earlycon: sbi0 at I/O port 0x0 (options '')
+printk: bootconsole [sbi0] enabled
+printk: debug: skip boot console de-registration.
+Zone ranges:
+  DMA32    [mem 0x0000000080000000-0x0000000083ffffff]
+  Normal   empty
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000080000000-0x0000000083ffffff]
+Initmem setup node 0 [mem 0x0000000080000000-0x0000000083ffffff]
+On node 0, zone DMA32: 16384 pages in unavailable ranges
+Falling back to deprecated "riscv,isa"
+riscv: base ISA extensions acim
+riscv: ELF capabilities acim
+percpu: Embedded 15 pages/cpu s31224 r0 d30216 u61440
+pcpu-alloc: s31224 r0 d30216 u61440 alloc=15*4096
+pcpu-alloc: [0] 0 
+Kernel command line: console=hvc0 earlycon=sbi keep_bootcon loglevel=8 rdinit=/init panic=0 nokaslr maxcpus=1 initcall_blacklist=jent_mod_init initcall_debug
+initcall_blacklist requires CONFIG_KALLSYMS
+Unknown kernel command line parameters "nokaslr initcall_blacklist=jent_mod_init", will be passed to user space.
+Dentry cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+Inode-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+Built 1 zonelists, mobility grouping on.  Total pages: 16160
+mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+Virtual kernel memory layout:
+      fixmap : 0xffff8d7ffea00000 - 0xffff8d7fff000000   (6144 kB)
+      pci io : 0xffff8d7fff000000 - 0xffff8d8000000000   (  16 MB)
+     vmemmap : 0xffff8d8000000000 - 0xffff8f8000000000   (2048 GB)
+     vmalloc : 0xffff8f8000000000 - 0xffffaf8000000000   (  32 TB)
+     modules : 0xffffffff00ca2000 - 0xffffffff80000000   (2035 MB)
+      lowmem : 0xffffaf8000000000 - 0xffffaf8004000000   (  64 MB)
+      kernel : 0xffffffff80000000 - 0xffffffffffffffff   (2047 MB)
+Memory: 32800K/65536K available (3767K kernel code, 4406K rwdata, 2048K rodata, 2148K init, 232K bss, 32736K reserved, 0K cma-reserved)
+SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+rcu: Hierarchical RCU implementation.
+rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=1.
+rcu: 	RCU debug extended QS entry/exit.
+rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+riscv-intc: 64 local interrupts mapped
+plic: plic@c000000: mapped 2 interrupts with 1 handlers for 2 contexts.
+riscv: providing IPIs using SBI IPI extension
+rcu: srcu_init: Setting srcu_struct sizes based on contention.
+clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x24e6a1710, max_idle_ns: 440795202120 ns
+sched_clock: 64 bits at 10MHz, resolution 100ns, wraps every 4398046511100ns
+Calibrating delay loop (skipped), value calculated using timer frequency.. 20.00 BogoMIPS (lpj=40000)
+pid_max: default: 32768 minimum: 301
+Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+calling  0xffffffff80403804 @ 1
+riscv: ELF compat mode unsupported
+initcall 0xffffffff80403804 returned 0 after 4000 usecs
+calling  0xffffffff80406694 @ 1
+ASID allocator using 16 bits (65536 entries)
+initcall 0xffffffff80406694 returned 0 after 4000 usecs
+calling  0xffffffff80407402 @ 1
+initcall 0xffffffff80407402 returned 0 after 8000 usecs
+calling  0xffffffff80407a8a @ 1
+initcall 0xffffffff80407a8a returned 0 after 0 usecs
+calling  0xffffffff80407af2 @ 1
+initcall 0xffffffff80407af2 returned 0 after 0 usecs
+calling  0xffffffff80408dfe @ 1
+initcall 0xffffffff80408dfe returned 0 after 0 usecs
+calling  0xffffffff8040a7c2 @ 1
+rcu: Hierarchical SRCU implementation.
+rcu: 	Max phase no-delay instances is 1000.
+initcall 0xffffffff8040a7c2 returned 0 after 4000 usecs
+calling  0xffffffff8040a92c @ 1
+initcall 0xffffffff8040a92c returned 0 after 0 usecs
+calling  0xffffffff8040a946 @ 1
+initcall 0xffffffff8040a946 returned 0 after 0 usecs
+calling  0xffffffff8040a970 @ 1
+initcall 0xffffffff8040a970 returned 0 after 8000 usecs
+calling  0xffffffff8040cc02 @ 1
+initcall 0xffffffff8040cc02 returned 0 after 12000 usecs
+calling  0xffffffff8040cfbc @ 1
+initcall 0xffffffff8040cfbc returned 0 after 0 usecs
+calling  0xffffffff804105a8 @ 1
+initcall 0xffffffff804105a8 returned 0 after 0 usecs
+calling  0xffffffff80413c0a @ 1
+initcall 0xffffffff80413c0a returned 0 after 0 usecs
+calling  0xffffffff80414e16 @ 1
+initcall 0xffffffff80414e16 returned 0 after 0 usecs
+calling  0xffffffff804150a0 @ 1
+initcall 0xffffffff804150a0 returned 0 after 0 usecs
+calling  0xffffffff80416722 @ 1
+initcall 0xffffffff80416722 returned 0 after 0 usecs
+calling  0xffffffff80418bf0 @ 1
+initcall 0xffffffff80418bf0 returned -19 after 0 usecs
+calling  0xffffffff8041cb3c @ 1
+initcall 0xffffffff8041cb3c returned 0 after 0 usecs
+smp: Bringing up secondary CPUs ...
+smp: Brought up 1 node, 1 CPU
+devtmpfs: initialized
+calling  0xffffffff80416452 @ 1
+initcall 0xffffffff80416452 returned 0 after 4000 usecs
+calling  0xffffffff80416756 @ 1
+initcall 0xffffffff80416756 returned 0 after 0 usecs
+calling  0xffffffff804224a0 @ 1
+initcall 0xffffffff804224a0 returned 0 after 4000 usecs
+calling  0xffffffff803a066e @ 1
+initcall 0xffffffff803a066e returned 0 after 0 usecs
+calling  0xffffffff80407b42 @ 1
+initcall 0xffffffff80407b42 returned 0 after 4000 usecs
+calling  0xffffffff8040897c @ 1
+initcall 0xffffffff8040897c returned 0 after 0 usecs
+calling  0xffffffff8040a71c @ 1
+initcall 0xffffffff8040a71c returned 0 after 0 usecs
+calling  0xffffffff8040c2a6 @ 1
+clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+initcall 0xffffffff8040c2a6 returned 0 after 4000 usecs
+calling  0xffffffff8040c864 @ 1
+futex hash table entries: 256 (order: 2, 16384 bytes, linear)
+initcall 0xffffffff8040c864 returned 0 after 4000 usecs
+calling  0xffffffff80414a28 @ 1
+initcall 0xffffffff80414a28 returned 0 after 0 usecs
+calling  0xffffffff80414e7c @ 1
+initcall 0xffffffff80414e7c returned 0 after 0 usecs
+calling  0xffffffff80414fc4 @ 1
+initcall 0xffffffff80414fc4 returned 0 after 0 usecs
+calling  0xffffffff80414fe8 @ 1
+initcall 0xffffffff80414fe8 returned 0 after 0 usecs
+calling  0xffffffff8041500c @ 1
+initcall 0xffffffff8041500c returned 0 after 0 usecs
+calling  0xffffffff8041834c @ 1
+pinctrl core: initialized pinctrl subsystem
+initcall 0xffffffff8041834c returned 0 after 0 usecs
+calling  0xffffffff80418390 @ 1
+initcall 0xffffffff80418390 returned 0 after 4000 usecs
+calling  0xffffffff80235b1e @ 1
+initcall 0xffffffff80235b1e returned 0 after 0 usecs
+calling  0xffffffff8041ac1c @ 1
+initcall 0xffffffff8041ac1c returned 0 after 0 usecs
+calling  0xffffffff802670d2 @ 1
+initcall 0xffffffff802670d2 returned 0 after 0 usecs
+calling  0xffffffff8041eea2 @ 1
+initcall 0xffffffff8041eea2 returned 0 after 4000 usecs
+calling  0xffffffff8041ef60 @ 1
+initcall 0xffffffff8041ef60 returned 0 after 0 usecs
+calling  0xffffffff8041f0d8 @ 1
+initcall 0xffffffff8041f0d8 returned 0 after 0 usecs
+calling  0xffffffff8041f430 @ 1
+initcall 0xffffffff8041f430 returned 0 after 0 usecs
+calling  0xffffffff8041ffc4 @ 1
+NET: Registered PF_NETLINK/PF_ROUTE protocol family
+initcall 0xffffffff8041ffc4 returned 0 after 56000 usecs
+calling  0xffffffff804201ae @ 1
+initcall 0xffffffff804201ae returned 0 after 0 usecs
+calling  0xffffffff8040a53c @ 1
+initcall 0xffffffff8040a53c returned 0 after 28000 usecs
+calling  0xffffffff8040bc74 @ 1
+DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+initcall 0xffffffff8040bc74 returned 0 after 8000 usecs
+calling  0xffffffff8040d4fc @ 1
+initcall 0xffffffff8040d4fc returned 0 after 0 usecs
+calling  0xffffffff8040d57e @ 1
+initcall 0xffffffff8040d57e returned 0 after 0 usecs
+calling  0xffffffff80426a24 @ 1
+initcall 0xffffffff80426a24 returned 0 after 4000 usecs
+calling  0xffffffff80417a1e @ 1
+initcall 0xffffffff80417a1e returned 0 after 0 usecs
+calling  0xffffffff804184a2 @ 1
+initcall 0xffffffff804184a2 returned 0 after 0 usecs
+calling  0xffffffff804191fe @ 1
+initcall 0xffffffff804191fe returned 0 after 4000 usecs
+calling  0xffffffff8041a1ee @ 1
+initcall 0xffffffff8041a1ee returned 0 after 0 usecs
+calling  0xffffffff8041a912 @ 1
+initcall 0xffffffff8041a912 returned 0 after 0 usecs
+calling  0xffffffff8041ac0e @ 1
+initcall 0xffffffff8041ac0e returned 0 after 0 usecs
+calling  0xffffffff8041b4c4 @ 1
+initcall 0xffffffff8041b4c4 returned 0 after 0 usecs
+calling  0xffffffff8041ed70 @ 1
+initcall 0xffffffff8041ed70 returned 0 after 4000 usecs
+calling  0xffffffff802b49ee @ 1
+initcall 0xffffffff802b49ee returned 0 after 4000 usecs
+calling  0xffffffff802b4ed0 @ 1
+initcall 0xffffffff802b4ed0 returned 0 after 4000 usecs
+calling  0xffffffff802b53e4 @ 1
+initcall 0xffffffff802b53e4 returned 0 after 4000 usecs
+calling  0xffffffff80425f26 @ 1
+initcall 0xffffffff80425f26 returned 0 after 0 usecs
+calling  0xffffffff80402dd2 @ 1
+initcall 0xffffffff80402dd2 returned 0 after 0 usecs
+calling  0xffffffff80001e42 @ 1
+cpu0: Ratio of byte access time to unaligned word access is 7.96, unaligned accesses are fast
+initcall 0xffffffff80001e42 returned 0 after 24000 usecs
+calling  0xffffffff804041fa @ 1
+initcall 0xffffffff804041fa returned 0 after 0 usecs
+calling  0xffffffff8040bd24 @ 1
+initcall 0xffffffff8040bd24 returned 0 after 4000 usecs
+calling  0xffffffff80416848 @ 1
+initcall 0xffffffff80416848 returned 0 after 0 usecs
+calling  0xffffffff80418b60 @ 1
+initcall 0xffffffff80418b60 returned 0 after 0 usecs
+calling  0xffffffff80418a80 @ 1
+initcall 0xffffffff80418a80 returned 0 after 0 usecs
+calling  0xffffffff8024bf5e @ 1
+initcall 0xffffffff8024bf5e returned 0 after 4000 usecs
+calling  0xffffffff80403f82 @ 1
+initcall 0xffffffff80403f82 returned 0 after 4000 usecs
+calling  0xffffffff8041cea6 @ 1
+initcall 0xffffffff8041cea6 returned 0 after 48000 usecs
+calling  0xffffffff804038c4 @ 1
+initcall 0xffffffff804038c4 returned 0 after 4000 usecs
+calling  0xffffffff8040799c @ 1
+initcall 0xffffffff8040799c returned 0 after 0 usecs
+calling  0xffffffff8040853a @ 1
+initcall 0xffffffff8040853a returned 0 after 4000 usecs
+calling  0xffffffff80408cf6 @ 1
+initcall 0xffffffff80408cf6 returned 0 after 4000 usecs
+calling  0xffffffff8040ccd6 @ 1
+initcall 0xffffffff8040ccd6 returned 0 after 8000 usecs
+calling  0xffffffff8040d0fa @ 1
+initcall 0xffffffff8040d0fa returned 0 after 8000 usecs
+calling  0xffffffff8040d51c @ 1
+initcall 0xffffffff8040d51c returned 0 after 12000 usecs
+calling  0xffffffff8040ed1a @ 1
+initcall 0xffffffff8040ed1a returned 0 after 0 usecs
+calling  0xffffffff80410374 @ 1
+initcall 0xffffffff80410374 returned 0 after 8000 usecs
+calling  0xffffffff80426840 @ 1
+initcall 0xffffffff80426840 returned 0 after 0 usecs
+calling  0xffffffff800add10 @ 1
+initcall 0xffffffff800add10 returned 0 after 0 usecs
+calling  0xffffffff800adce0 @ 1
+initcall 0xffffffff800adce0 returned 0 after 0 usecs
+calling  0xffffffff804167ba @ 1
+initcall 0xffffffff804167ba returned 0 after 0 usecs
+calling  0xffffffff804167da @ 1
+initcall 0xffffffff804167da returned 0 after 0 usecs
+calling  0xffffffff804167fa @ 1
+initcall 0xffffffff804167fa returned 0 after 0 usecs
+calling  0xffffffff80416868 @ 1
+initcall 0xffffffff80416868 returned 0 after 0 usecs
+calling  0xffffffff80416888 @ 1
+initcall 0xffffffff80416888 returned 0 after 0 usecs
+calling  0xffffffff80416908 @ 1
+initcall 0xffffffff80416908 returned 0 after 0 usecs
+calling  0xffffffff80416928 @ 1
+initcall 0xffffffff80416928 returned 0 after 0 usecs
+calling  0xffffffff8041694a @ 1
+initcall 0xffffffff8041694a returned 0 after 0 usecs
+calling  0xffffffff8041696c @ 1
+initcall 0xffffffff8041696c returned 0 after 4000 usecs
+calling  0xffffffff8041698e @ 1
+initcall 0xffffffff8041698e returned 0 after 0 usecs
+calling  0xffffffff804169b0 @ 1
+initcall 0xffffffff804169b0 returned 0 after 0 usecs
+calling  0xffffffff804169d0 @ 1
+initcall 0xffffffff804169d0 returned 0 after 0 usecs
+calling  0xffffffff804169f2 @ 1
+initcall 0xffffffff804169f2 returned 0 after 0 usecs
+calling  0xffffffff80416a5e @ 1
+initcall 0xffffffff80416a5e returned 0 after 0 usecs
+calling  0xffffffff80416a7e @ 1
+initcall 0xffffffff80416a7e returned 0 after 0 usecs
+calling  0xffffffff80416a9e @ 1
+initcall 0xffffffff80416a9e returned 0 after 0 usecs
+calling  0xffffffff80416abe @ 1
+initcall 0xffffffff80416abe returned 0 after 0 usecs
+calling  0xffffffff80416ade @ 1
+initcall 0xffffffff80416ade returned 0 after 0 usecs
+calling  0xffffffff80416bcc @ 1
+initcall 0xffffffff80416bcc returned 0 after 4000 usecs
+calling  0xffffffff80416d28 @ 1
+initcall 0xffffffff80416d28 returned 0 after 0 usecs
+calling  0xffffffff80416e66 @ 1
+initcall 0xffffffff80416e66 returned 0 after 0 usecs
+calling  0xffffffff80416f86 @ 1
+initcall 0xffffffff80416f86 returned 0 after 0 usecs
+calling  0xffffffff80416fd6 @ 1
+initcall 0xffffffff80416fd6 returned 0 after 0 usecs
+calling  0xffffffff80417116 @ 1
+initcall 0xffffffff80417116 returned 0 after 8000 usecs
+calling  0xffffffff804179ca @ 1
+initcall 0xffffffff804179ca returned 0 after 0 usecs
+calling  0xffffffff80417b20 @ 1
+initcall 0xffffffff80417b20 returned 0 after 4000 usecs
+calling  0xffffffff80419f88 @ 1
+initcall 0xffffffff80419f88 returned 0 after 4000 usecs
+calling  0xffffffff80267168 @ 1
+initcall 0xffffffff80267168 returned 0 after 0 usecs
+calling  0xffffffff8041b4e6 @ 1
+initcall 0xffffffff8041b4e6 returned 0 after 12000 usecs
+calling  0xffffffff8041b834 @ 1
+initcall 0xffffffff8041b834 returned 0 after 4000 usecs
+calling  0xffffffff8041b924 @ 1
+initcall 0xffffffff8041b924 returned 0 after 0 usecs
+calling  0xffffffff8041bc5c @ 1
+initcall 0xffffffff8041bc5c returned 0 after 8000 usecs
+calling  0xffffffff8041c2e0 @ 1
+initcall 0xffffffff8041c2e0 returned 0 after 4000 usecs
+calling  0xffffffff8041c356 @ 1
+initcall 0xffffffff8041c356 returned 0 after 0 usecs
+calling  0xffffffff8041ee04 @ 1
+initcall 0xffffffff8041ee04 returned 0 after 4000 usecs
+calling  0xffffffff8041ee60 @ 1
+initcall 0xffffffff8041ee60 returned 0 after 4000 usecs
+calling  0xffffffff8041ef40 @ 1
+initcall 0xffffffff8041ef40 returned 0 after 0 usecs
+calling  0xffffffff8041f61c @ 1
+initcall 0xffffffff8041f61c returned 0 after 32000 usecs
+calling  0xffffffff8041f882 @ 1
+initcall 0xffffffff8041f882 returned 0 after 0 usecs
+calling  0xffffffff8041fcb6 @ 1
+initcall 0xffffffff8041fcb6 returned 0 after 0 usecs
+calling  0xffffffff8041fd4e @ 1
+initcall 0xffffffff8041fd4e returned 0 after 4000 usecs
+calling  0xffffffff8042021a @ 1
+initcall 0xffffffff8042021a returned 0 after 32000 usecs
+calling  0xffffffff804225be @ 1
+initcall 0xffffffff804225be returned 0 after 0 usecs
+calling  0xffffffff80426338 @ 1
+initcall 0xffffffff80426338 returned 0 after 0 usecs
+calling  0xffffffff80407592 @ 1
+initcall 0xffffffff80407592 returned 0 after 0 usecs
+calling  0xffffffff8040c170 @ 1
+clocksource: Switched to clocksource riscv_clocksource
+initcall 0xffffffff8040c170 returned 0 after 1989 usecs
+calling  0xffffffff80413792 @ 1
+initcall 0xffffffff80413792 returned 0 after 1936 usecs
+calling  0xffffffff80413878 @ 1
+initcall 0xffffffff80413878 returned 0 after 284 usecs
+calling  0xffffffff80413984 @ 1
+initcall 0xffffffff80413984 returned 0 after 212 usecs
+calling  0xffffffff804139b8 @ 1
+initcall 0xffffffff804139b8 returned 0 after 3107 usecs
+calling  0xffffffff80413a36 @ 1
+initcall 0xffffffff80413a36 returned 0 after 504 usecs
+calling  0xffffffff80413aa0 @ 1
+initcall 0xffffffff80413aa0 returned 0 after 205 usecs
+calling  0xffffffff80413e38 @ 1
+initcall 0xffffffff80413e38 returned 0 after 203 usecs
+calling  0xffffffff80414b2c @ 1
+initcall 0xffffffff80414b2c returned 0 after 593 usecs
+calling  0xffffffff80414c0c @ 1
+initcall 0xffffffff80414c0c returned 0 after 1586 usecs
+calling  0xffffffff80414d02 @ 1
+initcall 0xffffffff80414d02 returned 0 after 2516 usecs
+calling  0xffffffff80414e4a @ 1
+initcall 0xffffffff80414e4a returned 0 after 164 usecs
+calling  0xffffffff8041506c @ 1
+initcall 0xffffffff8041506c returned 0 after 395 usecs
+calling  0xffffffff804150d4 @ 1
+initcall 0xffffffff804150d4 returned 0 after 5143 usecs
+calling  0xffffffff80415344 @ 1
+initcall 0xffffffff80415344 returned 0 after 163 usecs
+calling  0xffffffff80415390 @ 1
+initcall 0xffffffff80415390 returned 0 after 686 usecs
+calling  0xffffffff804153c2 @ 1
+initcall 0xffffffff804153c2 returned 0 after 172 usecs
+calling  0xffffffff804153f0 @ 1
+initcall 0xffffffff804153f0 returned 0 after 170 usecs
+calling  0xffffffff8041542e @ 1
+initcall 0xffffffff8041542e returned 0 after 678 usecs
+calling  0xffffffff80415460 @ 1
+initcall 0xffffffff80415460 returned 0 after 483 usecs
+calling  0xffffffff8041549c @ 1
+initcall 0xffffffff8041549c returned 0 after 173 usecs
+calling  0xffffffff804154d8 @ 1
+initcall 0xffffffff804154d8 returned 0 after 167 usecs
+calling  0xffffffff80415506 @ 1
+initcall 0xffffffff80415506 returned 0 after 168 usecs
+calling  0xffffffff80415542 @ 1
+initcall 0xffffffff80415542 returned 0 after 175 usecs
+calling  0xffffffff8041557e @ 1
+initcall 0xffffffff8041557e returned 0 after 169 usecs
+calling  0xffffffff8041575e @ 1
+initcall 0xffffffff8041575e returned 0 after 171 usecs
+calling  0xffffffff8041578e @ 1
+initcall 0xffffffff8041578e returned 0 after 346 usecs
+calling  0xffffffff8041609a @ 1
+initcall 0xffffffff8041609a returned 0 after 47 usecs
+calling  0xffffffff80419ce0 @ 1
+initcall 0xffffffff80419ce0 returned 0 after 72283 usecs
+calling  0xffffffff8041a128 @ 1
+initcall 0xffffffff8041a128 returned 0 after 8915 usecs
+calling  0xffffffff8041abbc @ 1
+initcall 0xffffffff8041abbc returned 0 after 37 usecs
+calling  0xffffffff8041f51a @ 1
+initcall 0xffffffff8041f51a returned 0 after 3500 usecs
+calling  0xffffffff8041ff04 @ 1
+initcall 0xffffffff8041ff04 returned 0 after 30 usecs
+calling  0xffffffff80421d68 @ 1
+NET: Registered PF_INET protocol family
+IP idents hash table entries: 2048 (order: 2, 16384 bytes, linear)
+tcp_listen_portaddr_hash hash table entries: 128 (order: 0, 4096 bytes, linear)
+Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+TCP established hash table entries: 512 (order: 0, 4096 bytes, linear)
+TCP bind hash table entries: 512 (order: 3, 32768 bytes, linear)
+TCP: Hash tables configured (established 512 bind 512)
+UDP hash table entries: 256 (order: 2, 24576 bytes, linear)
+UDP-Lite hash table entries: 256 (order: 2, 24576 bytes, linear)
+initcall 0xffffffff80421d68 returned 0 after 125807 usecs
+calling  0xffffffff80421a68 @ 1
+initcall 0xffffffff80421a68 returned 0 after 39 usecs
+calling  0xffffffff80423294 @ 1
+NET: Registered PF_UNIX/PF_LOCAL protocol family
+initcall 0xffffffff80423294 returned 0 after 5749 usecs
+calling  0xffffffff804234ca @ 1
+initcall 0xffffffff804234ca returned 0 after 47 usecs
+calling  0xffffffff8040274c @ 1
+initcall 0xffffffff8040274c returned 0 after 360 usecs
+calling  0xffffffff80403872 @ 1
+initcall 0xffffffff80403872 returned 0 after 11 usecs
+calling  0xffffffff804067ec @ 1
+kvm [1]: hypervisor extension not available
+initcall 0xffffffff804067ec returned -19 after 897 usecs
+calling  0xffffffff80406e10 @ 1
+initcall 0xffffffff80406e10 returned 0 after 675 usecs
+calling  0xffffffff80406e40 @ 1
+initcall 0xffffffff80406e40 returned 0 after 11 usecs
+calling  0xffffffff80407014 @ 1
+initcall 0xffffffff80407014 returned 0 after 2267 usecs
+calling  0xffffffff80407534 @ 1
+initcall 0xffffffff80407534 returned 0 after 322 usecs
+calling  0xffffffff8040bd6e @ 1
+initcall 0xffffffff8040bd6e returned 0 after 214 usecs
+calling  0xffffffff8040beee @ 1
+initcall 0xffffffff8040beee returned 0 after 24 usecs
+calling  0xffffffff8040c1c6 @ 1
+initcall 0xffffffff8040c1c6 returned 0 after 7717 usecs
+calling  0xffffffff8040c2de @ 1
+initcall 0xffffffff8040c2de returned 0 after 182 usecs
+calling  0xffffffff8040c318 @ 1
+initcall 0xffffffff8040c318 returned 0 after 2457 usecs
+calling  0xffffffff8040c3c4 @ 1
+initcall 0xffffffff8040c3c4 returned 0 after 1332 usecs
+calling  0xffffffff8040c414 @ 1
+initcall 0xffffffff8040c414 returned 0 after 10563 usecs
+calling  0xffffffff8040c5ac @ 1
+initcall 0xffffffff8040c5ac returned 0 after 24 usecs
+calling  0xffffffff8040cbb0 @ 1
+initcall 0xffffffff8040cbb0 returned 0 after 171 usecs
+calling  0xffffffff8040cf5c @ 1
+initcall 0xffffffff8040cf5c returned 0 after 479 usecs
+calling  0xffffffff8040cf90 @ 1
+initcall 0xffffffff8040cf90 returned 0 after 1065 usecs
+calling  0xffffffff8040d20c @ 1
+initcall 0xffffffff8040d20c returned 0 after 25001 usecs
+calling  0xffffffff8040da02 @ 1
+initcall 0xffffffff8040da02 returned 0 after 20 usecs
+calling  0xffffffff8040ffe0 @ 1
+initcall 0xffffffff8040ffe0 returned 0 after 178 usecs
+calling  0xffffffff804103f2 @ 1
+workingset: timestamp_bits=62 max_order=14 bucket_order=0
+initcall 0xffffffff804103f2 returned 0 after 1782 usecs
+calling  0xffffffff804107c8 @ 1
+initcall 0xffffffff804107c8 returned 0 after 176 usecs
+calling  0xffffffff80413a6a @ 1
+initcall 0xffffffff80413a6a returned 0 after 111 usecs
+calling  0xffffffff80413cf4 @ 1
+initcall 0xffffffff80413cf4 returned 0 after 181 usecs
+calling  0xffffffff804140c2 @ 1
+initcall 0xffffffff804140c2 returned 0 after 65 usecs
+calling  0xffffffff804149f0 @ 1
+initcall 0xffffffff804149f0 returned 0 after 204 usecs
+calling  0xffffffff80414a80 @ 1
+initcall 0xffffffff80414a80 returned 0 after 1861 usecs
+calling  0xffffffff80414d6a @ 1
+initcall 0xffffffff80414d6a returned 0 after 3345 usecs
+calling  0xffffffff80415030 @ 1
+initcall 0xffffffff80415030 returned 0 after 621 usecs
+calling  0xffffffff80415906 @ 1
+initcall 0xffffffff80415906 returned 0 after 525 usecs
+calling  0xffffffff80415b90 @ 1
+initcall 0xffffffff80415b90 returned 0 after 13715 usecs
+calling  0xffffffff80415f8a @ 1
+initcall 0xffffffff80415f8a returned 0 after 1449 usecs
+calling  0xffffffff804160fc @ 1
+initcall 0xffffffff804160fc returned 0 after 753 usecs
+calling  0xffffffff80416154 @ 1
+initcall 0xffffffff80416154 returned 0 after 57 usecs
+calling  0xffffffff80416174 @ 1
+initcall 0xffffffff80416174 returned 0 after 60 usecs
+calling  0xffffffff80416194 @ 1
+initcall 0xffffffff80416194 returned 0 after 27 usecs
+calling  0xffffffff804161b6 @ 1
+initcall 0xffffffff804161b6 returned 0 after 27 usecs
+calling  0xffffffff804161d8 @ 1
+Unpacking initramfs...
+initcall 0xffffffff804161d8 returned 0 after 38891 usecs
+calling  0xffffffff80416258 @ 1
+initcall 0xffffffff80416258 returned 0 after 1045 usecs
+calling  0xffffffff80416312 @ 1
+initcall 0xffffffff80416312 returned 0 after 6066 usecs
+calling  0xffffffff804164e0 @ 1
+initcall 0xffffffff804164e0 returned 0 after 3041 usecs
+calling  0xffffffff80416518 @ 1
+initcall 0xffffffff80416518 returned 0 after 4282 usecs
+calling  0xffffffff804166b2 @ 1
+initcall 0xffffffff804166b2 returned 0 after 338 usecs
+calling  0xffffffff80416c5c @ 1
+jitterentropy: Initialization failed with host not compliant with requirements: 9
+initcall 0xffffffff80416c5c returned -14 after 3311960 usecs
+calling  0xffffffff80416d48 @ 1
+NET: Registered PF_ALG protocol family
+initcall 0xffffffff80416d48 returned 0 after 850 usecs
+calling  0xffffffff80416d98 @ 1
+initcall 0xffffffff80416d98 returned 0 after 68 usecs
+calling  0xffffffff80416e3e @ 1
+initcall 0xffffffff80416e3e returned 0 after 927 usecs
+calling  0xffffffff80417178 @ 1
+initcall 0xffffffff80417178 returned 0 after 347 usecs
+calling  0xffffffff80417860 @ 1
+io scheduler mq-deadline registered
+initcall 0xffffffff80417860 returned 0 after 875 usecs
+calling  0xffffffff80417880 @ 1
+io scheduler kyber registered
+initcall 0xffffffff80417880 returned 0 after 830 usecs
+calling  0xffffffff804178a0 @ 1
+io scheduler bfq registered
+initcall 0xffffffff804178a0 returned 0 after 1775 usecs
+calling  0xffffffff80417916 @ 1
+initcall 0xffffffff80417916 returned 0 after 739 usecs
+calling  0xffffffff80417a10 @ 1
+initcall 0xffffffff80417a10 returned 0 after 11 usecs
+calling  0xffffffff80417a88 @ 1
+initcall 0xffffffff80417a88 returned 0 after 192 usecs
+calling  0xffffffff80417ac0 @ 1
+Freeing initrd memory: 16K
+initcall 0xffffffff80417ac0 returned 0 after 24876 usecs
+calling  0xffffffff804182b2 @ 1
+probe of soc returned 0 after 4835 usecs
+initcall 0xffffffff804182b2 returned 0 after 9161 usecs
+calling  0xffffffff804182d4 @ 1
+initcall 0xffffffff804182d4 returned 0 after 904 usecs
+calling  0xffffffff8041832a @ 1
+initcall 0xffffffff8041832a returned 0 after 3255 usecs
+calling  0xffffffff8041836e @ 1
+initcall 0xffffffff8041836e returned 0 after 2700 usecs
+calling  0xffffffff80418914 @ 1
+initcall 0xffffffff80418914 returned 0 after 2705 usecs
+calling  0xffffffff80418986 @ 1
+initcall 0xffffffff80418986 returned 0 after 2177 usecs
+calling  0xffffffff804189f8 @ 1
+initcall 0xffffffff804189f8 returned 0 after 2783 usecs
+calling  0xffffffff80418a1a @ 1
+initcall 0xffffffff80418a1a returned 0 after 2210 usecs
+calling  0xffffffff80418a3c @ 1
+initcall 0xffffffff80418a3c returned 0 after 2229 usecs
+calling  0xffffffff80418a5e @ 1
+initcall 0xffffffff80418a5e returned 0 after 2935 usecs
+calling  0xffffffff80418f2e @ 1
+initcall 0xffffffff80418f2e returned -19 after 4589 usecs
+calling  0xffffffff80418fee @ 1
+probe of 10001000.virtio_mmio returned 0 after 10313 usecs
+probe of 10002000.virtio_mmio returned 0 after 9118 usecs
+initcall 0xffffffff80418fee returned 0 after 24680 usecs
+calling  0xffffffff80419010 @ 1
+initcall 0xffffffff80419010 returned 0 after 1907 usecs
+calling  0xffffffff80419030 @ 1
+initcall 0xffffffff80419030 returned 0 after 1904 usecs
+calling  0xffffffff80419050 @ 1
+initcall 0xffffffff80419050 returned 0 after 3983 usecs
+calling  0xffffffff80419384 @ 1
+initcall 0xffffffff80419384 returned 0 after 28 usecs
+calling  0xffffffff804193a8 @ 1
+initcall 0xffffffff804193a8 returned 0 after 9928 usecs
+calling  0xffffffff80419dcc @ 1
+initcall 0xffffffff80419dcc returned 0 after 1174 usecs
+calling  0xffffffff8041a036 @ 1
+initcall 0xffffffff8041a036 returned 0 after 5755 usecs
+calling  0xffffffff8041a1ce @ 1
+initcall 0xffffffff8041a1ce returned 0 after 2419 usecs
+calling  0xffffffff8041a864 @ 1
+initcall 0xffffffff8041a864 returned 0 after 5056 usecs
+calling  0xffffffff8041a8da @ 1
+initcall 0xffffffff8041a8da returned -2 after 900 usecs
+calling  0xffffffff8041b306 @ 1
+loop: module loaded
+initcall 0xffffffff8041b306 returned 0 after 349529 usecs
+calling  0xffffffff8041b428 @ 1
+virtio_blk virtio1: 1/0/0 default/read/poll queues
+virtio_blk virtio1: [vda] 2048 512-byte logical blocks (1.05 MB/1.00 MiB)
+I/O error, dev vda, sector 0 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+Buffer I/O error on dev vda, logical block 0, async page read
+I/O error, dev vda, sector 0 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2
+Buffer I/O error on dev vda, logical block 0, async page read
+ vda: unable to read partition table
+probe of virtio1 returned 0 after 85125 usecs
+initcall 0xffffffff8041b428 returned 0 after 90366 usecs
+calling  0xffffffff8041b7da @ 1
+initcall 0xffffffff8041b7da returned 0 after 2335 usecs
+calling  0xffffffff8041b804 @ 1
+initcall 0xffffffff8041b804 returned -6 after 11 usecs
+calling  0xffffffff8041b812 @ 1
+initcall 0xffffffff8041b812 returned 0 after 3158 usecs
+calling  0xffffffff8041b982 @ 1
+initcall 0xffffffff8041b982 returned 0 after 2721 usecs
+calling  0xffffffff8041ba18 @ 1
+initcall 0xffffffff8041ba18 returned 0 after 40969 usecs
+calling  0xffffffff8041bb18 @ 1
+initcall 0xffffffff8041bb18 returned 0 after 117 usecs
+calling  0xffffffff8041bbe4 @ 1
+initcall 0xffffffff8041bbe4 returned 0 after 1053 usecs
+calling  0xffffffff8041bfa0 @ 1
+initcall 0xffffffff8041bfa0 returned 0 after 47826 usecs
+calling  0xffffffff8041c0ac @ 1
+initcall 0xffffffff8041c0ac returned 0 after 35071 usecs
+calling  0xffffffff8041c0d0 @ 1
+initcall 0xffffffff8041c0d0 returned 0 after 46958 usecs
+calling  0xffffffff8041c0f4 @ 1
+initcall 0xffffffff8041c0f4 returned 0 after 707 usecs
+calling  0xffffffff8041c114 @ 1
+probe of virtio0 returned 0 after 54052 usecs
+initcall 0xffffffff8041c114 returned 0 after 57734 usecs
+calling  0xffffffff8041c2d2 @ 1
+initcall 0xffffffff8041c2d2 returned 0 after 11 usecs
+calling  0xffffffff8041c31c @ 1
+initcall 0xffffffff8041c31c returned 0 after 28 usecs
+calling  0xffffffff8041c45a @ 1
+mousedev: PS/2 mouse device common for all mice
+initcall 0xffffffff8041c45a returned 0 after 17257 usecs
+calling  0xffffffff8041c4d0 @ 1
+initcall 0xffffffff8041c4d0 returned 0 after 2875 usecs
+calling  0xffffffff8041c4f2 @ 1
+initcall 0xffffffff8041c4f2 returned 0 after 2666 usecs
+calling  0xffffffff8041c514 @ 1
+initcall 0xffffffff8041c514 returned 0 after 2457 usecs
+calling  0xffffffff8041ee48 @ 1
+initcall 0xffffffff8041ee48 returned 0 after 1585 usecs
+calling  0xffffffff8041ee80 @ 1
+initcall 0xffffffff8041ee80 returned 0 after 3618 usecs
+calling  0xffffffff8041fbf2 @ 1
+initcall 0xffffffff8041fbf2 returned 0 after 1228 usecs
+calling  0xffffffff8041fee2 @ 1
+initcall 0xffffffff8041fee2 returned 0 after 137 usecs
+calling  0xffffffff804201fa @ 1
+initcall 0xffffffff804201fa returned 0 after 22 usecs
+calling  0xffffffff8042259a @ 1
+initcall 0xffffffff8042259a returned 0 after 13 usecs
+calling  0xffffffff80422726 @ 1
+initcall 0xffffffff80422726 returned 0 after 16586 usecs
+calling  0xffffffff8042294a @ 1
+initcall 0xffffffff8042294a returned 0 after 35 usecs
+calling  0xffffffff804229d2 @ 1
+initcall 0xffffffff804229d2 returned 0 after 432 usecs
+calling  0xffffffff80422a6e @ 1
+initcall 0xffffffff80422a6e returned 0 after 22 usecs
+calling  0xffffffff80422a8e @ 1
+initcall 0xffffffff80422a8e returned 0 after 560 usecs
+calling  0xffffffff804231ce @ 1
+Initializing XFRM netlink socket
+initcall 0xffffffff804231ce returned 0 after 1189 usecs
+calling  0xffffffff80423648 @ 1
+NET: Registered PF_PACKET protocol family
+initcall 0xffffffff80423648 returned 0 after 1208 usecs
+calling  0xffffffff804236e0 @ 1
+9pnet: Installing 9P2000 support
+initcall 0xffffffff804236e0 returned 0 after 5225 usecs
+calling  0xffffffff80423756 @ 1
+initcall 0xffffffff80423756 returned 0 after 66 usecs
+calling  0xffffffff80423798 @ 1
+initcall 0xffffffff80423798 returned 0 after 1932 usecs
+calling  0xffffffff80423888 @ 1
+Key type dns_resolver registered
+initcall 0xffffffff80423888 returned 0 after 5166 usecs
+calling  0xffffffff80426000 @ 1
+start plist test
+end plist test
+initcall 0xffffffff80426000 returned 0 after 815616 usecs
+calling  0xffffffff80401aac @ 1
+initcall 0xffffffff80401aac returned 0 after 218 usecs
+calling  0xffffffff80406e82 @ 1
+initcall 0xffffffff80406e82 returned 0 after 778 usecs
+calling  0xffffffff80406e4e @ 1
+initcall 0xffffffff80406e4e returned 0 after 282 usecs
+calling  0xffffffff804073d6 @ 1
+initcall 0xffffffff804073d6 returned 0 after 270 usecs
+calling  0xffffffff804073a2 @ 1
+initcall 0xffffffff804073a2 returned 0 after 225 usecs
+calling  0xffffffff80408648 @ 1
+initcall 0xffffffff80408648 returned 0 after 436328 usecs
+calling  0xffffffff80408a56 @ 1
+initcall 0xffffffff80408a56 returned 0 after 1138 usecs
+calling  0xffffffff80408dca @ 1
+initcall 0xffffffff80408dca returned 0 after 146 usecs
+calling  0xffffffff8040940c @ 1
+initcall 0xffffffff8040940c returned 0 after 225 usecs
+calling  0xffffffff80409576 @ 1
+initcall 0xffffffff80409576 returned 0 after 358 usecs
+calling  0xffffffff80409542 @ 1
+initcall 0xffffffff80409542 returned 0 after 516 usecs
+calling  0xffffffff80409fa6 @ 1
+initcall 0xffffffff80409fa6 returned 0 after 887 usecs
+calling  0xffffffff80411d4c @ 1
+initcall 0xffffffff80411d4c returned 0 after 755924 usecs
+calling  0xffffffff8041243c @ 1
+debug_vm_pgtable: [debug_vm_pgtable         ]: Validating architecture page table helpers
+initcall 0xffffffff8041243c returned 0 after 7396 usecs
+calling  0xffffffff804132c4 @ 1
+initcall 0xffffffff804132c4 returned 0 after 14 usecs
+calling  0xffffffff80416696 @ 1
+initcall 0xffffffff80416696 returned 0 after 22049 usecs
+calling  0xffffffff80416770 @ 1
+initcall 0xffffffff80416770 returned 0 after 167 usecs
+calling  0xffffffff80416fbc @ 1
+initcall 0xffffffff80416fbc returned 0 after 11 usecs
+calling  0xffffffff80254ea0 @ 1
+initcall 0xffffffff80254ea0 returned 0 after 27 usecs
+calling  0xffffffff80258504 @ 1
+initcall 0xffffffff80258504 returned 0 after 5857 usecs
+calling  0xffffffff8041c1ba @ 1
+initcall 0xffffffff8041c1ba returned 0 after 2372 usecs
+calling  0xffffffff8041cfb0 @ 1
+initcall 0xffffffff8041cfb0 returned 0 after 1512 usecs
+calling  0xffffffff802e97c8 @ 1
+initcall 0xffffffff802e97c8 returned 0 after 11 usecs
+calling  0xffffffff8041fbe4 @ 1
+initcall 0xffffffff8041fbe4 returned 0 after 11 usecs
+calling  0xffffffff8041fd40 @ 1
+initcall 0xffffffff8041fd40 returned 0 after 11 usecs
+calling  0xffffffff80420fe6 @ 1
+initcall 0xffffffff80420fe6 returned 0 after 24 usecs
+calling  0xffffffff804228b0 @ 1
+initcall 0xffffffff804228b0 returned 0 after 755 usecs
+calling  0xffffffff8040cda4 @ 1
+initcall 0xffffffff8040cda4 returned 0 after 1714 usecs
+calling  0xffffffff80418674 @ 1
+clk: Disabling unused clocks
+initcall 0xffffffff80418674 returned 0 after 1247 usecs
+calling  0xffffffff8041ce8c @ 1
+initcall 0xffffffff8041ce8c returned 0 after 28 usecs
+Warning: unable to open an initial console.
+Freeing unused kernel image (initmem) memory: 2148K
+Run /init as init process
+  with arguments:
+    /init
+    nokaslr
+  with environment:
+    HOME=/
+    TERM=linux
+    initcall_blacklist=jent_mod_init
+TAYF_DEVICE_STAGE mount
+TAYF_DEVICE_STAGE block
+I/O error, dev vda, sector 0 op 0x0:(READ) flags 0x800 phys_seg 1 prio class 2
+TAYF_NATIVE_FAIL
+platform Fixed MDIO bus.0: shutdown
+virtio-mmio 10002000.virtio_mmio: shutdown
+virtio-mmio 10001000.virtio_mmio: shutdown
+platform 10000000.serial: shutdown
+simple-pm-bus soc: shutdown
+reboot: Power down

@@ -46,7 +46,7 @@ def bitmasks(n,s,r,w,logical):
 
 class Machine(Scalar):
     def __init__(self,*,ram_base=0x40000000,ram_size=64<<20,disk=None,budget=10_000_000):
-        if not 1<=budget<=100_000_000:raise ValueError("A64 budget")
+        if not 1<=budget<=500_000_000:raise ValueError("A64 budget")
         super().__init__(bytes(4),base=ram_base)
         self.mem=RAM(ram_base,ram_size);self.ram=self.mem.data;self.el=1;self.sp_el1=0
         self.sys={k:0 for k in SYS.values()};self.sys.update(midr=0x000f0000,mpidr=0x80000000,

@@ -1,0 +1,147 @@
+Linux version 6.6.0 (jt@toolbx) (riscv64-buildroot-linux-musl-gcc.br_real (Buildroot -gf1259ab-dirty) 13.4.0, GNU ld (GNU Binutils) 2.43.1) #1 SMP Sun Jan 25 14:15:41 EST 2026
+Machine model: Tayf native prototype
+SBI specification v0.2 detected
+SBI implementation ID=0x0 Version=0x0
+SBI TIME extension detected
+earlycon: sbi0 at I/O port 0x0 (options '')
+printk: bootconsole [sbi0] enabled
+printk: debug: skip boot console de-registration.
+Zone ranges:
+  DMA32    [mem 0x0000000080000000-0x0000000083ffffff]
+  Normal   empty
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000080000000-0x0000000083ffffff]
+Initmem setup node 0 [mem 0x0000000080000000-0x0000000083ffffff]
+On node 0, zone DMA32: 16384 pages in unavailable ranges
+Falling back to deprecated "riscv,isa"
+riscv: base ISA extensions acim
+riscv: ELF capabilities acim
+percpu: Embedded 15 pages/cpu s31224 r0 d30216 u61440
+pcpu-alloc: s31224 r0 d30216 u61440 alloc=15*4096
+pcpu-alloc: [0] 0 
+Kernel command line: console=hvc0 earlycon=sbi keep_bootcon loglevel=8 rdinit=/init panic=0 nokaslr maxcpus=1
+Unknown kernel command line parameters "nokaslr", will be passed to user space.
+Dentry cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+Inode-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+Built 1 zonelists, mobility grouping on.  Total pages: 16160
+mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+Virtual kernel memory layout:
+      fixmap : 0xffff8d7ffea00000 - 0xffff8d7fff000000   (6144 kB)
+      pci io : 0xffff8d7fff000000 - 0xffff8d8000000000   (  16 MB)
+     vmemmap : 0xffff8d8000000000 - 0xffff8f8000000000   (2048 GB)
+     vmalloc : 0xffff8f8000000000 - 0xffffaf8000000000   (  32 TB)
+     modules : 0xffffffff00ca2000 - 0xffffffff80000000   (2035 MB)
+      lowmem : 0xffffaf8000000000 - 0xffffaf8004000000   (  64 MB)
+      kernel : 0xffffffff80000000 - 0xffffffffffffffff   (2047 MB)
+Memory: 32800K/65536K available (3767K kernel code, 4406K rwdata, 2048K rodata, 2148K init, 232K bss, 32736K reserved, 0K cma-reserved)
+SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+rcu: Hierarchical RCU implementation.
+rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=1.
+rcu: 	RCU debug extended QS entry/exit.
+rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+riscv-intc: 64 local interrupts mapped
+plic: plic@c000000: mapped 2 interrupts with 1 handlers for 2 contexts.
+riscv: providing IPIs using SBI IPI extension
+rcu: srcu_init: Setting srcu_struct sizes based on contention.
+clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x24e6a1710, max_idle_ns: 440795202120 ns
+sched_clock: 64 bits at 10MHz, resolution 100ns, wraps every 4398046511100ns
+Calibrating delay loop (skipped), value calculated using timer frequency.. 20.00 BogoMIPS (lpj=40000)
+pid_max: default: 32768 minimum: 301
+Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+riscv: ELF compat mode unsupported
+ASID allocator using 16 bits (65536 entries)
+rcu: Hierarchical SRCU implementation.
+rcu: 	Max phase no-delay instances is 1000.
+smp: Bringing up secondary CPUs ...
+smp: Brought up 1 node, 1 CPU
+devtmpfs: initialized
+clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+futex hash table entries: 256 (order: 2, 16384 bytes, linear)
+pinctrl core: initialized pinctrl subsystem
+NET: Registered PF_NETLINK/PF_ROUTE protocol family
+DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+cpu0: Ratio of byte access time to unaligned word access is 7.96, unaligned accesses are fast
+clocksource: Switched to clocksource riscv_clocksource
+NET: Registered PF_INET protocol family
+IP idents hash table entries: 2048 (order: 2, 16384 bytes, linear)
+tcp_listen_portaddr_hash hash table entries: 128 (order: 0, 4096 bytes, linear)
+Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+TCP established hash table entries: 512 (order: 0, 4096 bytes, linear)
+TCP bind hash table entries: 512 (order: 3, 32768 bytes, linear)
+TCP: Hash tables configured (established 512 bind 512)
+UDP hash table entries: 256 (order: 2, 24576 bytes, linear)
+UDP-Lite hash table entries: 256 (order: 2, 24576 bytes, linear)
+NET: Registered PF_UNIX/PF_LOCAL protocol family
+kvm [1]: hypervisor extension not available
+workingset: timestamp_bits=62 max_order=14 bucket_order=0
+jitterentropy: Initialization failed with host not compliant with requirements: 9
+NET: Registered PF_ALG protocol family
+io scheduler mq-deadline registered
+io scheduler kyber registered
+io scheduler bfq registered
+Unpacking initramfs...
+Freeing initrd memory: 16K
+loop: module loaded
+virtio_blk virtio1: 1/0/0 default/read/poll queues
+virtio_blk virtio1: [vda] 2048 512-byte logical blocks (1.05 MB/1.00 MiB)
+mousedev: PS/2 mouse device common for all mice
+Initializing XFRM netlink socket
+NET: Registered PF_PACKET protocol family
+9pnet: Installing 9P2000 support
+Key type dns_resolver registered
+start plist test
+end plist test
+debug_vm_pgtable: [debug_vm_pgtable         ]: Validating architecture page table helpers
+clk: Disabling unused clocks
+Warning: unable to open an initial console.
+Freeing unused kernel image (initmem) memory: 2148K
+Run /init as init process
+  with arguments:
+    /init
+    nokaslr
+  with environment:
+    HOME=/
+    TERM=linux
+TAYF_DEVICE_STAGE mount
+TAYF_DEVICE_STAGE block
+TAYF_DEVICE_STAGE block_verified
+TAYF_DEVICE_STAGE net_bound
+Oops - store (or AMO) access fault [#1]
+CPU: 0 PID: 1 Comm: init Not tainted 6.6.0 #1
+Hardware name: Tayf native prototype (DT)
+epc : 0xffffffff80238818
+ ra : 0xffffffff8023621a
+epc : ffffffff80238818 ra : ffffffff8023621a sp : ffff8f800000ba20
+ gp : ffffffff80c661e0 tp : ffffaf8001478000 t0 : ffffaf8001746420
+ t1 : 000000000000005c t2 : ffffffff808004f0 s0 : ffff8f800000ba30
+ s1 : ffffaf8001751700 a0 : ffffaf8001751700 a1 : ffffaf8001676000
+ a2 : 0000000000000001 a3 : 0000000000000000 a4 : 0000000000000001
+ a5 : ffff8f8000015050 a6 : 0000000000000000 a7 : 0000000000000001
+ s2 : 0000000000000000 s3 : ffffaf8001746400 s4 : ffffaf8001676000
+ s5 : 0000000000000000 s6 : ffffaf8001746408 s7 : 0000000000000001
+ s8 : 0000000000000040 s9 : 0000000000000000 s10: 000000000000000c
+ s11: 000000000000000c t3 : 0000000000000001 t4 : 0000000000000000
+ t5 : ffffaf800159c04e t6 : 0000000000040000
+status: 0000000200000120 badaddr: ffff8f8000015050 cause: 0000000000000007
+[<ffffffff80238818>] 0xffffffff80238818
+[<ffffffff8023621a>] 0xffffffff8023621a
+[<ffffffff80293c52>] 0xffffffff80293c52
+[<ffffffff802cf426>] 0xffffffff802cf426
+[<ffffffff802d5f5e>] 0xffffffff802d5f5e
+[<ffffffff80302e4a>] 0xffffffff80302e4a
+[<ffffffff802d61e6>] 0xffffffff802d61e6
+[<ffffffff8037e832>] 0xffffffff8037e832
+[<ffffffff80380636>] 0xffffffff80380636
+[<ffffffff802ba780>] 0xffffffff802ba780
+[<ffffffff802bc2a0>] 0xffffffff802bc2a0
+[<ffffffff802bc2f4>] 0xffffffff802bc2f4
+[<ffffffff803a8858>] 0xffffffff803a8858
+[<ffffffff80001f38>] 0xffffffff80001f38
+Code: e406 0800 711c 000f 0140 b783 2887 5518 8793 0507 (c398) f0ef 
+---[ end trace 0000000000000000 ]---
+Kernel panic - not syncing: Fat

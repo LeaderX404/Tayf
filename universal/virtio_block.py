@@ -26,6 +26,7 @@ class Block(Net):
         return super().reg(off,write)
     def process(self,index):
         q=self.queues[index];n=q["n"]
+        if not q["ready"] or self.status&15!=15 or self.status&192:raise Trap("virtio processing inactive queue")
         count=(self.get(q["avail"]+2,2)-q["last"])&65535
         if count>n:raise Trap("virtio block avail overrun")
         for _ in range(count):
