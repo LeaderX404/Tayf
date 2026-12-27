@@ -1,0 +1,36 @@
+{
+  "schema": "tayf.u6.closure.external-inputs.v1",
+  "qemu_riscv": {
+    "repository": "EDAPack/qemu-riscv",
+    "commit": "7b9a1dcb2875bfd1c457526cf05be28d80b4d357",
+    "run": 50650895364,
+    "artifact": 17376746288,
+    "zip_sha256": "5f47300737aa690948a53bb3856426a7708d7aeef8c791358be8293bb49b7c8e",
+    "version": "11.2.50",
+    "user_sha256": "da9e4476019fa250f454d175b440dd35e8bbb8fa52ecd01591efd2ac3be3549e",
+    "system_sha256": "aa49416f771465bbabc8f9076ca58714507eb0c1fd91e2f85be43c236b3b3b06",
+    "opensbi_sha256": "894e2aef99590fc07ec6c60ab00282b8bc5d5d5bb2a1d0c6ada0c52df24274c0"
+  },
+  "qemu_aarch64": {
+    "repository": "sternkraft/alpine-qemu-aarch64-static",
+    "commit": "3a5384b8f49025254b0572802c84dcb969b3451e",
+    "git_blob": "ecb6f10638708cac47108b2928ac987b07e9cbf4",
+    "version": "2.11.1 (Debian 1:2.11+dfsg-1ubuntu7.15)",
+    "user_sha256": "78b0ee9c4c5640b58f1035feb504d2e3f7384709c12707a3875613f0c659d802"
+  },
+  "gem5": {
+    "repository": "gem5/gem5",
+    "commit": "a4ea9256d5a45ea7baff88538cb9e4c0193d8340",
+    "run": 52021120057,
+    "artifact": 17940830811,
+    "artifact_bytes": 1546288788,
+    "artifact_sha256": "c9166e67278bb82df3ee8dc3a00c3ffbabcbdeb4d9cfec6b4083f7afce5986f1",
+    "status": "blocked",
+    "reason": "GitHub connector artifact download failed; architecture-enabled executable not available; no SCons/toolchain dependencies"
+  },
+  "gpgpu_sim": {
+    "repository": "gpgpu-sim/gpgpu-sim_distribution",
+    "status": "blocked",
+    "reason": "No downloadable engine artifact found; CUDA nvcc and GPGPU-Sim runtime unavailable"
+  }
+}

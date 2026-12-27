@@ -1,6 +1,6 @@
 """Small independent-engine regression tests, never presented as Linux boots."""
 import struct,unittest
-from universal.native_boot import prepare,run,image_info
+from universal.native_boot import prepare,run,image_info,serial_marker_count
 from universal.rv64_linux import Machine as RV,SBI_TIME,SATP
 from universal.a64_linux import Machine as ARM
 from universal.linux_memory import RAM
@@ -9,6 +9,51 @@ from tools.native_pid1 import build
 from tools.make_initramfs import build as archive
 
 class Native(unittest.TestCase):
+    def test_cache_cpu_and_dma_invalidation(self):
+        m=RV(ram_base=0,ram_size=0x8000)
+        m.csrs[SATP]=8<<60|1
+        # L2->L1->L0, mapping VA 0x4000 to physical 0x5000.
+        m.mem.access(0x1000,8,2<<10|1)
+        m.mem.access(0x2000,8,3<<10|1)
+        pte=0x3000+4*8
+        m.mem.access(pte,8,5<<10|0xc7)
+        m.mem.access(0x5000,8,11);m.mem.access(0x6000,8,22)
+        self.assertEqual(m.memory(0x4000,8),11)
+        self.assertTrue(m.mem.cache.entries)
+        m.mem.access(pte,8,6<<10|0xc7)
+        self.assertEqual(m.memory(0x4000,8),22)
+        m.reservation=(pte,8)
+        m.net.write(pte,(5<<10|0xc7).to_bytes(8,"little"))
+        self.assertIsNone(m.reservation)
+        self.assertEqual(m.memory(0x4000,8),11)
+        m.mem.cache.enabled=False
+        self.assertEqual(m.memory(0x4000,8),11)
+    def test_rv_unaligned_scalar_and_atomic(self):
+        from universal.rv64 import Fault
+        m=RV(ram_base=0,ram_size=8192)
+        for a in (1,4093):
+            m.memory(a,8,0x123456789abcdef0)
+            self.assertEqual(m.memory(a,8),0x123456789abcdef0)
+        with self.assertRaises(Fault):m.memory(0x10001001,4)
+        m.regs[5]=3
+        with self.assertRaises(Fault):m.atomic(2<<27|5<<15|3<<12|6<<7|0x2f)
+    def test_arm_debug_registers_explicitly_disabled(self):
+        m=ARM(ram_base=0,ram_size=4096)
+        m.syswrite("dbgbvr0",0x100)
+        self.assertEqual(m.sysread("dbgbvr0"),0x100)
+        m.syswrite("dbgbcr0",0)
+        with self.assertRaises(Trap):m.syswrite("dbgbcr0",1)
+    def test_virtio_config(self):
+        m=RV(ram_base=0,ram_size=8192,disk=bytes(1024))
+        self.assertEqual(m.memory(0x10001100,4),0x12005452)
+        self.assertEqual(m.memory(0x10001104,2),0x5634)
+        self.assertEqual(m.memory(0x10002100,4),2)
+        self.assertEqual(m.memory(0x10002104,4),0)
+    def test_marker_duplicate_console_not_multiple_events(self):
+        mark=b"PID1 nonce"
+        self.assertEqual(serial_marker_count(b"[    1.123456] PID1 nonce\r\n[    1.123456] PID1 nonce\r\n",mark),1)
+        self.assertEqual(serial_marker_count(b"PID1 nonce\nPID1 nonce\n",mark),2)
+        self.assertEqual(serial_marker_count(b"[ 1.123] PID1 nonce\n[ 1.124] PID1 nonce\n",mark),2)
     def test_ram_bounds(self):
         r=RAM(0x80000000,4096)
         r.access(0x80000000,8,0x1234);self.assertEqual(r.access(0x80000000,8),0x1234)

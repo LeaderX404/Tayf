@@ -10,9 +10,14 @@ class Net:
     device_id=1
     queue_count=2
     offered=1<<32
-    def __init__(self,ram,*,ram_base=0):
+    def __init__(self,ram,*,ram_base=0,dma_write=None,mac=None):
         if type(ram) is not bytearray or type(ram_base) is not int or not 0<=ram_base<=2**64-len(ram):raise ValueError("guest RAM")
-        self.ram=ram;self.ram_base=ram_base;self.peer=None;self.reset()
+        if mac is not None:
+            if type(mac) is not bytes or len(mac)!=6 or mac[0]&1 or self.device_id!=1:raise ValueError("virtio MAC")
+            self.offered|=1<<5
+        self.mac=mac
+        self.total_tx=self.total_rx=0
+        self.ram=ram;self.dma_write=dma_write;self.ram_base=ram_base;self.peer=None;self.reset()
     def reset(self):
         self.status=self.irq=self.sel=self.dsel=self.fsel=0
         self.features=0;self.queues=[dict(n=0,ready=0,desc=0,avail=0,used=0,last=0) for _ in range(self.queue_count)]
@@ -22,9 +27,14 @@ class Net:
     def read(self,a,n):
         self.range(a,n);return bytes(self.ram[a-self.ram_base:a-self.ram_base+n])
     def write(self,a,data):
-        self.range(a,len(data));self.ram[a-self.ram_base:a-self.ram_base+len(data)]=data
+        self.range(a,len(data))
+        if self.dma_write is not None:self.dma_write(a,len(data))
+        self.ram[a-self.ram_base:a-self.ram_base+len(data)]=data
     def get(self,a,n):return int.from_bytes(self.read(a,n),"little")
     def put(self,a,n,v):self.write(a,(v%(1<<(8*n))).to_bytes(n,"little"))
+    def config(self,off,n,write=None):
+        if write is not None or n not in (1,2,4) or self.mac is None or not 0<=off-0x100<=6-n:raise Trap("virtio net config access")
+        return int.from_bytes(self.mac[off-0x100:off-0x100+n],"little")
     def reg(self,off,write=None):
         if off%4 or not 0<=off<0x100:raise Trap("virtio MMIO register")
         q=self.queues[self.sel] if self.sel<len(self.queues) else None
@@ -115,12 +125,12 @@ class Net:
                 for a,l in chain:
                     part=data[used:used+l]
                     if part:self.write(a,part);used+=len(part)
-                self.frames.pop(0);self.rx_count+=1
+                self.frames.pop(0);self.rx_count+=1;self.total_rx+=1
             else:
                 data=b"".join(self.read(a,l) for a,l in chain)
                 if not HDR+14<=len(data)<=HDR+1514 or any(data[:HDR]) :raise Trap("virtio TX header/frame/budget")
                 target=self.peer if self.peer is not None else self
-                target.receive(data[HDR:]);self.tx_count+=1
+                target.receive(data[HDR:]);self.tx_count+=1;self.total_tx+=1
             self.finish(q,head,used)
         if not rx:
             target=self.peer if self.peer is not None else self

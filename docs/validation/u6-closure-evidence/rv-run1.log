@@ -1,0 +1,90 @@
+Linux version 6.6.0 (jt@toolbx) (riscv64-buildroot-linux-musl-gcc.br_real (Buildroot -gf1259ab-dirty) 13.4.0, GNU ld (GNU Binutils) 2.43.1) #1 SMP Sun Jan 25 14:15:41 EST 2026
+Machine model: Tayf native prototype
+SBI specification v0.2 detected
+SBI implementation ID=0x0 Version=0x0
+SBI TIME extension detected
+earlycon: sbi0 at I/O port 0x0 (options '')
+printk: bootconsole [sbi0] enabled
+printk: debug: skip boot console de-registration.
+Zone ranges:
+  DMA32    [mem 0x0000000080000000-0x0000000087ffffff]
+  Normal   empty
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000080000000-0x0000000087ffffff]
+Initmem setup node 0 [mem 0x0000000080000000-0x0000000087ffffff]
+Falling back to deprecated "riscv,isa"
+riscv: base ISA extensions acim
+riscv: ELF capabilities acim
+percpu: Embedded 15 pages/cpu s31224 r0 d30216 u61440
+Kernel command line: console=hvc0 earlycon=sbi keep_bootcon rdinit=/init panic=0 nokaslr maxcpus=1
+Unknown kernel command line parameters "nokaslr", will be passed to user space.
+Dentry cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+Inode-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+Built 1 zonelists, mobility grouping on.  Total pages: 32320
+mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+Virtual kernel memory layout:
+      fixmap : 0xffff8d7ffea00000 - 0xffff8d7fff000000   (6144 kB)
+      pci io : 0xffff8d7fff000000 - 0xffff8d8000000000   (  16 MB)
+     vmemmap : 0xffff8d8000000000 - 0xffff8f8000000000   (2048 GB)
+     vmalloc : 0xffff8f8000000000 - 0xffffaf8000000000   (  32 TB)
+     modules : 0xffffffff00ca2000 - 0xffffffff80000000   (2035 MB)
+      lowmem : 0xffffaf8000000000 - 0xffffaf8008000000   ( 128 MB)
+      kernel : 0xffffffff80000000 - 0xffffffffffffffff   (2047 MB)
+Memory: 98248K/131072K available (3767K kernel code, 4406K rwdata, 2048K rodata, 2148K init, 232K bss, 32824K reserved, 0K cma-reserved)
+SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+rcu: Hierarchical RCU implementation.
+rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=1.
+rcu: 	RCU debug extended QS entry/exit.
+rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+riscv-intc: 64 local interrupts mapped
+plic: plic@c000000: mapped 2 interrupts with 1 handlers for 2 contexts.
+riscv: providing IPIs using SBI IPI extension
+rcu: srcu_init: Setting srcu_struct sizes based on contention.
+clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x24e6a1710, max_idle_ns: 440795202120 ns
+sched_clock: 64 bits at 10MHz, resolution 100ns, wraps every 4398046511100ns
+Calibrating delay loop (skipped), value calculated using timer frequency.. 20.00 BogoMIPS (lpj=40000)
+pid_max: default: 32768 minimum: 301
+Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+riscv: ELF compat mode unsupported
+ASID allocator using 16 bits (65536 entries)
+rcu: Hierarchical SRCU implementation.
+rcu: 	Max phase no-delay instances is 1000.
+smp: Bringing up secondary CPUs ...
+smp: Brought up 1 node, 1 CPU
+devtmpfs: initialized
+clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+futex hash table entries: 256 (order: 2, 16384 bytes, linear)
+pinctrl core: initialized pinctrl subsystem
+NET: Registered PF_NETLINK/PF_ROUTE protocol family
+DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+Oops - Oops - load address misaligned [#1]
+CPU: 0 PID: 1 Comm: swapper/0 Not tainted 6.6.0 #1
+Hardware name: Tayf native prototype (DT)
+epc : 0xffffffff80001656
+ ra : 0xffffffff80001ce4
+epc : ffffffff80001656 ra : ffffffff80001ce4 sp : ffff8f800000bd50
+ gp : ffffffff80c661e0 tp : ffffaf8001480000 t0 : ffff8f800000be18
+ t1 : ffffffffffffffff t2 : 0000000020200000 s0 : ffff8f800000bdc0
+ s1 : ffffaf8001544001 a0 : ffffaf8001544001 a1 : ffffaf8001546003
+ a2 : 0000000000001f80 a3 : ffffaf8001547f83 a4 : 0000000000001f80
+ a5 : ffffaf7f80000000 a6 : 0000000000000000 a7 : 0000000000000000
+ s2 : 0000000000000000 s3 : ffff8d8001c4a6e0 s4 : ffffffff80c67008
+ s5 : ffffaf8001546003 s6 : ffffffff8060db30 s7 : ffffffff80600858
+ s8 : 0000000000000008 s9 : ffffffff804000a8 s10: 0000000000000000
+ s11: 0000000000000000 t3 : 0000000000000000 t4 : ffffffff808570b8
+ t5 : 0000000000000022 t6 : ffffffff80c3ee68
+status: 0000000200000120 badaddr: ffffaf8001546003 cause: 0000000000000004
+[<ffffffff80001656>] 0xffffffff80001656
+[<ffffffff80001e50>] 0xffffffff80001e50
+[<ffffffff80400d44>] 0xffffffff80400d44
+[<ffffffff8040108c>] 0xffffffff8040108c
+[<ffffffff803a90b0>] 0xffffffff803a90b0
+[<ffffffff8000207e>] 0xffffffff8000207e
+Code: 7d42 7da2 6149 8082 0000 7713 fc06 c729 86b3 00e5 (6198) 659c 
+---[ end trace 0000000000000000 ]---
+Kernel panic - not syncing: Fatal exception in interrupt

@@ -9,6 +9,7 @@ class PLIC:
         self.lines=lines;self.priority={i:0 for i in lines};self.enable=0;self.threshold=0;self.active=set()
     def pending(self,i):return self.lines[i]() and i not in self.active
     def candidate(self):
+        if not self.enable:return 0
         allowed=[i for i in self.lines if self.pending(i) and self.enable&(1<<i) and self.priority[i]>self.threshold]
         return min(allowed,key=lambda i:(-self.priority[i],i)) if allowed else 0
     def reg(self,off,value=None):

@@ -32,6 +32,7 @@ def build(init,machine=183):
         entry("dev", 1, stat.S_IFDIR | 0o755),
         entry("dev/console", 2, stat.S_IFCHR | 0o600, rdev=(5, 1)),
         entry("init", 3, stat.S_IFREG | 0o755, init),
+        entry("dev/kmsg", 4, stat.S_IFCHR | 0o600, rdev=(1, 11)),
         entry("TRAILER!!!", 0, 0),
     ))
 

@@ -68,6 +68,14 @@ class U6(unittest.TestCase):
         a.mmio(NET+0x50,1)
         self.assertEqual(a.m.net.tx_count,1);self.assertEqual(a.m.net.irq,1)
         self.assertEqual(b.m.net.status&64,64);self.assertEqual(b.m.net.irq&2,2)
+    def test_block_linux_ioprio_hint(self):
+        ram=bytearray(65536);data=bytes([123])*512+bytes(512);b=Block(ram,data);q=0x1000
+        b.reg(0x70,1);b.reg(0x70,3);b.reg(0x24,1);b.reg(0x20,1);b.reg(0x70,11)
+        for off,v in ((0x30,0),(0x38,8),(0x80,q),(0x90,q+0x100),(0xa0,q+0x200),(0x44,1),(0x70,15)):b.reg(off,v)
+        struct.pack_into("<IIQ",ram,0x2000,0,2<<13,0)
+        for i,(a,n,flags,nxt) in enumerate(((0x2000,16,1,1),(0x2200,512,3,2),(0x2500,1,2,0))):struct.pack_into("<QIHH",ram,q+16*i,a,n,flags,nxt)
+        struct.pack_into("<H",ram,q+0x102,1);b.reg(0x50,0)
+        self.assertEqual(bytes(ram[0x2200:0x2400]),data[:512]);self.assertEqual(ram[0x2500],0);self.assertEqual(b.read_ops,1)
     def test_block_readonly_write_rejected(self):
         ram=bytearray(65536);b=Block(ram,bytes(1024),True);q=0x1000
         b.reg(0x70,1);b.reg(0x70,3);b.reg(0x24,1);b.reg(0x20,1);b.reg(0x24,0);b.reg(0x20,1<<5);b.reg(0x70,11)

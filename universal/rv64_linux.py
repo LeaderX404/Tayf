@@ -31,10 +31,14 @@ class Machine(Base):
         self.csrs={c:0 for c in (MSTATUS,MIE,MTVEC,MSCRATCH,MEPC,MCAUSE,MTVAL,STVEC,SSCRATCH,SEPC,SCAUSE,STVAL,SATP,MEDELEG,MIDELEG,0x306,0x106)}
         self.csrs[MEDELEG]=0xb1ff;self.csrs[MIDELEG]=STIP|SEIP|SSIP
         self.mtime=0;self.mtimecmp=MASK;self.soft_pending=0;self.word=0;self.traps=[];self.budget=budget
-        self.reservation=None;self.stopped=False;self.stop_reason=None
-        self.uart=UART("ns16550");self.net=Net(self.ram,ram_base=ram_base)
-        self.block=Block(self.ram,disk,ram_base=ram_base) if disk is not None else None
+        self.reservation=None;self.stopped=False;self.stop_reason=None;self.device_faults=[]
+        self.uart=UART("ns16550");self.net=Net(self.ram,ram_base=ram_base,dma_write=self.dma_write,mac=bytes.fromhex("525400123456"))
+        self.block=Block(self.ram,disk,ram_base=ram_base,dma_write=self.dma_write) if disk is not None else None
         self.plic=PLIC({1:lambda:bool(self.net.irq),2:lambda:bool(self.block and self.block.irq)})
+    def dma_write(self,a,n):
+        self.mem.cache.write(a,n)
+        r=self.reservation
+        if r and a<r[0]+r[1] and a+n>r[0]:self.reservation=None
     def pending(self):
         return self.soft_pending|(STIP if self.mtime>=self.mtimecmp else 0)|(SEIP if self.plic.candidate() else 0)
     def csr_read(self,c):
@@ -69,12 +73,17 @@ class Machine(Base):
     def translate(self,va,write=False,fetch=False):
         s=self.csrs[SATP];mode=s>>60
         if self.mode==3 or mode==0:return va
+        key=(s,self.mode,self.csrs[MSTATUS]&((1<<18)|(1<<19)),va>>12,write,fetch)
+        hit=self.mem.cache.get(key)
+        if hit is not None:return hit|(va&4095)
+        pages=[]
         levels={8:3,9:4}[mode];bits=12+9*levels;cause=12 if fetch else 15 if write else 13
         def bad():raise Fault(cause,va)
         if va!=sx(va&((1<<bits)-1),bits)&MASK:bad()
         table=(s&((1<<44)-1))<<12
         for level in range(levels-1,-1,-1):
             p=table+((va>>(12+9*level))&511)*8
+            pages.append(p)
             try:d=self.mem.access(p,8)
             except Trap:bad()
             if not d&1 or d&4 and not d&2 or d>>54:bad()
@@ -87,14 +96,25 @@ class Machine(Base):
                 if ppn&((1<<shift)-1):bad()
                 upd=d|64|(128 if write else 0)
                 if upd!=d:self.mem.access(p,8,upd)
-                return (ppn<<12)|(va&((1<<(12+shift))-1))
+                pa=(ppn<<12)|(va&((1<<(12+shift))-1));self.mem.cache.put(key,pa,pages);return pa
             if d&0xd0:bad()
             table=ppn<<12
         bad()
     def memory(self,a,n,write=None,fetch=False):
         cause=0 if fetch else 6 if write is not None else 4
-        if a%n:raise Fault(cause,a)
-        pa=self.translate(a,write is not None,fetch)
+        if a%n:
+            if fetch:raise Fault(cause,a)
+            # EEI supports unaligned scalar RAM access; never unaligned MMIO
+            # or atomics. Validate both pages before any byte is changed.
+            if (a&4095)+n>4096:
+                pas=[self.translate((a+j)&MASK,write is not None) for j in range(n)]
+                if not all(self.mem.contains(p,1) for p in pas):raise Fault(cause,a)
+                if write is None:return sum(self.mem.access(p,1)<<(8*j) for j,p in enumerate(pas))
+                for j,p in enumerate(pas):self.mem.access(p,1,write>>(8*j))
+                self.reservation=None;return
+            pa=self.translate(a,write is not None)
+            if not self.mem.contains(pa,n):raise Fault(cause,a)
+        else:pa=self.translate(a,write is not None,fetch)
         try:
             if self.mem.contains(pa,n):
                 v=self.mem.access(pa,n,write)
@@ -103,9 +123,13 @@ class Machine(Base):
             if fetch or self.mode==0:raise Trap("physical access")
             if UART_BASE<=pa<UART_BASE+8:return self.uart.access(pa-UART_BASE,n,write)
             if n==4 and NET<=pa<NET+0x100:return self.net.reg(pa-NET,write)
-            if n==4 and self.block and BLK<=pa<BLK+0x108:return self.block.reg(pa-BLK,write)
+            if NET+0x100<=pa<NET+0x106:return self.net.config(pa-NET,n,write)
+            if self.block and BLK+0x100<=pa<BLK+0x108:return self.block.config(pa-BLK,n,write)
+            if n==4 and self.block and BLK<=pa<BLK+0x100:return self.block.reg(pa-BLK,write)
             if n==4 and PLIC_BASE<=pa<PLIC_BASE+PLIC_SIZE:return self.plic.reg(pa-PLIC_BASE,write)
-        except Trap as e:raise Fault(cause+1,a) from e
+        except Trap as e:
+            if NET<=pa<BLK+0x1000 and len(self.device_faults)<64:self.device_faults.append([self.steps,hex(pa),n,write,str(e)])
+            raise Fault(cause+1,a) from e
         raise Fault(cause+1,a)
     def trap(self,cause,value,interrupt=False):
         if len(self.traps)>=65536:raise Trap("RV64 trap trace budget")
@@ -173,6 +197,7 @@ class Machine(Base):
         if w==0x30200073 and self.mode==3:
             s=self.csrs[MSTATUS];self.mode=s>>11&3;self.csrs[MSTATUS]=(s&~((3<<11)|(1<<7)|8))|128|((s>>4)&8);self.pc=self.csrs[MEPC];return
         if (w&0xfe007fff==0x12000073 and self.mode>=1) or w in (0x10500073,0x0000100f):
+            if w&0xfe007fff==0x12000073:self.mem.cache.clear()
             if w==0x10500073 and self.mode==0:raise Fault(2,w)
             self.pc+=4;return
         super().execute(w)

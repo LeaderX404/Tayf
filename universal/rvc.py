@@ -5,6 +5,9 @@ The caller retains the original 16-bit instruction length and trap value.
 """
 from .rv32 import sx
 
+from functools import lru_cache
+
+@lru_cache(maxsize=65536)
 def expand(c):
     q=c&3;f=c>>13;r=(c>>7)&31;r2=(c>>2)&31
     p=8+((c>>7)&7);t=8+((c>>2)&7)

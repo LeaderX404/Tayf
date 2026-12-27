@@ -53,6 +53,7 @@ class LinuxGateTests(unittest.TestCase):
         self.assertEqual(parse_newc(archive), {
             b"dev": (stat.S_IFDIR | 0o755, (0, 0), b""),
             b"dev/console": (stat.S_IFCHR | 0o600, (5, 1), b""),
+            b"dev/kmsg": (stat.S_IFCHR | 0o600, (1, 11), b""),
             b"init": (stat.S_IFREG | 0o755, (0, 0), init),
             b"TRAILER!!!": (0, (0, 0), b""),
         })

@@ -25,7 +25,11 @@ def run(qemu=True):
         for name,arch in (("riscv64",243),("aarch64",183)):
             q=shutil.which("qemu-"+name) if qemu else None
             report={"tayf_vs_independent_integer_reference":0,"qemu_user":{"status":"blocked","reason":"QEMU user-mode executable unavailable","matches":0}}
-            if q:report["qemu_user"]={"status":"pass","version":subprocess.check_output([q,"--version"],text=True,timeout=4).splitlines()[0],"matches":0}
+            if q:
+                v=subprocess.run([q,"--version"],capture_output=True,text=True,timeout=4)
+                if v.returncode:v=subprocess.run([q,"-version"],capture_output=True,text=True,timeout=4)
+                if v.returncode:raise RuntimeError("QEMU version unavailable")
+                report["qemu_user"]={"status":"pass","version":(v.stdout or v.stderr).splitlines()[0],"sha256":hashlib.sha256(Path(q).read_bytes()).hexdigest(),"matches":0}
             hashes=[]
             for i in range(64):
                 a,b=rng.randrange(2048),rng.randrange(2048);sub=bool(i&1);image=elf(arch,a,b,sub)
@@ -37,11 +41,14 @@ def run(qemu=True):
                 if q:
                     path=Path(d)/"guest.elf";path.write_bytes(image);path.chmod(0o700)
                     r=subprocess.run([q,str(path)],capture_output=True,timeout=10)
-                    if (r.returncode,r.stdout)!=(code,stdout):raise AssertionError((name,i,r.returncode,r.stdout,r.stderr))
-                    report["qemu_user"]["matches"]+=1
+                    if (r.returncode,r.stdout)!=(code,stdout):
+                        report["qemu_user"].update(status="failed",first_mismatch={"case":i,"exit_code":r.returncode,"stdout_hex":r.stdout[:128].hex(),"expected_hex":stdout.hex(),"stderr":r.stderr[:512].decode(errors="replace")})
+                        q=None
+                    else:report["qemu_user"]["matches"]+=1
             report["corpus_sha256"]=hashlib.sha256(b"".join(hashes)).hexdigest()
             result["arch"][name]=report
     return result
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--require-qemu",action="store_true");a=p.parse_args();r=run();print(json.dumps(r,sort_keys=True))
+    if any(v["qemu_user"]["status"]=="failed" for v in r["arch"].values()):raise SystemExit(1)
     if a.require_qemu and any(v["qemu_user"]["status"]!="pass" for v in r["arch"].values()):raise SystemExit(77)

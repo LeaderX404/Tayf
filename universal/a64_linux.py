@@ -3,6 +3,7 @@
 No external emulator, host syscall bridge, FP/SIMD, full architectural
 feature set, SMP, EL2, cache timing or Linux qualification.
 """
+from functools import lru_cache
 from .a64 import Machine as Scalar,MASK64 as MASK
 from .a64_system import Abort,SYS as EARLY_SYS
 from .rv32 import Trap,sx
@@ -18,7 +19,7 @@ SYS={**EARLY_SYS,0xd5182020:"ttbr1",0xd518a200:"mair",0xd518a300:"amair",0xd5181
      0xd53bd060^0x200000:"tpidrro_el0",0xd5180000:"midr",0xd51800a0:"mpidr",
      0xd5180400:"id_aa64pfr0",0xd5180420:"id_aa64pfr1",0xd5180600:"id_aa64isar0",
      0xd5180620:"id_aa64isar1",0xd5180640:"id_aa64isar2",0xd5180500:"id_aa64dfr0",
-     0xd5180700:"id_aa64mmfr0",0xd5180720:"id_aa64mmfr1",0xd5180740:"id_aa64mmfr2",0xd5180760:"id_aa64mmfr3",0xd5100240:"mdscr",0xd51b9e00:"pmuserenr",
+     0xd5180700:"id_aa64mmfr0",0xd5180720:"id_aa64mmfr1",0xd5180740:"id_aa64mmfr2",0xd5180760:"id_aa64mmfr3",0xd5101380:"osdlr",0xd5101080:"oslar",0xd5100080:"dbgbvr0",0xd51000a0:"dbgbcr0",0xd51000c0:"dbgwvr0",0xd51000e0:"dbgwcr0",0xd5100240:"mdscr",0xd51b9e00:"pmuserenr",
      0xd51800c0:"revidr",0xd51900e0:"aidr",0xd5180520:"id_aa64dfr1",0xd5180660:"id_aa64isar3",0xd5180780:"id_aa64mmfr4",0xd5180440:"id_aa64pfr2",0xd5180480:"id_aa64_reserved_4",0xd51804a0:"id_aa64_reserved_5",0xd51804e0:"id_aa64fpfr0",0xd5190020:"clidr",0xd51b0020:"ctr",0xd51b00e0:"dczid",0xd51b4200:"nzcv",0xd51b4220:"daif",
      0xd5184240:"currentel",0xd5184210:"spsel",0xd51be000:"cntfrq",
      0xd51be020:"cntpct",0xd51be040:"cntvct",0xd518e100:"cntkctl",
@@ -32,6 +33,7 @@ PA_MASK=0x0000fffffffff000
 def mask(n):return (1<<n)-1
 def ror(v,n,w):
     n%=w;v&=mask(w);return ((v>>n)|(v<<(w-n)))&mask(w)
+@lru_cache(maxsize=16384)
 def bitmasks(n,s,r,w,logical):
     length=((n<<6)|(~s&63)).bit_length()-1
     if length<1:raise Trap("A64 reserved bitmask")
@@ -50,9 +52,13 @@ class Machine(Scalar):
         self.sys={k:0 for k in SYS.values()};self.sys.update(midr=0x000f0000,mpidr=0x80000000,
              id_aa64pfr0=0x0000000000ff0011,id_aa64mmfr0=5,ctr=0x8444c004,dczid=0x10,cntfrq=10_000_000)
         self.nzcv=0;self.daif=0x3c0;self.budget=budget;self.exceptions=[];self.reservation=None
-        self.uart=UART("pl011");self.net=Net(self.ram,ram_base=ram_base);self.block=Block(self.ram,disk,ram_base=ram_base) if disk is not None else None
+        self.uart=UART("pl011");self.net=Net(self.ram,ram_base=ram_base,dma_write=self.dma_write,mac=bytes.fromhex("525400123456"));self.block=Block(self.ram,disk,ram_base=ram_base,dma_write=self.dma_write) if disk is not None else None
         self.gic=GIC({27:lambda:self.timer_irq("cntv"),30:lambda:self.timer_irq("cntp"),48:lambda:bool(self.net.irq),49:lambda:bool(self.block and self.block.irq)})
-        self.stopped=False;self.stop_reason=None
+        self.stopped=False;self.stop_reason=None;self.device_faults=[]
+    def dma_write(self,a,n):
+        self.mem.cache.write(a,n)
+        r=self.reservation
+        if r and a<r[0]+r[1] and a+n>r[0]:self.reservation=None
     def timer_irq(self,k):return bool(self.sys[k+"_ctl"]&1 and not self.sys[k+"_ctl"]&2 and self.steps>=self.sys[k+"_cval"])
     def sysread(self,k):
         if k=="nzcv":return self.nzcv<<28
@@ -65,6 +71,10 @@ class Machine(Scalar):
         return self.sys[k]
     def syswrite(self,k,v):
         if k in READONLY or k=="tpidrro_el0" and self.el==0:raise Trap("read-only A64 system register")
+        if k in ("osdlr","oslar"):
+            if v:raise Trap("debug locks unsupported")
+            return
+        if k in ("dbgbcr0","dbgwcr0") and v&1:raise Trap("active hardware debug comparators unsupported")
         if k=="nzcv":self.nzcv=v>>28&15;return
         if k=="daif":self.daif=v&0x3c0;return
         if k=="spsel":
@@ -76,15 +86,21 @@ class Machine(Scalar):
     def translate(self,va,write=False,execute=False):
         if not self.sys["sctlr"]&1:return va
         t=self.sys["tcr"];upper=bool(va>>63)
+        root=self.sys["ttbr1" if upper else "ttbr0"]
+        key=(t,root,self.el,self.sys["sctlr"],va>>12,write,execute)
+        hit=self.mem.cache.get(key)
+        if hit is not None:return hit|(va&4095)
+        pages=[]
         bits=64-((t>>16)&63 if upper else t&63)
         if not 25<=bits<=48 or upper and t&(1<<23) or not upper and t&(1<<7):raise Abort(va,0,execute,write)
         if upper and va>>bits!=mask(64-bits) or not upper and va>>bits:raise Abort(va,0,execute,write)
         if upper and (t>>30)&3!=2 or not upper and (t>>14)&3!=0:raise Trap("only A64 4 KiB granule supported")
         if upper and self.el==0:raise Abort(va,15,execute,write)
-        table=self.sys["ttbr1" if upper else "ttbr0"]&PA_MASK
+        table=root&PA_MASK
         first=4-((bits-12+8)//9);hier=0
         for level in range(first,4):
             shift=39-9*level
+            pages.append(table)
             try:d=self.mem.access(table+((va>>shift)&511)*8,8)
             except Trap:raise Abort(va,4+level,execute,write)
             if not d&1 or level==3 and d&3!=3:raise Abort(va,4+level,execute,write)
@@ -96,7 +112,7 @@ class Machine(Scalar):
             if (self.el==0 and (not ap&1 or hier&4) or write and (ap&2 or hier&8) or execute and (d&(1<<(54 if self.el==0 else 53)) or hier&(2 if self.el==0 else 1))):raise Abort(va,12+level,execute,write)
             pa=d&PA_MASK
             if pa&mask(shift):raise Abort(va,4+level,execute,write)
-            return pa|(va&mask(shift))
+            pa|=va&mask(shift);self.mem.cache.put(key,pa,pages);return pa
         raise Abort(va,0,execute,write)
     def access(self,a,n,write=None,execute=False):
         if execute and a&3:raise Abort(a,0x21,True)
@@ -116,9 +132,13 @@ class Machine(Scalar):
             if execute or self.el==0:raise Trap("A64 physical access")
             if UART_BASE<=pa<UART_BASE+0x1000:return self.uart.access(pa-UART_BASE,n,write)
             if n==4 and NET<=pa<NET+0x100:return self.net.reg(pa-NET,write)
-            if n==4 and self.block and BLK<=pa<BLK+0x108:return self.block.reg(pa-BLK,write)
+            if NET+0x100<=pa<NET+0x106:return self.net.config(pa-NET,n,write)
+            if self.block and BLK+0x100<=pa<BLK+0x108:return self.block.config(pa-BLK,n,write)
+            if n==4 and self.block and BLK<=pa<BLK+0x100:return self.block.reg(pa-BLK,write)
             if DIST<=pa<DIST+0x1000 or CPU<=pa<CPU+0x2000:return self.gic.reg(pa,n,write)
-        except Trap as e:raise Abort(a,0x10,execute,write is not None) from e
+        except Trap as e:
+            if NET<=pa<BLK+0x1000 and len(self.device_faults)<64:self.device_faults.append([self.steps,hex(pa),n,write,str(e)])
+            raise Abort(a,0x10,execute,write is not None) from e
         raise Abort(a,0x10,execute,write is not None)
     def exception(self,esr,pc,far=None,irq=False):
         if len(self.exceptions)>=65536:raise Trap("A64 exception trace budget")
@@ -179,6 +199,7 @@ class Machine(Scalar):
             self.daif=self.daif|m if w&0xff==0xdf else self.daif&~m
         elif w&0xfffff09f==0xd503309f or w in (0xd503201f,0xd503203f,0xd503205f,0xd503207f,0xd50320ff,0xd503241f,0xd503245f,0xd503249f,0xd50324df):pass # barriers/WFE/WFI
         elif w&0xfff80000==0xd5080000 and self.el==1:
+            self.mem.cache.clear()
             # Selected cache/TLB maintenance: no caches or TLB; reject unknown sys ops.
             if w&0xffffffe0 not in (0xd508871f&~31,0xd508831f&~31,0xd5088720,0xd50883e0,0xd5088320,0xd5088360,0xd50883a0,0xd5088760,0xd50887e0,0xd50b7a20,0xd50b7b20,0xd50b7e20,0xd5087620,0xd508751f&~31,0xd508711f&~31,0xd50b7520):
                 raise Trap("unsupported A64 SYS instruction")
@@ -342,7 +363,7 @@ class Machine(Scalar):
     def step(self):
         if self.stopped:raise Trap("A64 already stopped")
         if self.steps>=self.budget:raise Trap("A64 native step budget")
-        if self.gic.pending() and not self.daif&128:self.exception(0,self.pc,irq=True)
+        if not self.daif&128 and self.gic.pending():self.exception(0,self.pc,irq=True)
         else:
             pc=self.pc
             try:self.execute_instruction(self.access(pc,4,execute=True))

@@ -1,21 +1,39 @@
 """Bounded physical RAM and minimal serial devices for native boot prototypes."""
 from .rv32 import Trap
 
+class TranslationCache:
+    """Conservative page-walk memoization, not a timed architectural TLB.
+    Invalidate on any CPU/DMA write to an observed page-table page.
+    """
+    def __init__(self):
+        self.entries={};self.tables=set();self.enabled=True
+    def clear(self):
+        self.entries.clear();self.tables.clear()
+    def get(self,key):
+        return self.entries.get(key) if self.enabled else None
+    def put(self,key,pa,pages):
+        if not self.enabled:return
+        if len(self.entries)>=32768:self.clear()
+        self.tables.update(p>>12 for p in pages);self.entries[key]=pa&~4095
+    def write(self,a,n):
+        if self.tables and any(p in self.tables for p in range(a>>12,((a+n-1)>>12)+1)):
+            self.clear()
+
 class RAM:
     def __init__(self,base,size):
         if type(base) is not int or type(size) is not int or base%4096 or size%4096 or not 4096<=size<=512<<20 or not 0<=base<=2**64-size:
             raise ValueError("physical RAM configuration")
-        self.base=base;self.data=bytearray(size)
+        self.base=base;self.data=bytearray(size);self.cache=TranslationCache()
     def contains(self,a,n):
         return n>0 and 0<=a-self.base<=len(self.data)-n
     def load(self,a,data):
         if not self.contains(a,len(data)):raise Trap("physical load outside RAM")
-        i=a-self.base;self.data[i:i+len(data)]=data
+        i=a-self.base;self.cache.write(a,len(data));self.data[i:i+len(data)]=data
     def access(self,a,n,v=None):
         if not self.contains(a,n):raise Trap("physical access outside RAM")
         i=a-self.base
         if v is None:return int.from_bytes(self.data[i:i+n],"little")
-        self.data[i:i+n]=(v&((1<<(8*n))-1)).to_bytes(n,"little")
+        self.cache.write(a,n);self.data[i:i+n]=(v&((1<<(8*n))-1)).to_bytes(n,"little")
 
 class UART:
     """Minimal TX-only polled NS16550 or PL011; no RX/IRQ/FIFO timing."""

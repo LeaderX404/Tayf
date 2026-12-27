@@ -12,6 +12,7 @@ class GIC:
         if not self.dist&1 or not self.cpu&1:return 1023
         p=min((self.priorities[n] for n in self.active),default=256)
         valid=self.bits()&self.enabled
+        if not valid:return 1023
         return min((n for n in range(64) if valid>>n&1 and self.priorities[n]<min(p,self.pmr)),key=lambda n:(self.priorities[n],n),default=1023)
     def pending(self):return self.candidate()!=1023
     def reg(self,addr,size,value=None):

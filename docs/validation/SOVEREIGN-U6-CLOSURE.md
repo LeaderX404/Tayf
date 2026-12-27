@@ -1,0 +1,61 @@
+# U6 — بوابات PID1 والأجهزة والمقارنة التنفيذية (2026-12-27)
+
+الحالة: **مفتوحة**. هذه متابعة [محرك Linux المستقل](SOVEREIGN-U6-NATIVE.md). الاختبارات الخارجية لا تدخل محرك طيف ولا تحل محله.
+
+## ما نُفذ
+
+- ذاكرة ترجمات page walks اختيارية، محدودة الحجم، تبطل عند كتابة CPU/DMA لصفحة جدول سبق ملاحظتها. لا ادعاء بأنها TLB زمني. فك RVC وbitmasks مخزنان مؤقتًا.
+- وصول RV64 scalar غير محاذٍ إلى RAM، مع فحص الصفحتين قبل الكتابة وعدم السماح باستعماله مع MMIO أو atomics.
+- سجلات قفل debug على ARM64 وإعداد أول comparator في وضع التعطيل؛ تفعيله غير مدعوم ويُرفض.
+- VirtIO config reads حقيقية: MAC على net وسعة block، DMA cache/exclusive invalidation.
+- `tools/native_guest.py`: يولّد ELF64 لمنصتي Linux، يتحقق من `getpid()==1`؛ يكتب nonce عبر `/dev/kmsg`، ينادي reboot؛ في وضع الأجهزة يركّب devtmpfs، يفتح /dev/vda مع O_DIRECT، يقرأ قطاعًا ويتحقق منه، يكتب قطاعًا آخر ويفرغه ويعيد قراءته، يفتح AF_PACKET على eth0 ويتبادل إطار Ethernet مع peer معزول. لا host syscall bridge.
+- `tools/linux_native.py --devices` يقارن أيضًا القرص النهائي، عدد عمليات القراءة/الكتابة/flush، وإطار nonce واتجاهيه؛ لا نجاح من سجل نصي وحده.
+- `tests/u6_closure_gate.py`: تحقق مستقل من الإيصالات والأرشيفات والسجل، مع gate منفصلة لكل معمارية، ورمز 77 عند غياب الأدلة. ليست شهادة إنتاج ولا توقيعًا.
+
+## النتائج المقاسة
+
+| اختبار | نتيجة |
+|---|---|
+| QEMU RV64 user، 11.2.50 | 64/64 |
+| QEMU A64 user، 2.11.1 | 64/64 |
+| QEMU RV64 system، Linux 6.6.0، RAM 64 MiB | PID1 + O_DIRECT block read/write/fsync/re-read + Ethernet send/receive + إغلاق حقيقي، PASS |
+| QEMU A64 system | لم ينفذ؛ لا binary مناسب |
+| gem5 RV64/A64 | blocked؛ محاولة الحصول على artifact الرسمي فشلت |
+| GPGPU-Sim | blocked؛ runtime وCUDA غير متاحين |
+| اختبارات الانحدار | 132 Python + C/CLI، PASS |
+
+المرجع QEMU يستخدم نفس ELF/CPIO ونفس صورة نواة RV64 والأقراص وnonce؛ اختلاف CPU model والـDTB يجعلها مطابقة وظيفية لا أداءً أو cycle accuracy. QEMU ARM user قديم، ولا يثبت ARM system. [QEMU user](u6-closure-evidence/qemu-user.json)، [QEMU system receipt](u6-closure-evidence/qemu-rv-devices.json)، [serial](u6-closure-evidence/qemu-rv-devices.log)، [external inputs](u6-closure-evidence/external-inputs.json)، [competitors](u6-closure-evidence/competitors.json)، [regressions](u6-closure-evidence/regressions.log).
+
+## مشاهدات محرك طيف
+
+- RV64: محاولة أولى واجهت kernel panic بسبب وصول scalar غير محاذٍ. بعد إصلاحه، اجتازت محاولة ثانية الموضع ووصلت إلى تهيئة VirtIO net بعد **60,000,000 خطوة**، لكنها لم تدخل U-mode أو PID1. [الإيصال](u6-closure-evidence/rv-run2.json)، [السجل](u6-closure-evidence/rv-run2.log).
+- ARM64: بعد دعم OSDLR/OSLAR، وصلت النواة إلى اكتشاف debug comparators عند **10,836,801 خطوة** ثم توقفت عند DBGBCR0 غير المدعوم آنذاك؛ أضيف دعم تهيئة comparator المعطّل. [الإيصال](u6-closure-evidence/arm-run2.json)، [السجل](u6-closure-evidence/arm-run2.log).
+- لا دليل PID1/إغلاق native مكتمل في هذه الإيصالات. لا ادعاء أن تأسيس الأجهزة في المحرك يثبت عملها عبر drivers Linux.
+
+## إعادة الإنتاج
+
+ثبّت صور النواة وفق [المدخلات السابقة](u6-native-evidence/inputs.json). لا تُودع binary kernel أو المنافسين في طيف. شغّل من جذر المستودع:
+
+```sh
+export NONCE=1234567890abcdef1234567890abcdef
+export RV_SHA=c7cb21efbf2810c8556cb055aa812807e82b2aaee76e5790f4b112ff1f9f9df5
+export ARM_SHA=dbe1ff1bbc30e2771676a16a88eb397ad3e9884cba7c5b1db2bd576dc449fe40
+python3 -m tools.linux_native --arch riscv64 --kernel "$RV_IMAGE" --kernel-sha256 "$RV_SHA" \
+  --devices --ram-mib 64 --budget 100000000 --nonce "$NONCE" --progress --out build/rv-u6 \
+  --cmdline 'console=hvc0 earlycon=sbi keep_bootcon loglevel=8 rdinit=/init panic=0 nokaslr maxcpus=1'
+python3 -m tools.linux_native --arch aarch64 --kernel "$ARM_IMAGE" --kernel-sha256 "$ARM_SHA" \
+  --devices --ram-mib 64 --budget 100000000 --nonce "$NONCE" --progress --out build/arm-u6 \
+  --cmdline 'console=ttyAMA0 earlycon=pl011,mmio32,0x09000000 loglevel=8 rdinit=/init panic=0 nokaslr maxcpus=1'
+PYTHONPATH=. python3 tests/differential_u6.py --require-qemu > build/qemu-user.json
+python3 -m tools.linux_u6 --arch riscv64 --kernel "$RV_IMAGE" --kernel-sha256 "$RV_SHA" \
+  --qemu "$QEMU_RV" --firmware "$OPENSBI" \
+  --firmware-sha256 894e2aef99590fc07ec6c60ab00282b8bc5d5d5bb2a1d0c6ada0c52df24274c0 \
+  --native-probe --ram-mib 64 --nonce "$NONCE" --out build/qemu-rv
+PYTHONPATH=.:tests python3 tests/competitors_u6.py --require-all \
+  --gem5-riscv64 "$GEM5_RV" --gem5-aarch64 "$GEM5_ARM" --gpgpu-app "$GPGPU_FIXTURE" > build/competitors.json
+PYTHONPATH=. python3 tests/u6_closure_gate.py --nonce "$NONCE" \
+  --native-rv build/rv-u6 --native-arm build/arm-u6 --qemu-user build/qemu-user.json \
+  --qemu-system-rv build/qemu-rv --qemu-system-arm build/qemu-arm --competitors build/competitors.json
+```
+
+GPGPU-Sim CUDA fixture: `tests/fixtures/u6-gpu.cu`. يتطلب تشغيلًا فعليًا داخل runtime الخاص بالمحاكي، لا تشغيل CUDA على GPU حقيقي ولا نصًا مصطنعًا. لا مقارنات زمنية أو شهادة إنتاج. لا دمج main.

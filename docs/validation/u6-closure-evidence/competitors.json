@@ -1,0 +1,1 @@
+{"gem5-aarch64": {"reason": "architecture-enabled gem5 binary not supplied", "status": "blocked"}, "gem5-riscv64": {"reason": "architecture-enabled gem5 binary not supplied", "status": "blocked"}, "gpgpu-sim": {"reason": "CUDA fixture compiled for GPGPU-Sim not supplied", "status": "blocked"}, "schema": "tayf.competitors.u6.v1"}
