@@ -1,8 +1,9 @@
 BURHAN-DB/1
-5
-set	:L0	:O%09:tayf-native-rv64-pid1-shutdown%09+	:sha256:b0a2e9ca796a43b2767129f55717c79d3b2f5a1f7c11927690f13511ac38c25c
-set	:L0	:O%09:tayf-native-qemu-user-parity%09+	:sha256:b0a2e9ca796a43b2767129f55717c79d3b2f5a1f7c11927690f13511ac38c25c
-set	:L0	:O%09:tayf-qemu-rv64-system-device-reference%09+	:sha256:b0a2e9ca796a43b2767129f55717c79d3b2f5a1f7c11927690f13511ac38c25c
-set	:L0	:R%09:tayf-u6-closure-observations%09+%09:tayf-native-rv64-pid1-shutdown%09+%09:tayf-native-qemu-user-parity%09+%09:tayf-qemu-rv64-system-device-reference%09+	:tayf-u6-closure-observation-gate-v1
-set	:L0	:D%094%091%092%093	:sha256:b0a2e9ca796a43b2767129f55717c79d3b2f5a1f7c11927690f13511ac38c25c
+6
+set	:L0	:O%09:tayf-native-rv64-pid1-shutdown%09+	:sha256:f1985cb2a94a3a4da6992269616ed6bbfd84dbeab7fe5c624a0b394a91a91c03
+set	:L0	:O%09:tayf-native-qemu-user-parity%09+	:sha256:f1985cb2a94a3a4da6992269616ed6bbfd84dbeab7fe5c624a0b394a91a91c03
+set	:L0	:O%09:tayf-qemu-rv64-system-device-reference%09+	:sha256:f1985cb2a94a3a4da6992269616ed6bbfd84dbeab7fe5c624a0b394a91a91c03
+set	:L0	:O%09:tayf-native-rv64-linux-block%09+	:sha256:f1985cb2a94a3a4da6992269616ed6bbfd84dbeab7fe5c624a0b394a91a91c03
+set	:L0	:R%09:tayf-u6-closure-observations%09+%09:tayf-native-rv64-pid1-shutdown%09+%09:tayf-native-qemu-user-parity%09+%09:tayf-qemu-rv64-system-device-reference%09+%09:tayf-native-rv64-linux-block%09+	:tayf-u6-closure-observation-gate-v2
+set	:L0	:D%095%091%092%093%094	:sha256:f1985cb2a94a3a4da6992269616ed6bbfd84dbeab7fe5c624a0b394a91a91c03
 END

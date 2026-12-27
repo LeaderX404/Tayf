@@ -17,15 +17,20 @@
     اجعل أ = ادعاء_قدم(دفتر، "tayf-native-rv64-pid1-shutdown"، "+"، مصدر)
     اجعل ب = ادعاء_قدم(دفتر، "tayf-native-qemu-user-parity"، "+"، مصدر)
     اجعل ج = ادعاء_قدم(دفتر، "tayf-qemu-rv64-system-device-reference"، "+"، مصدر)
-    اجعل قاعدة = ادعاء_قاعدة(دفتر، "tayf-u6-closure-observations"، "+"، [["tayf-native-rv64-pid1-shutdown"، "+"], ["tayf-native-qemu-user-parity"، "+"], ["tayf-qemu-rv64-system-device-reference"، "+"]]، "tayf-u6-closure-observation-gate-v1")
-    ادعاء_استنتج(دفتر، قاعدة، [أ، ب، ج]، مصدر)
+    اجعل د = ادعاء_قدم(دفتر، "tayf-native-rv64-linux-block"، "+"، مصدر)
+    اجعل قاعدة = ادعاء_قاعدة(دفتر، "tayf-u6-closure-observations"، "+"، [["tayf-native-rv64-pid1-shutdown"، "+"], ["tayf-native-qemu-user-parity"، "+"], ["tayf-qemu-rv64-system-device-reference"، "+"], ["tayf-native-rv64-linux-block"، "+"]]، "tayf-u6-closure-observation-gate-v2")
+    ادعاء_استنتج(دفتر، قاعدة، [أ، ب، ج، د]، مصدر)
     ادعاء_احفظ(دفتر، مسار)
 وإلا إن أمر != "read"
     ارفض("Unknown evidence command")
 نهاية
 اجعل دفتر = ادعاء_افتح(مسار)
-اجعل حكم = ادعاء_اسأل(دفتر، "tayf-u6-closure-observations"، 5)
-إن حكم["حالة"] != "صحيح" أو طول(حكم["البرهان"]) != 5
+اجعل قرص = ادعاء_اسأل(دفتر، "tayf-native-rv64-linux-block"، 6)
+إن قرص["حالة"] != "صحيح"
+    ارفض("Block evidence missing")
+نهاية
+اجعل حكم = ادعاء_اسأل(دفتر، "tayf-u6-closure-observations"، 6)
+إن حكم["حالة"] != "صحيح" أو طول(حكم["البرهان"]) != 6
     ارفض("L0 evidence mismatch")
 نهاية
 لكل عقدة في حكم["البرهان"]
@@ -34,11 +39,12 @@
     نهاية
 نهاية
 لكل اسم في ["tayf-u6-complete"، "tayf-production-certified"، "tayf-native-rv64-device-certified"، "tayf-native-arm64-pid1-certified"]
-    اجعل مجهول = ادعاء_اسأل(دفتر، اسم، 5)
+    اجعل مجهول = ادعاء_اسأل(دفتر، اسم، 6)
     إن مجهول["حالة"] != "مجهول"
         ارفض("Unverified gate must remain unknown")
     نهاية
     اطبع_سطر اسم + "=" + مجهول["حالة"]
 نهاية
+اطبع_سطر "tayf-native-rv64-linux-block=" + قرص["حالة"]
 اطبع_سطر "tayf-u6-closure-observations=" + حكم["حالة"]
 اطبع_سطر "proof-nodes=" + نص(طول(حكم["البرهان"]))
