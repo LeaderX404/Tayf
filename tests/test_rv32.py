@@ -1,7 +1,8 @@
 import struct
 import unittest
 
-from universal.rv32 import Machine, Trap, decode, MASK, MAX_MAPPED
+from universal.rv32 import Trap, decode, MASK, MAX_MAPPED
+from rv32_reference import Machine
 from universal.rv32_demo import world
 from universal.rv32_model import node
 from universal.core import World

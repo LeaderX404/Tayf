@@ -5,7 +5,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from universal.rv32 import Machine, Trap
+from universal.rv32 import Trap
+from rv32_reference import Machine
 from rv32_fixtures import alu_vectors
 
 REF = "cdadecf1bc124ecdddf6f28470899af624535706"

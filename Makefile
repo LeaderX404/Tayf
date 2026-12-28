@@ -143,3 +143,24 @@ test-burhan-virtio:
 .PHONY: test-burhan-a64
 test-burhan-a64:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_a64.py --seed "$(BURHAN_SEED)"
+
+# Native word-core compiler from the pinned Burhan checkout. No C toolchain.
+.PHONY: test-burhan-rv32-native
+build/tayf-rv32: أصلي/محرك-ريسك32.برهان أصلي/بصمات-مترجم.sha256 | build
+	@test -n "$(BURHAN_ROOT)" || { echo "Set BURHAN_ROOT to the pinned Burhan checkout" >&2; exit 1; }
+	@set -eu; root="$$(realpath "$(BURHAN_ROOT)")"; dir="$$(mktemp -d build/.rv32-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	(cd "$$root" && sha256sum -c "$(CURDIR)/أصلي/بصمات-مترجم.sha256"); \
+	seed="$$root/لينكس/إكس86_64/بذرة1"; \
+	"$$seed" "$$root/لينكس/إكس86_64/ربط_نواة.برهان" -o "$$dir/link-core"; \
+	"$$dir/link-core" "$$root" > "$$dir/نواة.برهان"; \
+	"$$seed" "$$dir/نواة.برهان" -o "$$dir/core"; \
+	"$$seed" "$$root/إكس86/ربط.برهان" -o "$$dir/link-source"; \
+	"$$dir/link-source" "$$root" > "$$dir/ربط.برهان"; \
+	"$$seed" "$$dir/ربط.برهان" -o "$$dir/link-elf"; \
+	"$$dir/core" < أصلي/محرك-ريسك32.برهان > "$$dir/rv32.hex"; \
+	"$$dir/link-elf" "$$dir/rv32.hex" "$$dir/tayf-rv32"; \
+	mv -- "$$dir/tayf-rv32" "$@"
+
+test-burhan-rv32-native: build/tayf-rv32
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_rv32_native.py --binary build/tayf-rv32 --burhan-root "$(BURHAN_ROOT)"

@@ -21,7 +21,8 @@
 ```sh
 make test
 python3 -m universal.x86_boot /path/to/rukn.img
-python3 -m universal.rv32 --isa rv32im /path/to/static-rv32im.elf
+make build/tayf-rv32 BURHAN_ROOT=/checkout/of/pinned/Burhan
+./build/tayf-rv32 --isa rv32im /path/to/static-rv32im.elf
 ```
 
 الاختبار الخارجي يتطلب نسخة محلية موثوقة من مترجم برهان Linux x86-64 والمصدر المثبت الأصلي لرُكن:
