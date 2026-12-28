@@ -129,3 +129,9 @@ test-integration-sources:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/integration_sources.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --mirsad-root "$(MIRSAD_ROOT)"
 test-closure-plumbing:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_u6_closure.py
+
+# Native Burhan component differential gate. The legacy engine remains the
+# independent reference until the native CPU/device integration is qualified.
+.PHONY: test-burhan-devices
+test-burhan-devices:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_devices.py --seed "$(BURHAN_SEED)"
