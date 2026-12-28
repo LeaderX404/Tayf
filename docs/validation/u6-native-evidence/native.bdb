@@ -1,0 +1,8 @@
+BURHAN-DB/1
+5
+set	:L0	:O%09:tayf-native-comparator-parity%09+	:sha256:06a2ef181fa3a20c92ed3db00cf517d61f42e5c5615d5830f8e27044baf10e22
+set	:L0	:O%09:tayf-native-rv64-kernel-prefix%09+	:sha256:06a2ef181fa3a20c92ed3db00cf517d61f42e5c5615d5830f8e27044baf10e22
+set	:L0	:O%09:tayf-native-arm64-kernel-prefix%09+	:sha256:06a2ef181fa3a20c92ed3db00cf517d61f42e5c5615d5830f8e27044baf10e22
+set	:L0	:R%09:tayf-native-observations-verified%09+%09:tayf-native-comparator-parity%09+%09:tayf-native-rv64-kernel-prefix%09+%09:tayf-native-arm64-kernel-prefix%09+	:tayf-native-observation-gate-v1
+set	:L0	:D%094%091%092%093	:sha256:06a2ef181fa3a20c92ed3db00cf517d61f42e5c5615d5830f8e27044baf10e22
+END

@@ -1,0 +1,107 @@
+CC ?= cc
+CFLAGS ?= -O2
+ARM64_AS ?= aarch64-linux-gnu-as
+ARM64_LD ?= aarch64-linux-gnu-ld
+WARNINGS := -std=c11 -Wall -Wextra -Wpedantic -Werror
+.PHONY: all test test-arm64 test-universal test-burhan test-isa test-rv32-burhan test-sovereign test-rukn-iksir test-u4 test-k1 test-q1-burhan test-ecosystem clean
+all: build/tayf
+build:
+	mkdir -p $@
+build/tayf: src/tayf.c src/boot_plan.c src/boot_plan.h src/guest.h src/uart.h src/uart.c | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) src/tayf.c src/boot_plan.c src/uart.c $(LDFLAGS) -o $@
+build/test-guest: tests/test_guest.c src/guest.h | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) tests/test_guest.c $(LDFLAGS) -o $@
+build/test-stage: tests/test_stage.c src/boot_plan.c src/boot_plan.h | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) tests/test_stage.c src/boot_plan.c $(LDFLAGS) -o $@
+build/test-uart: tests/test_uart.c src/uart.c src/uart.h | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARNINGS) tests/test_uart.c src/uart.c $(LDFLAGS) -o $@
+build/arm64-init.o: tests/fixtures/arm64-init.S | build
+	$(ARM64_AS) -o $@ $<
+build/arm64-init: build/arm64-init.o
+	$(ARM64_LD) -static -no-pie --build-id=none -o $@ $<
+test: build/tayf build/test-guest build/test-stage build/test-uart
+	./build/test-uart
+	./build/test-guest
+	sh tests/test_cli.sh
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_boot_plan.py
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_board.py
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/test_linux_gate.py
+	$(MAKE) test-universal
+	$(MAKE) test-isa
+	$(MAKE) test-sovereign
+	$(MAKE) test-u4
+	$(MAKE) test-u5
+	$(MAKE) test-u6
+	$(MAKE) test-native
+test-universal:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_universal.py
+test-burhan:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/burhan_oracle.py --seed "$(BURHAN_SEED)"
+test-isa:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_rv32.py
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_a64.py
+test-rv32-burhan:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/rv32_burhan.py --burhan-root "$(BURHAN_ROOT)"
+test-sovereign:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_x86_boot.py
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_isa_extended.py
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_accelerators.py
+test-rukn-iksir:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/sovereign_gate.py --seed "$(BURHAN_SEED)" --rukn-builder "$(RUKN_BUILDER)"
+test-u4:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_x86_pm.py
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_system_isas.py
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_fabric_accelerators.py
+test-k1:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/k1_gate.py --seed "$(BURHAN_SEED)" --rukn-root "$(RUKN_ROOT)"
+test-q1-burhan:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/q1_burhan.py --seed "$(BURHAN_SEED)"
+test-ecosystem:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/ecosystem_gate.py --seed "$(BURHAN_SEED)" --rukn-root "$(RUKN_ROOT)" --bdb-root "$(BDB_ROOT)" --mirsad-root "$(MIRSAD_ROOT)" --mazal-root "$(MAZAL_ROOT)" --raqim-root "$(RAQIM_ROOT)"
+test-arm64: test
+	sh tests/test_arm64.sh
+clean:
+	rm -f build/tayf build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
+
+.PHONY: test-u5 test-k2 test-live
+test-u5:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_u5.py
+test-k2:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/k2_gate.py --seed "$(BURHAN_SEED)" --rukn-root "$(RUKN_ROOT)"
+test-live:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/live_gate.py --seed "$(BURHAN_SEED)" --image "$(RUKN_K2_IMAGE)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)"
+.PHONY: test-accelerators-u5
+test-accelerators-u5:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/accelerator_u5_gate.py --seed "$(BURHAN_SEED)"
+
+.PHONY: test-u6
+test-u6:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_u6.py
+.PHONY: test-differential-u6 test-competitors-u6 test-ecosystem-u6
+test-differential-u6:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/differential_u6.py
+test-competitors-u6:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/competitors_u6.py
+test-ecosystem-u6:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/u6_ecosystem_gate.py --seed "$(BURHAN_SEED)" --wasm-seed "$(BURHAN_WASM_SEED)" --rukn-root "$(RUKN_ROOT)" --bdb-root "$(BDB_ROOT)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)" --mazal-root "$(MAZAL_ROOT)"
+
+.PHONY: test-native
+test-native:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_native.py
+
+# External CPU references are optional; never linked to Tayf or used for boot.
+.PHONY: test-native-differential test-native-live test-native-evidence
+test-native-differential:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/native_differential.py --reference "$(TINYEMU_REFERENCE)" --unicorn "$(UNICORN_REFERENCE)"
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/native_a64_differential.py --reference "$(UNICORN_REFERENCE)"
+test-native-live:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_live_gate.py --seed "$(BURHAN_SEED)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)" --rv-kernel "$(RV_IMAGE)" --arm-kernel "$(ARM_IMAGE)" --out "$(LIVE_OUT)"
+test-native-evidence:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_evidence_gate.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --rv-diff "$(RV_DIFF)" --arm-diff "$(ARM_DIFF)" --rv-boot "$(RV_BOOT)" --arm-boot "$(ARM_BOOT)" --live "$(LIVE_OUT)" --out "$(EVIDENCE_OUT)"
+
+# Strict acceptance: missing engines/receipts never become PASS.
+.PHONY: test-u6-closure test-u6-closure-db
+test-u6-closure:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/u6_closure_gate.py --nonce "$(U6_NONCE)" --native-rv "$(RV_BOOT)" --native-arm "$(ARM_BOOT)" $(if $(RV_PID1),--pid1-rv "$(RV_PID1)") $(if $(ARM_PID1),--pid1-arm "$(ARM_PID1)") --qemu-user "$(QEMU_USER)" --qemu-system-rv "$(QEMU_RV_SYSTEM)" --qemu-system-arm "$(QEMU_ARM_SYSTEM)" --competitors "$(U6_COMPETITORS)"
+test-u6-closure-db:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/u6_closure_db.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --native-rv "$(RV_BOOT)" --qemu-user "$(QEMU_USER)" --qemu-system-rv "$(QEMU_RV_SYSTEM)" --nonce "$(U6_NONCE)" --out "$(EVIDENCE_OUT)"

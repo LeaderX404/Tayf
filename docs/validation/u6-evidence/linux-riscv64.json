@@ -1,0 +1,1 @@
+{"arch": "riscv64", "backend": "external-qemu-tcg", "native_tayf_cpu": false, "reason": "QEMU executable unavailable", "schema": "tayf.linux.u6.v1", "status": "blocked"}

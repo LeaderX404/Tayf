@@ -1,0 +1,47 @@
+استورد "lib/ادعاء.burhan"
+
+اجعل أمر = لينكس_وسيط(1)
+اجعل مسار = لينكس_وسيط(2)
+اجعل بصمة = لينكس_وسيط(3)
+إن طول(بصمة) != 64 أو مسار == لاشيء
+    ارفض("Invalid evidence arguments")
+نهاية
+لكل حرف في حروف(بصمة)
+    إن ليس يحتوي("0123456789abcdef"، حرف)
+        ارفض("Invalid SHA256 reference")
+    نهاية
+نهاية
+اجعل مصدر = "sha256:" + بصمة
+إن أمر == "write"
+    اجعل دفتر = ادعاء_جديد()
+    اجعل أ = ادعاء_قدم(دفتر، "tayf-native-comparator-parity"، "+"، مصدر)
+    اجعل ب = ادعاء_قدم(دفتر، "tayf-native-rv64-kernel-prefix"، "+"، مصدر)
+    اجعل ج = ادعاء_قدم(دفتر، "tayf-native-arm64-kernel-prefix"، "+"، مصدر)
+    اجعل قاعدة = ادعاء_قاعدة(دفتر، "tayf-native-observations-verified"، "+"، [["tayf-native-comparator-parity"، "+"], ["tayf-native-rv64-kernel-prefix"، "+"], ["tayf-native-arm64-kernel-prefix"، "+"]]، "tayf-native-observation-gate-v1")
+    ادعاء_استنتج(دفتر، قاعدة، [أ، ب، ج]، مصدر)
+    ادعاء_احفظ(دفتر، مسار)
+وإلا إن أمر != "read"
+    ارفض("Unknown evidence command")
+نهاية
+اجعل دفتر = ادعاء_افتح(مسار)
+اجعل حكم = ادعاء_اسأل(دفتر، "tayf-native-observations-verified"، 5)
+إن حكم["حالة"] != "صحيح" أو طول(حكم["البرهان"]) != 5
+    ارفض("L0 evidence mismatch")
+نهاية
+لكل عقدة في حكم["البرهان"]
+    إن عقدة["نوع"] != "R" و عقدة["مصدر"] != مصدر
+        ارفض("Evidence source mismatch")
+    نهاية
+نهاية
+اجعل مجهول = ادعاء_اسأل(دفتر، "tayf-production-certified"، 5)
+إن مجهول["حالة"] != "مجهول"
+    ارفض("Production must remain unknown")
+نهاية
+اجعل إقلاع = ادعاء_اسأل(دفتر، "tayf-native-linux-pid1-certified"، 5)
+إن إقلاع["حالة"] != "مجهول"
+    ارفض("Linux PID1 must remain unknown")
+نهاية
+اطبع_سطر "tayf-native-linux-pid1-certified=" + إقلاع["حالة"]
+اطبع_سطر "tayf-native-observations-verified=" + حكم["حالة"]
+اطبع_سطر "proof-nodes=" + نص(طول(حكم["البرهان"]))
+اطبع_سطر "tayf-production-certified=" + مجهول["حالة"]

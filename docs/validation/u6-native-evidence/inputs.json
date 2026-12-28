@@ -1,0 +1,54 @@
+{
+  "kernels": {
+    "aarch64": {
+      "archive_sha256": "0ef94ad30ae6e14c941162be8d48d02e7f1ae6f93ded9ef89977f16f3704a683",
+      "artifact": 17943632062,
+      "commit": "555c738f318d4a42a8cbc24985fb923422f02f6d",
+      "image_sha256": "dbe1ff1bbc30e2771676a16a88eb397ad3e9884cba7c5b1db2bd576dc449fe40",
+      "repository": "kata-containers/kata-containers",
+      "run": 52029848847,
+      "run_conclusion": "failure",
+      "version": "6.18.62-216"
+    },
+    "riscv64": {
+      "commit": "f57ed7338bde59818dd8249a050e31606b2233c8",
+      "git_blob": "5537f85b111d33fcf8d514398510e2e6396dc976",
+      "image_sha256": "c7cb21efbf2810c8556cb055aa812807e82b2aaee76e5790f4b112ff1f9f9df5",
+      "path": "images/output/kernel-riscv64.bin.xz",
+      "repository": "jtolio/tinyemu-go",
+      "version": "6.6.0"
+    }
+  },
+  "schema": "tayf.native.external-inputs.v1",
+  "tinyemu": {
+    "commit": "7cc6525934fc8983c67b81868c78610f3ad3797b",
+    "harness_sha256": "926551f9b7a8bd367e38dcad88bd47a12c984733b0439e66a607d343c673c8a9",
+    "repository": "sysprog21/riscv-emu",
+    "source_git_blobs": {
+      "LICENSE": "3f38cbec101c67c15175abbff7c403fde8db1b26",
+      "cutils.c": "a86f90baf016c3e7bdb6f035cd7b2f2b992a1d6c",
+      "cutils.h": "9ec89e781c9dee126c169eecac1553fa6288772c",
+      "iomem.c": "f430ae1765240abc6f12b08d44afc52e068c0f81",
+      "iomem.h": "1f586077f4434af62073fe21837d8aebb7b3f84c",
+      "list.h": "3fbea040fb8765769500838c796ebce558916237",
+      "riscv_cpu.c": "05f1ba5c934587553b0a2ba23450b3fffcc1008d",
+      "riscv_cpu.h": "a46c47de2b0c564d86bd0748ba2f008b2bee7ddc",
+      "riscv_cpu_fp_template.h": "88d40373c14522095587212fc277fa978265179d",
+      "riscv_cpu_priv.h": "e0a3d21825f3de5ff275a2fc0a14ede9e4a7426c",
+      "riscv_cpu_template.h": "576c2414461b71b909f87e7645b8f64ccad258f7",
+      "softfp.c": "2a1aad05a647a514f6d1abfcaa521065b2a10931",
+      "softfp.h": "974c7ecbbb552573c2b9c767bdd226943fe309d6",
+      "softfp_template.h": "132fc8c6c1e2d32f49424613d8f040518d222dc4",
+      "softfp_template_icvt.h": "284d2698e9ab9c173af73a082905a474aa34616d"
+    }
+  },
+  "unicorn": {
+    "artifact": 12141836569,
+    "artifact_zip_sha256": "877aa0ccad392bed1e02d635d1ef9f960fee400aca9e7418d74ce799b14860b2",
+    "commit": "2a05c41831c678c22b2c6de471aae15b1cfc9ae3",
+    "harness_sha256": "895cf5db7f6e19123ac562a4dd013702b9dcff9e1d703719d6ef51366aedb8d6",
+    "lib_sha256": "313b26d75fc39a3122944aeb6d3898fba76a17bbca9a5f03ee3752a8c43fee15",
+    "repository": "unicorn-engine/unicorn",
+    "run": 39139779302
+  }
+}
