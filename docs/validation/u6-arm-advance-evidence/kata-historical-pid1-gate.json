@@ -1,0 +1,18 @@
+{
+  "standard": {
+    "status": "pass",
+    "steps": 240333823,
+    "user_steps": 79,
+    "shutdown": "psci-system-off"
+  },
+  "diagnostic": {
+    "status": "diagnostic-pass",
+    "steps": 136052722,
+    "user_steps": 79,
+    "shutdown": "psci-system-off",
+    "diagnostic_bootargs": [
+      "initcall_blacklist=jent_mod_init"
+    ],
+    "reason": "functional evidence only; nonstandard boot options"
+  }
+}

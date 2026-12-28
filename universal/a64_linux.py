@@ -205,6 +205,7 @@ class Machine(Scalar):
             # PAuth instructions in the architectural HINT space are NOP when
             # FEAT_PAuth is absent. Do not claim or emulate authentication.
             if self.sys["id_aa64isar1"]&0xff000ff0:raise Trap("A64 PAuth feature unsupported")
+        elif w==0xd503229f:pass # CSDB: no speculative execution in this functional core
         elif w&0xfffff09f==0xd503309f or w in (0xd503201f,0xd503203f,0xd503205f,0xd503207f,0xd503209f,0xd50320bf,0xd503241f,0xd503245f,0xd503249f,0xd50324df):pass # barriers / functional single-CPU event/wait hints (no timed sleep)
         elif w&0xfff80000==0xd5080000 and self.el==1:
             self.mem.cache.clear()

@@ -100,6 +100,10 @@ LOCAL=b"\x52\x54\x00\x12\x34\x56"
 PEER=b"\x02\x00\x00\x00\x00\x02"
 def frame(nonce,reply=False):
     return (LOCAL+PEER if reply else PEER+LOCAL)+b"\x88\xb5"+nonce.encode()+bytes([2 if reply else 1])+bytes(13)
+def direct_open_flags(arch):
+    if arch=="aarch64":return 0x10002
+    if arch=="riscv64":return 0x4002
+    raise ValueError("native guest architecture")
 def initial_disk():
     return bytes((i*73+31)&255 for i in range(512))+bytes((1<<20)-512)
 def written_sector():return bytes((i*17+93)&255 for i in range(512))
@@ -115,7 +119,9 @@ def build(arch,nonce,devices=False):
         a.call(40,fs,dev,fs,0,0);a.check(0)
         a.log(logfd,b"TAYF_DEVICE_STAGE block\n")
         disk=a.obj(b"/dev/vda\0")
-        a.call(56,-100,disk,0x4002,0);a.nonnegative();a.mov(blk,a.ret) # O_DIRECT + O_RDWR
+        # arm64 defines O_DIRECT as 0200000 (0x10000); asm-generic RV64
+        # defines 00040000 (0x4000). 0x4000 on ARM64 is O_DIRECTORY.
+        a.call(56,-100,disk,direct_open_flags(arch),0);a.nonnegative();a.mov(blk,a.ret)
         buf=a.obj(bytes(512),4096);first=a.obj(initial_disk()[:512]);sector=a.obj(written_sector(),4096)
         a.call(67,Reg(blk),buf,512,0);a.check(512);a.equal(buf,first,512)
         a.call(68,Reg(blk),sector,512,512);a.check(512);a.call(82,Reg(blk));a.check(0)

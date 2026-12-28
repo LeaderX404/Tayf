@@ -76,3 +76,7 @@ make test-u6-closure-db BURHAN_SEED="$BURHAN_SEED" BDB_ROOT="$BDB_ROOT" \
 ```
 
 GPGPU-Sim CUDA fixture: `tests/fixtures/u6-gpu.cu`. يتطلب تشغيلًا فعليًا داخل runtime الخاص بالمحاكي، لا تشغيل CUDA على GPU حقيقي ولا نصًا مصطنعًا. لا مقارنات زمنية أو شهادة إنتاج. لا دمج main.
+
+## متابعة 2026-12-28
+
+[التقرير والأدلة الجديدة](SOVEREIGN-U6-ARM-ADVANCE.md#الإنجاز-kata-linux-arm64-إلى-pid1-والإغلاق-القياسي): تحقق PID1 وإغلاق PSCI لنواة Kata ARM64 دون blacklist أو QEMU. بوابة PID1 المستقلة قبلت التشغيل القياسي، لكن بوابة الأجهزة لم تقبله. أُصلح ABI في مولد المسبار، ويجب أن يكتمل اختبار Block/Net من تشغيل جديد بالمدخلات المصححة. لا تزال U6 مفتوحة.

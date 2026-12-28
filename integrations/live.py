@@ -53,6 +53,24 @@ class NativeSession(Session):
         t=time.monotonic_ns();self.machine.step();self.record("next",(time.monotonic_ns()-t)/1e6)
     def finish(self):raise ValueError("native DAP continue disabled; use explicit bounded native loader")
     def publish_workload(self,report):raise ValueError("not a Rukn workload session")
+class CheckpointSession(NativeSession):
+    """Bounded local debug of an isolated, validated restored Linux machine."""
+    def __init__(self,machine,arch):
+        if machine.steps<=0 or machine.stopped:raise ValueError("expected live restored checkpoint")
+        self.origin_steps=machine.steps
+        super().__init__(machine,arch)
+        self.data["title"]="Tayf / native Linux checkpoint"
+    def state(self):
+        m=self.machine
+        # DAP must not export the full historical UART transcript or RAM.
+        # Hex string preserves all 64 bits across JavaScript's JSON Number.
+        return {"pc":hex(m.pc),"privilege":m.mode if self.arch=="riscv64" else m.el,
+                "arch":self.arch,"steps":m.steps,"halted":m.stopped,
+                "serial_hex":bytes(m.uart.output[-256:]).hex(),"serial_bytes":len(m.uart.output)}
+    def step(self):
+        if self.machine.stopped or self.machine.steps-self.origin_steps>=64 or len(self.data["events"])>=65:
+            raise ValueError("checkpoint live budget")
+        t=time.monotonic_ns();self.machine.step();self.record("next",(time.monotonic_ns()-t)/1e6)
 class DAP(socketserver.StreamRequestHandler):
     def handle(self):
         self.request.settimeout(15);s=self.server.session;seq=0;phase=0

@@ -87,7 +87,7 @@ def run(reference):
     # SEV/SEVL have no visible register changes in this single-CPU witness.
     for w in (0xd503211f,0xd503215f,0xd503219f,0xd50321df,0xd503231f,
               0xd503233f,0xd503235f,0xd503237f,0xd503239f,0xd50323bf,
-              0xd50323df,0xd50323ff,0xd50320ff,0xd503209f,0xd50320bf):
+              0xd50323df,0xd50323ff,0xd50320ff,0xd503209f,0xd50320bf,0xd503229f):
         case("feature-absent-hints",[w])
     n=sum(counts.values())
     return {"schema":"tayf.native.a64.differential.v1","reference":"Unicorn Engine external CPU emulator","cases":n,"matches":n,"groups":counts,"compared":["PC","31 integer registers","SP","NZCV","128-byte scratch RAM"],"corpus_and_state_sha256":h.hexdigest(),"harness_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"scope":"AArch64 scalar subset, not system boot or full architectural certification"}

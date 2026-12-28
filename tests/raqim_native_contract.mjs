@@ -7,7 +7,8 @@ import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
-const [root,sessionPath] = process.argv.slice(2);
+const [root,sessionPath,originText="0"] = process.argv.slice(2);
+const origin=Number(originText);assert(Number.isSafeInteger(origin)&&origin>=0);
 const store=await readFile(join(root,'apps/studio/src/studio/replay-store.ts'),'utf8');
 const types=await readFile(join(root,'apps/studio/src/studio/types.ts'),'utf8');
 function blob(content) {
@@ -28,9 +29,13 @@ try {
   assert.equal(session.events.length,3);
   assert.equal(getVisibleEvents({activeSession:session,cursor:2}).length,2);
   assert.equal(getSelectedEvent({activeSession:session,cursor:3,selectedEventId:session.events[2].id}).id,session.events[2].id);
-  assert.deepEqual(session.events.slice(0,3).map(e=>JSON.parse(e.output).steps),[0,1,2]);
+  assert.deepEqual(session.events.slice(0,3).map(e=>JSON.parse(e.output).steps),[origin,origin+1,origin+2]);
   assert(session.events.every(e=>JSON.parse(e.output).arch==='riscv64'||JSON.parse(e.output).arch==='aarch64'));
-  assert.notEqual(JSON.parse(session.events[0].output).pc,JSON.parse(session.events[1].output).pc);
+  const pcs=session.events.map(e=>JSON.parse(e.output).pc);
+  if(origin>0) {
+    assert(pcs.every(pc=>typeof pc==="string"&&/^0x[0-9a-f]+$/.test(pc)));
+    assert.notEqual(BigInt(pcs[0]),BigInt(pcs[1]));
+  } else assert.notEqual(pcs[0],pcs[1]);
   console.log('RAQIM_NATIVE_SELECTORS=PASS');
 } finally {
   await rm(tmp,{recursive:true,force:true});

@@ -49,3 +49,33 @@ make test-native-upgrade-db UPGRADE_OUT=build/qualified BURHAN_SEED=/path/to/see
 - Nerves العادية: حفظت 30,000,000 خطوة مع التوسعة الجديدة، 0 EL0 عند تلك اللقطة. [الرصد](u6-arm-advance-evidence/nerves-normal-progress.json).
 - Kata التشخيصية: `initcall_blacklist=jent_mod_init` صريح، لقطة 100,000,000 خطوة، 0 EL0. لا تدخل في اعتماد الإقلاع القياسي. [الرصد](u6-arm-advance-evidence/kata-diagnostic-progress.json).
 - `tests/native_checkpoint_observation.py` يقرأ اللقطة المفتوحة نفسها ويفحص بصمات metadata وRAM والقرص ويصدر عدادات وبصمات، دون نشر صور RAM أو البيانات الخام.
+
+## الإنجاز: Kata Linux ARM64 إلى PID1 والإغلاق القياسي
+
+**2026-12-28 — PASS محدود ببوابة PID1 والإغلاق؛ لا يزال U6 مفتوحًا.** صورة Kata Linux 6.18.62 المثبتة بالبصمة `dbe1ff1bbc30e2771676a16a88eb397ad3e9884cba7c5b1db2bd576dc449fe40`، RAM 64 MiB، نواة بدون أي blacklist، مع `initcall_debug` للرصد فقط. محرك طيف البرمجي المستقل، دون تنفيذ QEMU أو KVM في الضيف.
+
+- أتم `jent_mod_init` بنجاح، ثم `Run /init as init process`. مسبار ELF64 يختبر `getpid()==1` قبل طباعة `TAYF_DEVICE_STAGE mount`.
+- **240,333,823 خطوة**، منها 79 خطوة EL0، علامة PID1 واحدة، ثم `reboot: Power down` وPSCI `SYSTEM_OFF`. بوابة PID1 المستقلة: PASS.
+- **إيصال الأجهزة الكامل failed**: مسبار الضيف طبع `TAYF_NATIVE_FAIL` عند مرحلة block، وطلب إغلاقًا طبيعيًا. عدادات القرص: قراءة واحدة للنواة، صفر كتابة وflush؛ الشبكة صفر RX/TX. لا إثبات لنجاح VirtIO من مساحة المستخدم على ARM64 بعد.
+- مسار تشخيصي منفصل مع `initcall_blacklist=jent_mod_init`: 136,052,722 خطوة، 79 EL0، PSCI. تصنيفه diagnostic-pass فقط، ولا يدخل في اعتماد الإقلاع القياسي.
+- تأهيل النقطة الأخيرة 240M→240.05M قارن RAM والقرص والحالة والسجل والإيصال في محركين، ثم استؤنف التشغيل القياسي. بصمة المحرك في التأهيل `b7e8ce637175bc5dc0b4bec02dae2b4b0a8db19dbe32e332ad6203004887a2bb`.
+
+[إيصال القياسي](u6-arm-advance-evidence/kata-standard-pid1.json) · [سجله الخام gzip](u6-arm-advance-evidence/kata-standard-pid1.log.gz) · [البوابة](u6-arm-advance-evidence/kata-historical-pid1-gate.json) · [التشخيصي](u6-arm-advance-evidence/kata-diagnostic-pid1.json) · [تأهيل 240M](u6-arm-advance-evidence/upgrade-240m.json). بصمة السجل بعد فك gzip مطابقة للإيصال.
+
+### إصلاح السبب المرصود في مسبار الضيف
+
+تعليمة CSDB (`0xd503229f`) كانت توقف التنفيذ عند دخول EL0؛ أضيفت دلالة HINT للمحرك الوظيفي غير المضاربي. لا يَدّعي ذلك محاكاة تأثيرات المضاربة الميكرو-معمارية. بعد ذلك ظهر إخفاق مختلف: قيمة O_DIRECT في ARM64 هي 0200000 (0x10000)، بينما RV64 يستخدم 00040000 (0x4000). القيمة القديمة على ARM64 تعني O_DIRECTORY. راجع [Linux arm64 UAPI](https://github.com/torvalds/linux/blob/v6.18/arch/arm64/include/uapi/asm/fcntl.h). أُصلح مولد ELF بحيث يستعمل القيمة الصحيحة لكل معمارية، دون إزالة O_DIRECT أو تخفيف اختبار القرص.
+
+[اختبار ABI فعلي](u6-arm-advance-evidence/guest-abi.json): mini-ELF عبر QEMU user، كلا الفتحين الصحيحين exit=0 وكلا القيمتين المتبادلتين exit=1. لا يمثّل اختبارًا لنقل VirtIO. المدخلات تغيّرت، ولذلك لم تُزرع بايتات ELF الجديدة في ذاكرة لقطة قديمة؛ بدأ تشغيل قياسي جديد ببصمة المحرك `f50c4de5f710be85273677e36db57902e93a2246d62ae956f08cc9179c532e95`. [نقطة رصد 30M](u6-arm-advance-evidence/kata-corrected-probe-progress.json) ليست إيصال إغلاق.
+
+إعادة التحقق من الدليل التاريخي: في نسخة مصدر مؤقتة منفصلة فقط، طبّق [رقعة الإرجاع للمسبار القديم](u6-arm-advance-evidence/historical-probe.reverse.patch)، أعد توليد initramfs من `tools.native_guest` بنفس المعمارية وnonce والأجهزة، وقارن SHA-256 مع الإيصال؛ فك gzip إلى serial.log ثم نفّذ `pid1_receipt` من `tests/u6_closure_gate.py` على الدليل. تم تنفيذ البوابة بهذا المصدر القديم بالفعل. SHA-256 لملف المسبار التاريخي `2f7e64734ee753614d0749082c4a051c0731aca55c5930ace5cdd1be4a2e215c`. لا تطبق الرقعة على فرع الإنتاج؛ لا تعتمد بوابات الأجهزة الحالية على المسبار القديم.
+
+### النواة الثانية والتكامل الحي
+
+- Nerves 6.18.66: تجاوزت PACIASP وSEVL، اكتشفت vda عبر virtio_blk، ثم توقفت عند 75,141,120 خطوة بسبب VFS unable to mount root fs، 0 EL0. [إيصال الفشل](u6-arm-advance-evidence/nerves-attempt3.json)، [السجل](u6-arm-advance-evidence/nerves-attempt3.log.gz). لا ادعاء PID1 للنواة الثانية.
+- مِرصاد وبرنامج محدد رقيم الحقيقي: عقد عقدة نقطة حفظ Kata 213,000,000→213,000,002، تحقق من العداد وPC بعرض 64 بت دون فقد precision، رفض طلب غير مصرح به 403، حد UART 256 بايت. [Kata](u6-arm-advance-evidence/kata-checkpoint-live.json)، [Nerves](u6-arm-advance-evidence/nerves-checkpoint-live.json). جلسة محلية معزولة على نسخة قابلة للاستعادة لا خدمة إنتاج أو اتصال دائم.
+- إكسير: حمل Q8 عبر PTX/Ethos-U55، 33/33 صفًا مطابقًا لمرجع برهان المستقل، [النتيجة](u6-arm-advance-evidence/iksir-ptx-ethos-q8.json). ليس قياس GPU/NPU زمنيا ولا توافقًا كاملاً.
+- 1,296/1,296 حالة A64 scalar مقابل Unicorn ([النتيجة](u6-arm-advance-evidence/unicorn-csdb.json))، و144 اختبار Python بالإضافة إلى C/CLI ([السجل](u6-arm-advance-evidence/regressions-final.log))؛ نجاح QEMU user السابق 128/128. gem5/GPGPU-Sim وQEMU system ARM غير متاحة للتحقق التنفيذي هنا.
+- برهان DB: سجل الترقية السابق حصراً؛ لا يشهد السجل القديم بإغلاق U6 أو نتيجة PID1 الجديدة.
+
+**بوابة الإغلاق:** RV64 PID1+Block+Net+shutdown مثبت سابقًا، ARM64 PID1+shutdown مثبت تاريخيًا بالمسبار السابق، ARM64 Block/Net غير مثبتين، التشغيل المصحح جارٍ عند الرصد، ومقارنة QEMU ARM system/gem5/GPGPU-Sim مفتوحة. لا اعتماد إنتاجي كامل أو ادعاء تفوق عالمي من هذه النتائج.

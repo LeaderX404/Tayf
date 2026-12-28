@@ -4,7 +4,7 @@
 
 [الرؤية والهدف الأسمى](docs/VISION.md) · [خريطة الطريق التشغيلية](docs/ROADMAP.md) · [التكامل مع المنظومة](docs/ECOSYSTEM.md)
 
-**مسار U6:** [VirtIO Block/Net، PLIC، PTX متفرع، MaxPool2D، إثبات المنظومة الحي](docs/SOVEREIGN-U6.md) — [التحقق المنفذ وحالة بوابات Linux والمنافسين](docs/validation/SOVEREIGN-U6.md). [المحرك المستقل RV64/A64، نواتا Linux حقيقيتان ومطابقة TinyEMU/Unicorn](docs/validation/SOVEREIGN-U6-NATIVE.md). RV64 Linux وصل PID1، شغّل VirtIO Block/Net من داخل الضيف وأغلق طبيعيًا في تشغيل مستقل واحد؛ ARM64 والمقارنة الخارجية الشاملة لم تكتملا. [متابعة PID1 وVirtIO ومطابقة QEMU وبوابة الإغلاق](docs/validation/SOVEREIGN-U6-CLOSURE.md). U6 لم تُغلق.
+**مسار U6:** [VirtIO Block/Net، PLIC، PTX متفرع، MaxPool2D، إثبات المنظومة الحي](docs/SOVEREIGN-U6.md) — [التحقق المنفذ وحالة بوابات Linux والمنافسين](docs/validation/SOVEREIGN-U6.md). [المحرك المستقل RV64/A64، نواتا Linux حقيقيتان ومطابقة TinyEMU/Unicorn](docs/validation/SOVEREIGN-U6-NATIVE.md). RV64 Linux وصل PID1، شغّل VirtIO Block/Net من داخل الضيف وأغلق طبيعيًا في تشغيل مستقل واحد؛ ARM64 Linux وصل PID1 وأغلق عبر PSCI دون QEMU أو blacklist؛ بقيت أجهزة ARM64 والمقارنة الخارجية الشاملة مفتوحة بعد إصلاح ABI للمسبار. [متابعة PID1 وVirtIO ومطابقة QEMU وبوابة الإغلاق](docs/validation/SOVEREIGN-U6-CLOSURE.md). U6 لم تُغلق.
 
 **استئناف Linux المستقل:** [نقاط حفظ RV64/A64 وتطابق الاستئناف مع 10 ملايين خطوة فعلية لنواة ARM64](docs/validation/SOVEREIGN-U6-CHECKPOINT.md). لا يمثل نجاح الاستئناف إغلاق U6.
 
