@@ -7,13 +7,27 @@ class GIC:
         self.lines=lines;self.enabled=0;self.software=0;self.active=set()
         self.dist=0;self.cpu=0;self.pmr=0;self.bpr=0;self.priorities=[0xa0]*64;self.config=[0]*4;self.group=[0]*2
     def bits(self):
-        return (self.software|sum(1<<n for n,line in self.lines.items() if line()))&~sum(1<<n for n in self.active)
+        pending=self.software
+        for n,line in self.lines.items():
+            if line():pending|=1<<n
+        for n in self.active:
+            pending&=~(1<<n)
+        return pending
     def candidate(self):
         if not self.dist&1 or not self.cpu&1:return 1023
-        p=min((self.priorities[n] for n in self.active),default=256)
-        valid=self.bits()&self.enabled
+        valid=self.bits()&self.enabled&0xffffffffffffffff
         if not valid:return 1023
-        return min((n for n in range(64) if valid>>n&1 and self.priorities[n]<min(p,self.pmr)),key=lambda n:(self.priorities[n],n),default=1023)
+        limit=self.pmr
+        for n in self.active:
+            limit=min(limit,self.priorities[n])
+        best=1023
+        while valid:
+            bit=valid&-valid
+            n=bit.bit_length()-1;valid^=bit
+            priority=self.priorities[n]
+            if priority<limit:
+                best=n;limit=priority
+        return best
     def pending(self):return self.candidate()!=1023
     def reg(self,addr,size,value=None):
         if size not in (1,4) or addr%size:raise Trap("GICv2 alignment")

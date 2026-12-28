@@ -83,6 +83,12 @@ def run(reference):
     for j in range(32):
         sf=j&1;rd=rng.randrange(31);imm=rng.randrange(-0x10000,0x10000)&0x1fffff
         case("pc-relative",[0x10000000|sf<<31|(imm&3)<<29|(imm>>2)<<5|rd])
+    # Architectural PAuth HINT aliases are NOP on a CPU lacking the feature;
+    # SEV/SEVL have no visible register changes in this single-CPU witness.
+    for w in (0xd503211f,0xd503215f,0xd503219f,0xd50321df,0xd503231f,
+              0xd503233f,0xd503235f,0xd503237f,0xd503239f,0xd50323bf,
+              0xd50323df,0xd50323ff,0xd50320ff,0xd503209f,0xd50320bf):
+        case("feature-absent-hints",[w])
     n=sum(counts.values())
     return {"schema":"tayf.native.a64.differential.v1","reference":"Unicorn Engine external CPU emulator","cases":n,"matches":n,"groups":counts,"compared":["PC","31 integer registers","SP","NZCV","128-byte scratch RAM"],"corpus_and_state_sha256":h.hexdigest(),"harness_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"scope":"AArch64 scalar subset, not system boot or full architectural certification"}
 if __name__=="__main__":

@@ -1,0 +1,8 @@
+BURHAN-DB/1
+5
+set	:L0	:O%09:tayf-arm64-upgrade-origin-verified%09+	:sha256:186ff6781bd4b1f0d86e49957599994c9a2846375ce77bf383a5019170da59db
+set	:L0	:O%09:tayf-arm64-upgrade-state-equal%09+	:sha256:186ff6781bd4b1f0d86e49957599994c9a2846375ce77bf383a5019170da59db
+set	:L0	:O%09:tayf-arm64-upgrade-receipt-equal%09+	:sha256:186ff6781bd4b1f0d86e49957599994c9a2846375ce77bf383a5019170da59db
+set	:L0	:R%09:tayf-arm64-checkpoint-upgrade-equal%09+%09:tayf-arm64-upgrade-origin-verified%09+%09:tayf-arm64-upgrade-state-equal%09+%09:tayf-arm64-upgrade-receipt-equal%09+	:tayf-native-upgrade-gate-v1
+set	:L0	:D%094%091%092%093	:sha256:186ff6781bd4b1f0d86e49957599994c9a2846375ce77bf383a5019170da59db
+END

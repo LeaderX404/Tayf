@@ -112,3 +112,12 @@ test-native-checkpoint-real:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_checkpoint_gate.py --first "$(FIRST_BOOT)" --resumed "$(RESUMED_BOOT)" --direct "$(DIRECT_BOOT)"
 test-native-checkpoint-db:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_checkpoint_db.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --first "$(FIRST_BOOT)" --resumed "$(RESUMED_BOOT)" --direct "$(DIRECT_BOOT)" --out "$(EVIDENCE_OUT)"
+
+# Explicit bounded engine-migration proof: no implicit cross-version restore.
+.PHONY: test-native-hotpaths-real test-native-upgrade test-native-upgrade-db
+test-native-hotpaths-real:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_hotpath_gate.py --reference "$(REFERENCE_BOOT)" --optimized "$(OPTIMIZED_BOOT)"
+test-native-upgrade:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_checkpoint_upgrade.py --reference "$(REFERENCE_ENGINE)" --optimized . --checkpoint "$(SOURCE_CHECKPOINT)" --kernel "$(ARM_IMAGE)" --old-fingerprint "$(REFERENCE_FINGERPRINT)" --delta "$(UPGRADE_DELTA)" --out "$(UPGRADE_OUT)"
+test-native-upgrade-db:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_checkpoint_upgrade_db.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --qualified "$(UPGRADE_OUT)" --out "$(EVIDENCE_OUT)"

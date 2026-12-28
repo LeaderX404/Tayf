@@ -30,9 +30,9 @@ READONLY={"midr","mpidr","id_aa64pfr0","id_aa64pfr1","id_aa64isar0","id_aa64isar
 READONLY.update({"revidr","aidr","id_aa64dfr1","id_aa64isar3","id_aa64mmfr4","id_aa64pfr2","id_aa64_reserved_4","id_aa64_reserved_5","id_aa64fpfr0"})
 USER_SYS={"nzcv","tpidr_el0","tpidrro_el0"}
 PA_MASK=0x0000fffffffff000
-def mask(n):return (1<<n)-1
+def mask(n):return MASK if n==64 else 0xffffffff if n==32 else (1<<n)-1
 def ror(v,n,w):
-    n%=w;v&=mask(w);return ((v>>n)|(v<<(w-n)))&mask(w)
+    n%=w;m=mask(w);v&=m;return ((v>>n)|(v<<(w-n)))&m
 @lru_cache(maxsize=16384)
 def bitmasks(n,s,r,w,logical):
     length=((n<<6)|(~s&63)).bit_length()-1
@@ -152,9 +152,13 @@ class Machine(Scalar):
         if rd!=31:self.x[rd]=v&mask(w)
         elif sp:self.sp=v&mask(w)
     def shift(self,v,k,n,w):
-        v&=mask(w)
-        if n>=w:raise Trap("A64 shift amount")
-        return ((v<<n)&mask(w),v>>n,sx(v,w)>>n&mask(w),ror(v,n,w))[k]
+        m=mask(w);v&=m
+        if not 0<=n<w:raise Trap("A64 shift amount")
+        if k==0:return (v<<n)&m
+        if k==1:return v>>n
+        if k==2:return (sx(v,w)>>n)&m
+        if k==3:return ((v>>n)|(v<<(w-n)))&m
+        raise Trap("A64 shift kind")
     def cond(self,c):
         n,z,carry,v=(bool(self.nzcv&(1<<i)) for i in (3,2,1,0))
         out=(z,carry,n,v,carry and not z,n==v,not z and n==v,True)[c>>1]
@@ -197,7 +201,11 @@ class Machine(Scalar):
             if self.el!=1:raise Trap("EL0 DAIF")
             m=(w>>8&15)<<6
             self.daif=self.daif|m if w&0xff==0xdf else self.daif&~m
-        elif w&0xfffff09f==0xd503309f or w in (0xd503201f,0xd503203f,0xd503205f,0xd503207f,0xd50320ff,0xd503241f,0xd503245f,0xd503249f,0xd50324df):pass # barriers/WFE/WFI
+        elif w in (0xd503211f,0xd503215f,0xd503219f,0xd50321df,0xd503231f,0xd503233f,0xd503235f,0xd503237f,0xd503239f,0xd50323bf,0xd50323df,0xd50323ff,0xd50320ff):
+            # PAuth instructions in the architectural HINT space are NOP when
+            # FEAT_PAuth is absent. Do not claim or emulate authentication.
+            if self.sys["id_aa64isar1"]&0xff000ff0:raise Trap("A64 PAuth feature unsupported")
+        elif w&0xfffff09f==0xd503309f or w in (0xd503201f,0xd503203f,0xd503205f,0xd503207f,0xd503209f,0xd50320bf,0xd503241f,0xd503245f,0xd503249f,0xd50324df):pass # barriers / functional single-CPU event/wait hints (no timed sleep)
         elif w&0xfff80000==0xd5080000 and self.el==1:
             self.mem.cache.clear()
             # Selected cache/TLB maintenance: no caches or TLB; reject unknown sys ops.
@@ -225,7 +233,7 @@ class Machine(Scalar):
                 b=self.shift(self.reg(rm),w>>22&3,w>>10&63,width)
                 if w&(1<<21):b=~b
             else:b,_=bitmasks(w>>22&1,w>>10&63,w>>16&63,width,True)
-            a=self.reg(rn);res=(a&b,a|b,a^b,a&b)[op]&mask(width);self.wr(rd,res,width,sp=(w&0x1f800000==0x12000000 and op!=3))
+            a=self.reg(rn);res=(a|b if op==1 else a^b if op==2 else a&b)&mask(width);self.wr(rd,res,width,sp=(w&0x1f800000==0x12000000 and op!=3))
             if op==3:self.nzcv=(bool(res&(1<<(width-1)))<<3)|((res==0)<<2)
         elif w&0x1f800000==0x13000000:
             op=w>>29&3;s=w>>10&63;r=w>>16&63;n=w>>22&1

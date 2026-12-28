@@ -1,0 +1,44 @@
+استورد "lib/ادعاء.burhan"
+
+اجعل أمر = لينكس_وسيط(1)
+اجعل مسار = لينكس_وسيط(2)
+اجعل بصمة = لينكس_وسيط(3)
+إن طول(بصمة) != 64 أو مسار == لاشيء
+    ارفض("Invalid evidence arguments")
+نهاية
+لكل حرف في حروف(بصمة)
+    إن ليس يحتوي("0123456789abcdef"، حرف)
+        ارفض("Invalid SHA256 reference")
+    نهاية
+نهاية
+اجعل مصدر = "sha256:" + بصمة
+إن أمر == "write"
+    اجعل دفتر = ادعاء_جديد()
+    اجعل أصل = ادعاء_قدم(دفتر، "tayf-arm64-upgrade-origin-verified"، "+"، مصدر)
+    اجعل حالة = ادعاء_قدم(دفتر، "tayf-arm64-upgrade-state-equal"، "+"، مصدر)
+    اجعل إيصال = ادعاء_قدم(دفتر، "tayf-arm64-upgrade-receipt-equal"، "+"، مصدر)
+    اجعل قاعدة = ادعاء_قاعدة(دفتر، "tayf-arm64-checkpoint-upgrade-equal"، "+"، [["tayf-arm64-upgrade-origin-verified"، "+"], ["tayf-arm64-upgrade-state-equal"، "+"], ["tayf-arm64-upgrade-receipt-equal"، "+"]]، "tayf-native-upgrade-gate-v1")
+    ادعاء_استنتج(دفتر، قاعدة، [أصل، حالة، إيصال]، مصدر)
+    ادعاء_احفظ(دفتر، مسار)
+وإلا إن أمر != "read"
+    ارفض("Unknown evidence command")
+نهاية
+اجعل دفتر = ادعاء_افتح(مسار)
+اجعل حكم = ادعاء_اسأل(دفتر، "tayf-arm64-checkpoint-upgrade-equal"، 5)
+إن حكم["حالة"] != "صحيح" أو طول(حكم["البرهان"]) != 5
+    ارفض("Checkpoint evidence mismatch")
+نهاية
+لكل عقدة في حكم["البرهان"]
+    إن عقدة["نوع"] != "R" و عقدة["مصدر"] != مصدر
+        ارفض("Evidence source mismatch")
+    نهاية
+نهاية
+لكل اسم في ["tayf-u6-complete"، "tayf-production-certified"، "tayf-native-arm64-pid1-certified"]
+    اجعل مجهول = ادعاء_اسأل(دفتر، اسم، 5)
+    إن مجهول["حالة"] != "مجهول"
+        ارفض("Unverified gate must remain unknown")
+    نهاية
+    اطبع_سطر اسم + "=" + مجهول["حالة"]
+نهاية
+اطبع_سطر "tayf-arm64-checkpoint-upgrade-equal=" + حكم["حالة"]
+اطبع_سطر "proof-nodes=" + نص(طول(حكم["البرهان"]))

@@ -8,6 +8,8 @@
 
 **استئناف Linux المستقل:** [نقاط حفظ RV64/A64 وتطابق الاستئناف مع 10 ملايين خطوة فعلية لنواة ARM64](docs/validation/SOVEREIGN-U6-CHECKPOINT.md). لا يمثل نجاح الاستئناف إغلاق U6.
 
+**توسعة ARM64:** [مسارات تنفيذ أسرع، تأهيل ترقية نقاط الحفظ، واختبار نواة Linux ثانية](docs/validation/SOVEREIGN-U6-ARM-ADVANCE.md).
+
 **مسار U5:** [رُكن K2.1–K2.3 الحقيقي، ELF64، Sv39، VirtIO-Net، PTX وEthos-U55](docs/SOVEREIGN-U5.md) — [التحقق المنفذ](docs/validation/SOVEREIGN-U5.md). الربط الحي المحلي بمِرصاد ورقيم؛ ليس اعتمادًا شاملًا للعتاد.
 
 **مسار U4:** [إقلاع رُكن K1 في Ring 3، نظم RV64 وAArch64، ناقل المسرّعات، وربط المنظومة](docs/SOVEREIGN-U4.md) — [أدلة التشغيل](docs/validation/SOVEREIGN-U4.md).
