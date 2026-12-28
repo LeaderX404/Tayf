@@ -135,3 +135,7 @@ test-closure-plumbing:
 .PHONY: test-burhan-devices
 test-burhan-devices:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_devices.py --seed "$(BURHAN_SEED)"
+
+.PHONY: test-burhan-virtio
+test-burhan-virtio:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_virtio.py --seed "$(BURHAN_SEED)"
