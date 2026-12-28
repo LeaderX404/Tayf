@@ -16,7 +16,7 @@ def main():
         root=Path(d);protocol=(a.mirsad_root/"بروتوكول.burhan").read_bytes()
         require(hashlib.sha1(b"blob "+str(len(protocol)).encode()+b"\0"+protocol).hexdigest()=="f88ac1b7e78fd19cc242b3de0ec970028130be02","Mirsad protocol")
         (root/"بروتوكول.burhan").write_bytes(protocol)
-        source=root/"client.burhan";source.write_bytes(Path("integrations/mirsad-live.burhan").read_bytes())
+        source=root/"client.برهان";source.write_bytes(Path("integrations/mirsad-live.برهان").read_bytes())
         build(a.seed.resolve(),source,root/"client")
         s=Session(data);dap,http=servers(s)
         try:

@@ -17,7 +17,7 @@ def run(a,root):
     require(sha((old/"u6.bdb").read_bytes())==prior["burhan_db"]["snapshot_sha256"],"prior snapshot")
     copy_pinned(a.bdb_root,root,DB)
     def compile_proof(name):
-        script=root/(name+".burhan");script.write_bytes((ROOT/"integrations"/(name+".burhan")).read_bytes())
+        script=root/(name+".برهان");script.write_bytes((ROOT/"integrations"/(name+".برهان")).read_bytes())
         exe=root/name;build(a.seed,script,exe);return exe
     prior_exe=compile_proof("bdb-u6")
     old_text="tayf-u6-local-verified=صحيح\nproof-nodes=5\ntayf-production-certified=مجهول\n"

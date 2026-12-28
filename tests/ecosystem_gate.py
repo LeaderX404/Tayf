@@ -46,8 +46,8 @@ def copy_pinned(src,dst,manifest):
 
 def db_gate(seed,src,tmp,digest):
     copy_pinned(src,tmp,DB)
-    script=tmp/"tayf-evidence.burhan"
-    script.write_bytes((REPO/"integrations/bdb-evidence.burhan").read_bytes())
+    script=tmp/"tayf-evidence.برهان"
+    script.write_bytes((REPO/"integrations/bdb-evidence.برهان").read_bytes())
     binary=tmp/"evidence"
     build(seed,script,binary)
     snapshot=tmp/"k1.bdb"
@@ -118,8 +118,8 @@ class DAP:
 
 def mirsad_gate(seed,src,tmp,report):
     copy_pinned(src,tmp,MIRSAD)
-    source=tmp/"tayf-replay.burhan"
-    source.write_bytes((REPO/"integrations/mirsad-replay.burhan").read_bytes())
+    source=tmp/"tayf-replay.برهان"
+    source.write_bytes((REPO/"integrations/mirsad-replay.برهان").read_bytes())
     binary=tmp/"replay"
     build(seed,source,binary)
     fault=report["modes"]["fault"]

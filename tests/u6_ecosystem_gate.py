@@ -55,7 +55,7 @@ def execute(a,root):
              "mazal":{"rows":len(outputs),"receipts":receipts,"tamper_rejected":True}}
     digest=sha(canonical(payload))
     db=root/"db";copy_pinned(a.bdb_root,db,DB)
-    script=db/"u6.burhan";script.write_bytes((ROOT/"integrations/bdb-u6.burhan").read_bytes())
+    script=db/"u6.برهان";script.write_bytes((ROOT/"integrations/bdb-u6.برهان").read_bytes())
     exe=db/"proof";build(a.seed,script,exe);snapshot=db/"u6.bdb"
     wanted="tayf-u6-local-verified=صحيح\nproof-nodes=5\ntayf-production-certified=مجهول\n"
     for mode in ("write","read"):

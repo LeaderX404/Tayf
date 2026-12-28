@@ -33,8 +33,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="tayf-checkpoint-db-") as d:
         tmp = Path(d)
         copy_pinned(a.bdb_root, tmp, DB)
-        source = tmp/"checkpoint.burhan"
-        source.write_bytes((ROOT/"integrations/bdb-native-checkpoint.burhan").read_bytes())
+        source = tmp/"checkpoint.برهان"
+        source.write_bytes((ROOT/"integrations/bdb-native-checkpoint.برهان").read_bytes())
         exe, snapshot = tmp/"checkpoint", tmp/"checkpoint.bdb"
         build(a.seed.resolve(), source, exe)
         for mode in ("write","read"):
