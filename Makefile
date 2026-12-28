@@ -164,3 +164,7 @@ build/tayf-rv32: أصلي/محرك-ريسك32.برهان أصلي/بصمات-م�
 
 test-burhan-rv32-native: build/tayf-rv32
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_rv32_native.py --binary build/tayf-rv32 --burhan-root "$(BURHAN_ROOT)"
+
+.PHONY: test-burhan-rv-layers
+test-burhan-rv-layers:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_rv_layers.py --seed "$(BURHAN_SEED)"
