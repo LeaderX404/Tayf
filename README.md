@@ -6,6 +6,8 @@
 
 **مسار U6:** [VirtIO Block/Net، PLIC، PTX متفرع، MaxPool2D، إثبات المنظومة الحي](docs/SOVEREIGN-U6.md) — [التحقق المنفذ وحالة بوابات Linux والمنافسين](docs/validation/SOVEREIGN-U6.md). [المحرك المستقل RV64/A64، نواتا Linux حقيقيتان ومطابقة TinyEMU/Unicorn](docs/validation/SOVEREIGN-U6-NATIVE.md). RV64 Linux وصل PID1، شغّل VirtIO Block/Net من داخل الضيف وأغلق طبيعيًا في تشغيل مستقل واحد؛ ARM64 والمقارنة الخارجية الشاملة لم تكتملا. [متابعة PID1 وVirtIO ومطابقة QEMU وبوابة الإغلاق](docs/validation/SOVEREIGN-U6-CLOSURE.md). U6 لم تُغلق.
 
+**استئناف Linux المستقل:** [نقاط حفظ RV64/A64 وتطابق الاستئناف مع 10 ملايين خطوة فعلية لنواة ARM64](docs/validation/SOVEREIGN-U6-CHECKPOINT.md). لا يمثل نجاح الاستئناف إغلاق U6.
+
 **مسار U5:** [رُكن K2.1–K2.3 الحقيقي، ELF64، Sv39، VirtIO-Net، PTX وEthos-U55](docs/SOVEREIGN-U5.md) — [التحقق المنفذ](docs/validation/SOVEREIGN-U5.md). الربط الحي المحلي بمِرصاد ورقيم؛ ليس اعتمادًا شاملًا للعتاد.
 
 **مسار U4:** [إقلاع رُكن K1 في Ring 3، نظم RV64 وAArch64، ناقل المسرّعات، وربط المنظومة](docs/SOVEREIGN-U4.md) — [أدلة التشغيل](docs/validation/SOVEREIGN-U4.md).

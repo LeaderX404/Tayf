@@ -111,14 +111,22 @@ def serial_marker_count(serial,marker):
         last=line
     return count
 
-def run(m,arch,*,require_marker=None,pid1_marker=None,progress=None,service=None):
-    recent=deque(maxlen=32);reason=None;user_steps=0;last_serial_size=0
+def run(m,arch,*,require_marker=None,pid1_marker=None,progress=None,service=None,
+        resume=None,checkpoint=None,checkpoint_interval=0):
+    if checkpoint is not None and not 1<=checkpoint_interval<=500_000_000:
+        raise ValueError("checkpoint interval")
+    state=resume or {"recent_pc":[],"user_steps":0,"last_serial_size":0}
+    recent=deque(state["recent_pc"],maxlen=32);reason=None
+    user_steps=state["user_steps"];last_serial_size=state["last_serial_size"]
+    def save():
+        checkpoint(m,{"recent_pc":list(recent),"user_steps":user_steps,"last_serial_size":last_serial_size})
+    last_checkpoint=-1
     try:
         while not m.stopped:
             pc=m.pc
-            recent.append(pc)
-            user_steps+=int((m.mode if arch=="riscv64" else m.el)==0)
+            was_user=int((m.mode if arch=="riscv64" else m.el)==0)
             m.step()
+            recent.append(pc);user_steps+=was_user
             if service is not None:service()
             # Do not count millions of post-panic spins as boot progress.
             if progress is not None and m.steps%131072==0:progress(m)
@@ -126,7 +134,14 @@ def run(m,arch,*,require_marker=None,pid1_marker=None,progress=None,service=None
                 last_serial_size=len(m.uart.output)
                 if b"Kernel panic - not syncing:" in m.uart.output:
                     reason="Linux kernel panic observed";break
+            if checkpoint is not None and not m.stopped and m.steps%checkpoint_interval==0:
+                save();last_checkpoint=m.steps
     except Trap as exc:reason=str(exc)
+    # A step-budget trap happens before any machine mutation. Keep that safe
+    # boundary even when it does not coincide with the periodic interval.
+    if (checkpoint is not None and not m.stopped and reason in
+            ("A64 native step budget","RV64 native step budget") and m.steps!=last_checkpoint):
+        save()
     serial=bytes(m.uart.output);traps=(m.traps if arch=="riscv64" else m.exceptions)
     marker_count=serial_marker_count(serial,require_marker) if require_marker else 0
     # A stop or serial string alone is insufficient. Require a userspace

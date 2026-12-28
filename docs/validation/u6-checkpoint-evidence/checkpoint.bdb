@@ -1,0 +1,8 @@
+BURHAN-DB/1
+5
+set	:L0	:O%09:tayf-arm64-checkpoint-origin-verified%09+	:sha256:ad48bfd24e31a65c177208fda0d0a90a058a0ebdf99819e7b916a167721fcd66
+set	:L0	:O%09:tayf-arm64-checkpoint-state-equal%09+	:sha256:ad48bfd24e31a65c177208fda0d0a90a058a0ebdf99819e7b916a167721fcd66
+set	:L0	:O%09:tayf-arm64-checkpoint-receipt-equal%09+	:sha256:ad48bfd24e31a65c177208fda0d0a90a058a0ebdf99819e7b916a167721fcd66
+set	:L0	:R%09:tayf-arm64-linux-checkpoint-equivalence%09+%09:tayf-arm64-checkpoint-origin-verified%09+%09:tayf-arm64-checkpoint-state-equal%09+%09:tayf-arm64-checkpoint-receipt-equal%09+	:tayf-native-checkpoint-gate-v1
+set	:L0	:D%094%091%092%093	:sha256:ad48bfd24e31a65c177208fda0d0a90a058a0ebdf99819e7b916a167721fcd66
+END

@@ -5,11 +5,18 @@ from universal.native_boot import prepare,run
 from tools.make_initramfs import build
 from tools.native_guest import build as pid1,initial_disk,written_sector,frame
 from universal.virtio_net import Net
+from universal.native_checkpoint import fingerprint,read_checkpoint,write_checkpoint
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--arch",choices=("riscv64","aarch64"),required=True)
     p.add_argument("--kernel",type=Path,required=True);p.add_argument("--kernel-sha256",required=True)
     p.add_argument("--out",type=Path,required=True);p.add_argument("--ram-mib",type=int,default=128);p.add_argument("--budget",type=int,default=5_000_000);p.add_argument("--nonce",default=None);p.add_argument("--cmdline",default=None);p.add_argument("--progress",action="store_true");p.add_argument("--devices",action="store_true");p.add_argument("--no-translation-cache",action="store_true")
-    a=p.parse_args();a.out.mkdir(mode=0o700)
+    p.add_argument("--resume",type=Path,help="resume a local checkpoint with identical boot inputs")
+    p.add_argument("--checkpoint-every",type=int,default=0,metavar="STEPS",
+                   help="atomically replace out/checkpoint.zip at completed instruction boundaries")
+    a=p.parse_args()
+    if a.resume and not a.nonce:p.error("--resume requires the original --nonce")
+    if not 0<=a.checkpoint_every<=500_000_000:p.error("invalid checkpoint interval")
+    a.out.mkdir(mode=0o700)
     result={"schema":"tayf.linux.native.v1","arch":a.arch,"backend":"tayf-native-independent","status":"failed","closure":"PID1 only; U6 also requires Linux device acceptance"}
     rc=1
     try:
@@ -38,7 +45,23 @@ def main():
                         if m.net.status&15==15 and m.net.queues[0]["ready"]:m.net.process(0)
             mark=f"TAYF_NATIVE_U6_OK {a.arch} {nonce} block=pass net=pass"
         else:mark=f"TAYF_NATIVE_PID1 {a.arch} {nonce}"
-        result.update(run(m,a.arch,require_marker=mark.encode(),pid1_marker=b"TAYF_DEVICE_STAGE mount" if a.devices else mark.encode(),progress=progress if a.progress else None,service=service if a.devices else None))
+        resume=None
+        save=None
+        if a.resume or a.checkpoint_every:
+            identity={k:result[k] for k in ("arch","nonce","devices","translation_cache",
+                                           "kernel_sha256","init_sha256","initramfs_sha256","layout")}
+            identity["engine_sha256"]=fingerprint(Path(__file__).resolve().parents[1])
+            if a.resume:
+                resume,matches=read_checkpoint(a.resume,m,a.arch,identity)
+                with a.resume.open("rb") as f:
+                    result.update(resumed_from_steps=m.steps,checkpoint_input_sha256=hashlib.file_digest(f,"sha256").hexdigest())
+            if a.checkpoint_every:
+                def save(machine,state):
+                    write_checkpoint(a.out/"checkpoint.zip",machine,a.arch,identity,state,matches)
+                    result["last_checkpoint_steps"]=machine.steps
+                    print(f"{a.arch}: checkpoint at {machine.steps} steps",file=sys.stderr,flush=True)
+        result.update(run(m,a.arch,require_marker=mark.encode(),pid1_marker=b"TAYF_DEVICE_STAGE mount" if a.devices else mark.encode(),progress=progress if a.progress else None,service=service if a.devices else None,
+                          resume=resume,checkpoint=save,checkpoint_interval=a.checkpoint_every))
         if a.devices:
             expected=initial_disk()[:512]+written_sector()+initial_disk()[1024:]
             proof={"disk_match":m.block.disk==expected,"disk_sha256":hashlib.sha256(m.block.disk).hexdigest(),"read_ops":m.block.total_reads,"write_ops":m.block.total_writes,"flush_ops":m.block.total_flushes,"peer_matches":matches,"net_tx":m.net.total_tx,"net_rx":m.net.total_rx}
