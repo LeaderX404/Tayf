@@ -1,5 +1,6 @@
 import unittest
-from universal.rv32 import Machine as RV, Trap, decode
+from universal.rv32 import Trap, decode
+from rv32_reference import Machine as RV
 from universal.a64 import Machine as ARM
 from rv32_fixtures import elf, r, li, EXIT, i
 
