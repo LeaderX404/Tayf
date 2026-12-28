@@ -139,3 +139,7 @@ test-burhan-devices:
 .PHONY: test-burhan-virtio
 test-burhan-virtio:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_virtio.py --seed "$(BURHAN_SEED)"
+
+.PHONY: test-burhan-a64
+test-burhan-a64:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_a64.py --seed "$(BURHAN_SEED)"
