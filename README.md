@@ -61,3 +61,15 @@ make build/tayf-rv32 BURHAN_ROOT=/path/to/pinned/Burhan
 ```
 
 [سجل الترحيل والبوابات المحلية](docs/ترحيل-برهان.md).
+
+### تشغيل RV64 ELF64 الأصلي
+
+يبني شاهد التنفيذ المستقل لمحرك RV64IM مع ملف المشرف الاختياري؛
+يقرأ صورة ELF مرمزة بالست عشري من stdin ويخرج حالة الضيف وخرج البايتات:
+
+```sh
+make build/tayf-rv64 BURHAN_SEED=/path/to/pinned/seed
+./build/tayf-rv64 < image.hex
+```
+
+هذا لا يدّعي استبدال محرك إقلاع Linux أو KVM بكامله.
