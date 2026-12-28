@@ -39,7 +39,7 @@ def main():
                       init_sha256=sha(elf),initramfs_sha256=sha(ramdisk),layout=layout,engine_sha256=fingerprint(ROOT))
         read_checkpoint(snap,m,arch,identity)
         (tmp/"بروتوكول.burhan").write_bytes(proto)
-        script=tmp/"client.burhan";script.write_bytes((ROOT/"integrations/mirsad-checkpoint.burhan").read_bytes())
+        script=tmp/"client.برهان";script.write_bytes((ROOT/"integrations/mirsad-checkpoint.برهان").read_bytes())
         build(a.seed.resolve(),script,tmp/"client")
         session=CheckpointSession(m,arch);dap,http=servers(session)
         try:

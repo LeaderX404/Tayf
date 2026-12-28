@@ -36,7 +36,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="tayf-upgrade-db-") as d:
         tmp=Path(d)
         copy_pinned(a.bdb_root,tmp,DB)
-        source=tmp/"upgrade.burhan";source.write_bytes((ROOT/"integrations/bdb-native-upgrade.burhan").read_bytes())
+        source=tmp/"upgrade.برهان";source.write_bytes((ROOT/"integrations/bdb-native-upgrade.برهان").read_bytes())
         exe,snapshot=tmp/"upgrade",tmp/"upgrade.bdb"
         build(a.seed.resolve(),source,exe)
         for mode in ("write","read"):

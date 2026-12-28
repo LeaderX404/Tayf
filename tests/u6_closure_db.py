@@ -24,7 +24,7 @@ def main():
     digest=sha(canonical(payload))
     with tempfile.TemporaryDirectory(prefix="tayf-u6-closure-db-") as d:
         tmp=Path(d);copy_pinned(a.bdb_root,tmp,DB)
-        script=tmp/"evidence.burhan";script.write_bytes((ROOT/"integrations/bdb-u6-closure.burhan").read_bytes())
+        script=tmp/"evidence.برهان";script.write_bytes((ROOT/"integrations/bdb-u6-closure.برهان").read_bytes())
         exe=tmp/"evidence";build(a.seed.resolve(),script,exe);snapshot=tmp/"closure.bdb"
         expected="tayf-u6-complete=مجهول\ntayf-production-certified=مجهول\ntayf-native-arm64-pid1-certified=مجهول\ntayf-native-rv64-linux-block=صحيح\ntayf-native-rv64-linux-net=صحيح\ntayf-native-rv64-device-certified=صحيح\ntayf-u6-closure-observations=صحيح\nproof-nodes=9\n"
         for mode in ("write","read"):require(subprocess.check_output([exe,mode,snapshot,digest],text=True,timeout=10)==expected,"Burhan closure observation mismatch")

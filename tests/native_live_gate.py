@@ -18,7 +18,7 @@ def main():
     results={}
     with tempfile.TemporaryDirectory() as d:
         root=Path(d);(root/"بروتوكول.burhan").write_bytes(protocol)
-        source=root/"client.burhan";source.write_bytes(Path("integrations/mirsad-native.burhan").read_bytes());build(a.seed.resolve(),source,root/"client")
+        source=root/"client.برهان";source.write_bytes(Path("integrations/mirsad-native.برهان").read_bytes());build(a.seed.resolve(),source,root/"client")
         for arch,path,expected,machine in (
             ("riscv64",a.rv_kernel,"c7cb21efbf2810c8556cb055aa812807e82b2aaee76e5790f4b112ff1f9f9df5",243),
             ("aarch64",a.arm_kernel,"dbe1ff1bbc30e2771676a16a88eb397ad3e9884cba7c5b1db2bd576dc449fe40",183)):
