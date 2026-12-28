@@ -168,3 +168,15 @@ test-burhan-rv32-native: build/tayf-rv32
 .PHONY: test-burhan-rv-layers
 test-burhan-rv-layers:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_rv_layers.py --seed "$(BURHAN_SEED)"
+
+.PHONY: test-burhan-rv64
+test-burhan-rv64:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_rv64.py --seed "$(BURHAN_SEED)"
+
+build/tayf-rv64: أصلي/تشغيل-ريسك64.برهان أصلي/محرك-ريسك64.برهان أصلي/كلمات64.برهان أصلي/ترجمة-ريسك.برهان أصلي/ضغط-ريسك.برهان أصلي/تحميل-إلف64.برهان أصلي/ناقل.برهان أصلي/ذاكرة.برهان | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.rv64-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 16d627c60867ff7ec81e03c5dedc99fb6000cf25a22d0ee1bfc8cb3b3978dcae "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/تشغيل-ريسك64.برهان -o "$$dir/tayf-rv64"; \
+	mv -- "$$dir/tayf-rv64" "$@"
