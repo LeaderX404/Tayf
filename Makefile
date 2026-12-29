@@ -62,7 +62,7 @@ test-ecosystem:
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-arm64 build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
+	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-arm64 build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5:
@@ -256,3 +256,15 @@ build/tayf-gemv: أصلي/مسرعات-كمية.برهان أصلي/تشغيل-�
 .PHONY: test-burhan-gemv
 test-burhan-gemv: build/tayf-gemv
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_gemv.py
+
+build/tayf-kvm-plan: أصلي/خطة-إقلاع-عتاد.برهان أصلي/تشغيل-خطة-عتاد.برهان أصلي/نقل-سداسي.برهان أصلي/كلمات64.برهان | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.kvm-plan-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 16d627c60867ff7ec81e03c5dedc99fb6000cf25a22d0ee1bfc8cb3b3978dcae "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/تشغيل-خطة-عتاد.برهان -o "$$dir/tayf-kvm-plan"; \
+	mv -- "$$dir/tayf-kvm-plan" "$@"
+
+.PHONY: test-burhan-kvm-plan
+test-burhan-kvm-plan: build/tayf build/tayf-kvm-plan
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_kvm_plan.py --seed "$(BURHAN_SEED)"
