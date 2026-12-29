@@ -20,7 +20,9 @@ RUNNERS={"riscv64":("tayf-rv64-linux",0x80000000,243,("sbi-shutdown","sbi-legacy
          "aarch64":("tayf-arm64-linux",0x40000000,183,("psci-system-off",))}
 class NativeWorkerFailure(ValueError):
     def __init__(self,proc,layout,engine_sha256):
-        self.kind="runtime_arena_exhausted" if "تجاوز مخزن تشغيل برهان" in proc.stderr else "native_worker_failed"
+        self.kind="native_worker_failed"
+        if "تجاوز مخزن تشغيل برهان" in proc.stderr:self.kind="runtime_arena_exhausted"
+        elif "تجاوز حد خطوات التنفيذ" in proc.stderr:self.kind="runtime_step_limit"
         self.details={"failure_kind":self.kind,"worker_returncode":proc.returncode,
                       "layout":layout,"engine_sha256":engine_sha256}
         super().__init__("native worker failed: "+proc.stderr[:512])
