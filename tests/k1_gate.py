@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 from burhan_oracle import SEED_SHA256
-from universal.x86_pm import Machine, Trap
+from x86_pm_reference import Machine, Trap
 
 FILES={
     "boot/build-k1.burhan":"09ccd5e053360a32db672d131300bb8ff52e8030",

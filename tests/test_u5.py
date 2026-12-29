@@ -110,8 +110,8 @@ ret;
         m.ram[m.pc:m.pc+4]=words(0xd69f03e0);m.step()
         self.assertEqual(m.pc,resume);self.assertFalse(m.gic.pending());self.assertFalse(m.irq_mask)
     def test_batch_equivalence(self):
-        from universal.x86_pm import Machine as X
-        from universal.x86_boot import Segment
+        from x86_pm_reference import Machine as X
+        from x86_boot_reference import Segment
         image=bytes(510)+b"\x55\xaa"
         def make():
             m=X(image);m.cpl=3;m.segments[1]=Segment(0,0xffffffff,True,True);m.ip=0x1000;m.regs[1]=10;m.carry=True;m.ram[0x1000:0x1007]=bytes.fromhex("490f85f9ffffff");return m

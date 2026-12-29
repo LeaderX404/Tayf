@@ -4,7 +4,7 @@ from pathlib import Path
 from burhan_devices import ROOT
 from burhan_oracle import SEED_SHA256
 from sovereign_gate import SOURCE_BLOB, IMAGE_SHA256, MARKER
-from universal.x86_boot import Machine, Trap
+from x86_boot_reference import Machine, Trap
 from test_x86_boot import image
 
 def gate(exe,runner,k0):

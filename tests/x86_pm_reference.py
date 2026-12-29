@@ -5,12 +5,9 @@ guest bytes; never recognize guest strings or kernel-specific code addresses.
 Only the non-PAE, flat-segment, 32-bit interrupt-gate subset is implemented.
 """
 from dataclasses import dataclass
-import argparse
-import json
-from pathlib import Path
-from .x86_boot import Machine as BootMachine, Segment, MAX_IMAGE, RAM_SIZE
-from .rv32 import Trap, sx
-from .legacy_timer import Timer
+from x86_boot_reference import Machine as BootMachine, Segment, MAX_IMAGE, RAM_SIZE
+from universal.rv32 import Trap, sx
+from universal.legacy_timer import Timer
 
 MASK = 0xFFFFFFFF
 PG, WP, PE = 1 << 31, 1 << 16, 1
@@ -622,18 +619,3 @@ class Machine(BootMachine):
                 "disk_reads":self.disk_reads,"ring3_entries":self.ring3_entries,
                 "page_faults":self.page_faults,"user_writes":self.user_writes,
                 "software_interrupts":self.software_interrupts,"rep_elements":self.rep_elements}
-
-
-def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("image",type=Path)
-    parser.add_argument("--budget",type=int,default=MAX_STEPS)
-    args=parser.parse_args()
-    with args.image.open("rb") as f:
-        machine=Machine(f.read(MAX_IMAGE+1))
-    machine.run(args.budget)
-    print(json.dumps({**machine.report(),"timer_trace":machine.timer_trace,"batched_iterations":machine.batched_iterations},sort_keys=True))
-
-
-if __name__=="__main__":
-    main()

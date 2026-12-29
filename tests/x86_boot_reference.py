@@ -4,7 +4,7 @@ Implements the instruction/device subset required by Rukn K0, not a BIOS,
 general x86 emulator, paging implementation, or a full PC.
 """
 from dataclasses import dataclass
-from .rv32 import Trap, sx
+from universal.rv32 import Trap, sx
 
 RAM_SIZE = 1 << 20
 MAX_IMAGE = 16 << 20

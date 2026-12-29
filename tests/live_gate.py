@@ -18,7 +18,8 @@ def main():
         (root/"بروتوكول.burhan").write_bytes(protocol)
         source=root/"client.برهان";source.write_bytes(Path("integrations/mirsad-live.برهان").read_bytes())
         build(a.seed.resolve(),source,root/"client")
-        s=Session(data);dap,http=servers(s)
+        build(a.seed.resolve(),Path("أصلي/جلسة-إكس32.برهان").resolve(),root/"engine")
+        s=Session(data,root/"engine");dap,http=servers(s)
         try:
             url=f"http://127.0.0.1:{http.server_address[1]}/session"
             def fetch():
@@ -43,4 +44,5 @@ def main():
             print(json.dumps(result))
         finally:
             for srv in (dap,http):srv.shutdown();srv.server_close()
+            s.close()
 if __name__=="__main__":main()

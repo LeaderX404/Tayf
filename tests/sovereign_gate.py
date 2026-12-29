@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
-from universal.x86_boot import Machine, Trap
+from x86_boot_reference import Machine, Trap
 from universal.accelerators import GPU, NPU, iksir_q8_fixture
 from burhan_oracle import SEED_SHA256
 

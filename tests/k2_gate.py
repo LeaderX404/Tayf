@@ -3,7 +3,7 @@ import argparse,hashlib,json,subprocess,tempfile
 from pathlib import Path
 from k1_gate import FILES as K1,build,require
 from burhan_oracle import SEED_SHA256
-from universal.x86_pm import Machine
+from x86_pm_reference import Machine
 FILES={**K1,
 "boot/build-k2.burhan":"f12e44203a4fe0d6031b72472a0e1366216f0593",
 "boot/صور.burhan":"85e0d3ad06c2c6ae6711d7dc1dda02b9171cd0f1",

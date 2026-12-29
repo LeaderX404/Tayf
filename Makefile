@@ -62,7 +62,7 @@ test-ecosystem:
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-arm64 build/tayf-x86-boot build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
+	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-arm64 build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5:
@@ -209,3 +209,25 @@ build/tayf-x86-boot: أصلي/تشغيل-إكس86.برهان أصلي/محرك-�
 test-burhan-x86-pm-layers:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_x86_pages.py --seed "$(BURHAN_SEED)"
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_x86_privilege.py --seed "$(BURHAN_SEED)"
+
+.PHONY: test-burhan-x86-pm
+test-burhan-x86-pm:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_x86_pm.py --seed "$(BURHAN_SEED)" --rukn-root "$(RUKN_ROOT)" --k2
+
+# Same compiled CPU core for the independent CLI and the read-only live debugger.
+IA32_FILES := أصلي/محرك-إكس32.برهان أصلي/امتياز-إكس86.برهان أصلي/صفحات-إكس86.برهان أصلي/محرك-إكس86.برهان أصلي/ذاكرة.برهان أصلي/كلمات64.برهان أصلي/تسلسل.برهان أصلي/مؤقت.برهان أصلي/نقل-قرص.برهان أصلي/نقل-سداسي.برهان
+build/tayf-x86-pm: أصلي/تشغيل-إكس32.برهان $(IA32_FILES) | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.ia32-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 16d627c60867ff7ec81e03c5dedc99fb6000cf25a22d0ee1bfc8cb3b3978dcae "$$seed" | sha256sum -c -; \
+	"$$seed" "$<" -o "$$dir/tayf-x86-pm"; \
+	mv -- "$$dir/tayf-x86-pm" "$@"
+
+build/tayf-x86-live: أصلي/جلسة-إكس32.برهان $(IA32_FILES) | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.ia32-live-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 16d627c60867ff7ec81e03c5dedc99fb6000cf25a22d0ee1bfc8cb3b3978dcae "$$seed" | sha256sum -c -; \
+	"$$seed" "$<" -o "$$dir/tayf-x86-live"; \
+	mv -- "$$dir/tayf-x86-live" "$@"

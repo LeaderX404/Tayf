@@ -6,7 +6,7 @@
 
 | المسار | المنفذ والمختبر | ما لم يُؤهّل |
 | --- | --- | --- |
-| IA-32 | `universal/x86_pm.py`: خدمة BIOS EDD قرائية بعد تسليم البرنامج، GDT/IDT/TSS، CR0/2/3، non-PAE paging، Ring 0/3، IRET، INT 0x80، #PF، UART، تنفيذ K1 fault/normal | BIOS ROM فعلي، تعليمات x86 العامة، PIC/APIC/IRQ وK2+، PAE، x86-64، عزل المضيف |
+| IA-32 | `أصلي/محرك-إكس32.برهان`: خدمة BIOS EDD قرائية بعد تسليم البرنامج، GDT/IDT/TSS، CR0/2/3، non-PAE paging، Ring 0/3، IRET، INT 0x80، #PF، UART، تنفيذ K1 fault/normal | BIOS ROM فعلي، تعليمات x86 العامة، PIC/APIC/IRQ وK2+، PAE، x86-64، عزل المضيف |
 | RV64 | `universal/rv64.py`: سجلات 64 بت، W وM، RAM، CSR محددة، M/U، ECALL/MRET، خطأ الوصول، نبض timer منطقي وأبواب MMIO | S-mode، PMP/Sv39، F/D/A/C، أجهزة منصة معيارية وfirmware خارجي ونواة Linux |
 | AArch64 | `universal/a64_system.py`: EL1h/EL0، TTBR0 4KiB stage-1 (48-bit VA)، AP/AF/PXN/UXN، MRS/MSR محددة، ERET/SVC/abort، LDR/STR، MMIO | TLB، EL2/EL3، TTBR1/ASID، block descriptors، GIC/IRQ، خصائص ذاكرة كاملة، إقلاع نظام كامل |
 | ناقل | `universal/fabric.py`: RAM مشتركة حتى 1MiB، نوافذ وصول لكل طرف، DMA fail-closed، aperture غير تنفيذي من RV64 وAArch64 | DMA حقيقي غير متزامن، IOMMU، cache coherence، CPU x86 على الناقل ذاته |
@@ -43,7 +43,9 @@
 
 ```sh
 make test
-python3 -m universal.x86_pm /path/to/rukn-k1.img
+make build/tayf-x86-pm BURHAN_SEED=/path/to/pinned/seed
+# قرص الضيف وفق عقد النقل المتناثر الموثق في ترحيل-برهان.md.
+./build/tayf-x86-pm < disk.sparse
 make test-k1 BURHAN_SEED=/path/to/seed RUKN_ROOT=/path/to/Rukn-OS
 make test-q1-burhan BURHAN_SEED=/path/to/seed
 make test-ecosystem BURHAN_SEED=/path/to/seed RUKN_ROOT=/path/to/Rukn-OS \
