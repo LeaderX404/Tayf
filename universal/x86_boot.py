@@ -1,12 +1,9 @@
-"""Bounded x86 BIOS-sector execution, from the legacy firmware handoff.
+"""Legacy x86 BIOS-sector reference and base for the not-yet-ported IA-32 layer.
 
 Implements the instruction/device subset required by Rukn K0, not a BIOS,
 general x86 emulator, paging implementation, or a full PC.
 """
 from dataclasses import dataclass
-import argparse
-import json
-from pathlib import Path
 from .rv32 import Trap, sx
 
 RAM_SIZE = 1 << 20
@@ -230,17 +227,3 @@ class Machine:
                 "protected_mode": bool(self.cr0 & 1),
                 "cs_default_32": self.segments[1].wide,
                 "halted": self.halted, "serial_hex": bytes(self.uart.output).hex()}
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("image", type=Path)
-    args = parser.parse_args()
-    with args.image.open("rb") as f:
-        machine = Machine(f.read(MAX_IMAGE + 1))
-    machine.run()
-    print(json.dumps(machine.report(), sort_keys=True))
-
-
-if __name__ == "__main__":
-    main()
