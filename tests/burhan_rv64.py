@@ -8,7 +8,7 @@ from pathlib import Path
 
 from burhan_devices import Cases, ROOT, pair
 from burhan_oracle import SEED_SHA256
-from universal.elf64 import Process
+from elf64_reference import Process
 from universal.rv32 import Trap
 from test_u5 import elf as elf64
 from universal.rv64 import Machine, Fault, MSTATUS, MIE, MTVEC, MEPC, MCAUSE, MTVAL, MTIME, MTIMECMP

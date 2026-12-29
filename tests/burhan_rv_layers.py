@@ -10,7 +10,7 @@ from pathlib import Path
 from burhan_devices import Cases, ROOT, pair
 from burhan_oracle import SEED_SHA256
 from universal.rvc import expand
-from universal.elf64 import load as elf64_load
+from elf64_reference import load as elf64_load
 from universal.rv32 import Trap
 from tools.native_pid1 import build as pid1
 from test_u5 import elf as small_elf

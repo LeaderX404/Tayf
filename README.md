@@ -73,3 +73,16 @@ make build/tayf-rv64 BURHAN_SEED=/path/to/pinned/seed
 ```
 
 هذا لا يدّعي استبدال محرك إقلاع Linux أو KVM بكامله.
+
+### تشغيل ARM64 ELF64 الأصلي
+
+```sh
+make build/tayf-arm64 BURHAN_SEED=/path/to/pinned/seed
+./build/tayf-arm64 < image.hex
+make test-burhan-a64-system BURHAN_SEED=/path/to/pinned/seed
+```
+
+يتشارك ARM64 وRV64 المحمل الأصلي وترميز النقل. نُقل المشغل
+`universal.elf64.Process` إلى مرجع الاختبارات `tests/elf64_reference.py`؛
+مسار الإنتاج المقابل هو الملف التنفيذي الأصلي لكل معمارية (واجهة stdin
+وstdout أعلاه، وليست واجهة Python السابقة).

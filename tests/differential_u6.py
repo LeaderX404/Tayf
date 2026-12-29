@@ -1,7 +1,7 @@
 """Same static ELF bytes for Tayf and QEMU user mode; no fake comparator results."""
 import argparse,hashlib,json,random,shutil,struct,subprocess,tempfile
 from pathlib import Path
-from universal.elf64 import Process
+from elf64_reference import Process
 from universal.rv64_linux import Machine as NativeRV
 from universal.a64_linux import Machine as NativeARM
 
