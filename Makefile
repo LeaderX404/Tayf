@@ -62,7 +62,7 @@ test-ecosystem:
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
+	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5: build/tayf-ethos build/tayf-ptx
@@ -366,8 +366,20 @@ test-burhan-arm-linux-atomic: build/tayf-arm64-linux
 test-burhan-arm-linux-alu: build/tayf-arm64-linux
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_arm_linux_alu.py --seed "$(BURHAN_SEED)"
 
+build/tayf-linux-evidence: أصلي/بوابة-دليل-لينكس.برهان أصلي/نقل-سداسي.برهان | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.evidence-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/بوابة-دليل-لينكس.برهان -o "$$dir/tayf-linux-evidence" --fuel-blocks 100; \
+	mv -- "$$dir/tayf-linux-evidence" "$@"
+
+.PHONY: test-burhan-linux-evidence
+test-burhan-linux-evidence: build/tayf-linux-evidence
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_linux_evidence.py
+
 .PHONY: test-burhan-linux-launcher
-test-burhan-linux-launcher: build/tayf-rv64-linux build/tayf-arm64-linux build/tayf-linux-plan build/tayf-initramfs
+test-burhan-linux-launcher: build/tayf-rv64-linux build/tayf-arm64-linux build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_linux_launcher.py
 
 build/test-linux-image-load: أصلي/اختبار-تحميل-صورة-لينكس.برهان أصلي/ذاكرة.برهان أصلي/نقل-سداسي.برهان | build
