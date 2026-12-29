@@ -44,8 +44,9 @@ def fingerprint(root):
     # and its source to checkpoint identity, not merely the Python transport.
     paths += [Path(root) / "أصلي" / x for x in
               ("شجرة-أجهزة-لينكس.برهان", "خطة-إقلاع-لينكس.برهان",
-               "تشغيل-خطة-لينكس.برهان", "نقل-سداسي.برهان")]
-    paths += [Path(root) / "build" / "tayf-linux-plan"]
+               "تشغيل-خطة-لينكس.برهان", "نقل-سداسي.برهان",
+               "أرشيف-إقلاع.برهان", "تشغيل-أرشيف-إقلاع.برهان")]
+    paths += [Path(root) / "build" / x for x in ("tayf-linux-plan", "tayf-initramfs")]
     for p in paths:
         h.update(str(p.relative_to(root)).encode() + b"\0" + hashlib.sha256(p.read_bytes()).digest())
     return h.hexdigest()
