@@ -361,3 +361,7 @@ test-burhan-initramfs: build/tayf-initramfs
 .PHONY: test-burhan-arm-linux-atomic
 test-burhan-arm-linux-atomic: build/tayf-arm64-linux
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_arm_linux_atomic.py --seed "$(BURHAN_SEED)"
+
+.PHONY: test-burhan-arm-linux-alu
+test-burhan-arm-linux-alu: build/tayf-arm64-linux
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_arm_linux_alu.py --seed "$(BURHAN_SEED)"
