@@ -204,3 +204,8 @@ build/tayf-x86-boot: أصلي/تشغيل-إكس86.برهان أصلي/محرك-�
 	printf '%s  %s\n' 16d627c60867ff7ec81e03c5dedc99fb6000cf25a22d0ee1bfc8cb3b3978dcae "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-إكس86.برهان -o "$$dir/tayf-x86-boot"; \
 	mv -- "$$dir/tayf-x86-boot" "$@"
+
+.PHONY: test-burhan-x86-pm-layers
+test-burhan-x86-pm-layers:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_x86_pages.py --seed "$(BURHAN_SEED)"
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_x86_privilege.py --seed "$(BURHAN_SEED)"
