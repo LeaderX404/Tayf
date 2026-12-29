@@ -1,7 +1,7 @@
 """Integration of native Image plan, archive, RV64/ARM64 workers and receipt gate."""
 import hashlib,json,struct,subprocess,sys,tempfile
 from pathlib import Path
-from tools.linux_burhan import execute,accept
+from tools.linux_burhan import execute,accept,NativeWorkerFailure
 from tools.native_guest import build as guest
 from tools.make_initramfs import build as archive
 from burhan_arm_linux_guest import make_image as arm_image
@@ -42,5 +42,7 @@ def main():
                        ({"user_steps":1,"shutdown":"psci-system-off"},serial+b"Kernel panic - not syncing: witness"),
                        ({"user_steps":1,"shutdown":"step-budget"},serial)):
         assert accept("aarch64",report,raw,b"PID1")["status"]=="failed"
-    print("TAYF_NATIVE_LINUX_LAUNCHER=11/11 (synthetic guest integration and fail-closed receipts; no real Linux claim)")
+    err=NativeWorkerFailure(subprocess.CompletedProcess([],1,stdout="",stderr="تجاوز مخزن تشغيل برهان"),{"entry":0x40000000},"a"*64)
+    assert err.details["failure_kind"]=="runtime_arena_exhausted" and err.details["worker_returncode"]==1 and err.details["layout"]["entry"]==0x40000000
+    print("TAYF_NATIVE_LINUX_LAUNCHER=12/12 (synthetic guest integration and fail-closed receipts; no real Linux claim)")
 if __name__=="__main__":main()
