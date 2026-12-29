@@ -62,7 +62,7 @@ test-ecosystem:
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-arm64 build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
+	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5: build/tayf-ethos build/tayf-ptx
@@ -332,3 +332,16 @@ build/tayf-linux-plan: أصلي/شجرة-أجهزة-لينكس.برهان أصل
 .PHONY: test-burhan-linux-plan
 test-burhan-linux-plan: build/tayf-linux-plan
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_linux_plan.py
+
+build/tayf-arm64-linux: أصلي/تشغيل-لينكس-آرم.برهان أصلي/تحكم-لينكس-آرم.برهان أصلي/واجهة-لينكس-آرم.برهان أصلي/ترجمة-آرم-لينكس.برهان أصلي/ترجمة-ريسك.برهان أصلي/محرك-آرم.برهان أصلي/مقاطعات-آرم.برهان أصلي/منصة-لينكس.برهان أصلي/تسلسل.برهان أصلي/قرص-افتراضي.برهان أصلي/شبكة-افتراضية.برهان أصلي/ناقل-افتراضي.برهان أصلي/نقل-سداسي.برهان أصلي/كلمات64.برهان أصلي/ذاكرة.برهان | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.arm-linux-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 16d627c60867ff7ec81e03c5dedc99fb6000cf25a22d0ee1bfc8cb3b3978dcae "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/تشغيل-لينكس-آرم.برهان -o "$$dir/tayf-arm64-linux"; \
+	mv -- "$$dir/tayf-arm64-linux" "$@"
+
+.PHONY: test-burhan-arm-linux-control
+test-burhan-arm-linux-control: build/tayf-arm64-linux build/tayf-linux-plan
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_arm_linux_control.py --seed "$(BURHAN_SEED)"
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_arm_linux_guest.py
