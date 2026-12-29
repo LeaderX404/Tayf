@@ -40,6 +40,12 @@ def fingerprint(root):
     paths = sorted(Path(root).glob("universal/*.py"))
     paths += [Path(root) / "tools" / x for x in
               ("linux_native.py", "native_guest.py", "make_initramfs.py")]
+    # The boot planner now executes native code. Bind both the compiled worker
+    # and its source to checkpoint identity, not merely the Python transport.
+    paths += [Path(root) / "أصلي" / x for x in
+              ("شجرة-أجهزة-لينكس.برهان", "خطة-إقلاع-لينكس.برهان",
+               "تشغيل-خطة-لينكس.برهان", "نقل-سداسي.برهان")]
+    paths += [Path(root) / "build" / "tayf-linux-plan"]
     for p in paths:
         h.update(str(p.relative_to(root)).encode() + b"\0" + hashlib.sha256(p.read_bytes()).digest())
     return h.hexdigest()
