@@ -17,5 +17,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Checkout pinned public Burhan compiler
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: LeaderX404/Burhan
+          ref: cdadecf1bc124ecdddf6f28470899af624535706
+          path: build/burhan-pinned
+          persist-credentials: false
       - name: Build and run independent regression suite
-        run: make test
+        run: |
+          export BURHAN_SEED="$PWD/build/burhan-pinned/لينكس/إكس86_64/بذرة1"
+          make test test-burhan-gemv test-burhan-rv-linux
