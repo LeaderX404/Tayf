@@ -43,6 +43,7 @@ export NONCE=1234567890abcdef1234567890abcdef
 export ARM_SHA=dbe1ff1bbc30e2771676a16a88eb397ad3e9884cba7c5b1db2bd576dc449fe40
 export CMDLINE='console=ttyAMA0 earlycon=pl011,mmio32,0x09000000 loglevel=8 rdinit=/init panic=0 nokaslr maxcpus=1 initcall_debug'
 # الأوامر التالية تتوقف عند الميزانية المقصودة برمز 1؛ لا تعتبرها بوابة إقلاع.
+make build/tayf-native-guest build/tayf-initramfs build/tayf-linux-plan BURHAN_SEED=/path/to/pinned/seed
 python3 -m tools.linux_native --arch aarch64 --kernel "$ARM_IMAGE" --kernel-sha256 "$ARM_SHA" \
   --devices --ram-mib 64 --nonce "$NONCE" --cmdline "$CMDLINE" \
   --budget 5000000 --checkpoint-every 5000000 --out build/arm-first

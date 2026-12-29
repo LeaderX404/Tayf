@@ -36,6 +36,7 @@ make test-native-differential TINYEMU_REFERENCE=build/tinyemu-ref UNICORN_REFERE
 استخرج RV Image من ملف XZ المقفل، وARM Image من artifact الرسمي Kata (الـworkflow الكامل لذلك artifact انتهى failure؛ صورة النواة نفسها موجودة وبصمتها مؤكدة، لا ادعاء نجاح build كامل). لا تُودع صور النواة أو مكتبات المنافسين داخل مستودع طيف.
 
 ```sh
+make build/tayf-native-guest build/tayf-initramfs build/tayf-linux-plan BURHAN_SEED=/path/to/pinned/seed
 python3 -m tools.linux_native --arch riscv64 --kernel "$RV_IMAGE" \
   --kernel-sha256 c7cb21efbf2810c8556cb055aa812807e82b2aaee76e5790f4b112ff1f9f9df5 \
   --out build/native-rv --nonce 0123456789abcdef0123456789abcdef --budget 10000000 \

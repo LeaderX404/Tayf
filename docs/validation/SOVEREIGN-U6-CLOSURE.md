@@ -50,6 +50,7 @@
 export NONCE=1234567890abcdef1234567890abcdef
 export RV_SHA=c7cb21efbf2810c8556cb055aa812807e82b2aaee76e5790f4b112ff1f9f9df5
 export ARM_SHA=dbe1ff1bbc30e2771676a16a88eb397ad3e9884cba7c5b1db2bd576dc449fe40
+make build/tayf-native-guest build/tayf-initramfs build/tayf-linux-plan BURHAN_SEED=/path/to/pinned/seed
 python3 -m tools.linux_native --arch riscv64 --kernel "$RV_IMAGE" --kernel-sha256 "$RV_SHA" \
   --devices --ram-mib 64 --budget 100000000 --nonce "$NONCE" --progress --out build/rv-u6 \
   --cmdline 'console=hvc0 earlycon=sbi keep_bootcon loglevel=8 rdinit=/init panic=0 nokaslr maxcpus=1'

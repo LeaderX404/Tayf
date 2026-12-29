@@ -1,16 +1,10 @@
 """Execute direct-open ELF probes against actual QEMU user-mode Linux ABIs."""
 import argparse,hashlib,json,os,subprocess,tempfile
 from pathlib import Path
-from tools.native_guest import Assembler,direct_open_flags
+from tools.native_guest import open_probe,direct_open_flags
 
 def elf(arch,path,flags):
-    a=Assembler(arch)
-    name=a.obj(os.fsencode(path)+b"\0")
-    a.call(56,-100,name,flags,0);a.nonnegative()
-    a.call(93,0);a.jump("halt")
-    a.label("fail");a.call(93,1)
-    a.label("halt");a.jump("halt")
-    return a.finish()
+    return open_probe(arch,os.fsencode(path),flags)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
