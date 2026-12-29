@@ -1,4 +1,4 @@
-"""Explicit native Burhan direct-Image runner (no Python CPU fallback).
+"""Transport for native Burhan direct-Image runner (no CPU or evidence fallback).
 
 The current native workers expose PID1 observations only. This command does
 not claim device-level, checkpoint, KVM, timing, or architectural closure.
@@ -13,11 +13,10 @@ from pathlib import Path
 from universal.linux_plan import plan
 from tools.make_initramfs import build as archive
 from tools.native_guest import build as guest
-from universal.linux_evidence import serial_marker_count
 
 ROOT=Path(__file__).resolve().parents[1]
-RUNNERS={"riscv64":("tayf-rv64-linux",0x80000000,243,("sbi-shutdown","sbi-legacy-shutdown")),
-         "aarch64":("tayf-arm64-linux",0x40000000,183,("psci-system-off",))}
+RUNNERS={"riscv64":("tayf-rv64-linux",0x80000000,243),
+         "aarch64":("tayf-arm64-linux",0x40000000,183)}
 class NativeWorkerFailure(ValueError):
     def __init__(self,proc,layout,engine_sha256):
         self.kind="native_worker_failed"
@@ -33,7 +32,7 @@ def pair(a):return f"{a>>32},{a&0xffffffff}"
 def execute(arch,kernel,initramfs,*,ram_size,budget,cmdline,timeout):
     if arch not in RUNNERS or not 1<=budget<=500_000_000:
         raise ValueError("native engine configuration")
-    worker,base,_,_=RUNNERS[arch]
+    worker,base,_=RUNNERS[arch]
     worker=ROOT/"build"/worker
     if not worker.is_file():raise ValueError(f"native executable absent: make build/{worker.name} BURHAN_SEED=...")
     entry,rd,dt,size,cmdline,dtb=plan(arch,kernel,initramfs,ram_size,None,cmdline)
@@ -68,10 +67,32 @@ def execute(arch,kernel,initramfs,*,ram_size,budget,cmdline,timeout):
             "layout":layout,"engine_sha256":engine_sha256},serial,dtb
 
 def accept(arch,result,serial,marker):
-    count=serial_marker_count(serial,marker)
-    passed=(0<result["user_steps"] and result["shutdown"] in RUNNERS[arch][3] and count==1
-            and all(s in serial for s in (b"Linux version ",b"Run /init as init process",b"reboot: Power down"))
-            and b"Kernel panic - not syncing:" not in serial and b"TAYF_NATIVE_FAIL" not in serial)
+    """Transport bounded byte evidence to the original Burhan acceptance gate."""
+    worker=ROOT/"build"/"tayf-linux-evidence"
+    if not worker.is_file():
+        raise ValueError("native evidence gate missing: make build/tayf-linux-evidence BURHAN_SEED=...")
+    user=result["user_steps"];shutdown=result["shutdown"]
+    if (arch not in RUNNERS or type(user) is not int or not 0<=user<=500_000_000
+            or not isinstance(shutdown,str) or not shutdown.isascii()
+            or "\r" in shutdown or "\n" in shutdown or len(shutdown)>256
+            or not isinstance(marker,bytes) or not isinstance(serial,bytes)
+            or len(marker)>1024 or len(serial)>2097152):
+        raise ValueError("native evidence transport bounds")
+    arch_id={"riscv64":0,"aarch64":1}[arch]
+    wire=f"{arch_id},{user},{len(serial)}\n{shutdown}\n{marker.hex()}\n"+"".join(
+        serial[i:i+512].hex()+"\n" for i in range(0,len(serial),512))
+    try:
+        proc=subprocess.run([str(worker)],input=wire,text=True,capture_output=True,timeout=120)
+    except (OSError,subprocess.TimeoutExpired) as exc:
+        raise ValueError("native evidence gate unavailable") from exc
+    if proc.returncode or proc.stderr:
+        raise ValueError("native evidence rejected: "+proc.stderr.strip()[:256])
+    match=re.fullmatch(r"([01]),(0|[1-9][0-9]*)\n",proc.stdout)
+    if not match:
+        raise ValueError("invalid native evidence receipt")
+    passed=match[1]=="1";count=int(match[2])
+    if count>len(serial)+1 or passed and count!=1:
+        raise ValueError("invalid native evidence counters")
     return {"status":"pass" if passed else "failed","pid1_status":"pass" if passed else "failed",
             "marker_count":count,"reason":None if passed else "Linux/PID1/shutdown evidence incomplete"}
 
