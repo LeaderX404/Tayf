@@ -4,7 +4,7 @@ Loading/retiring kernel code is not boot acceptance. A genuine Linux init
 must execute at EL0/U, prove PID1 and shut down via the modeled firmware.
 The full U6 device gate additionally requires the original C block/net init.
 """
-import hashlib,re
+import hashlib
 from collections import deque
 from .rv32 import Trap
 from .rv64_linux import Machine as RV
@@ -12,6 +12,7 @@ from .a64_linux import Machine as ARM
 
 ARCH={"riscv64":(RV,0x80000000,243,b"RSC\x05"),"aarch64":(ARM,0x40000000,183,b"ARM\x64")}
 from .linux_plan import image_info, plan as boot_plan
+from .linux_evidence import serial_marker_count
 
 def prepare(arch,kernel,initramfs,*,ram_size=128<<20,disk=None,cmdline=None,budget=10_000_000):
     entry,rd,dt,size,cmdline,dtb=boot_plan(arch,kernel,initramfs,ram_size,disk,cmdline)
@@ -21,18 +22,6 @@ def prepare(arch,kernel,initramfs,*,ram_size=128<<20,disk=None,cmdline=None,budg
     if arch=="riscv64":m.regs[10]=0;m.regs[11]=dt
     else:m.x[0]=dt;m.x[1:4]=[0,0,0]
     return m,{"entry":entry,"initramfs_address":rd,"dtb_address":dt,"dtb_sha256":hashlib.sha256(dtb).hexdigest(),"kernel_effective_size":size,"ram_bytes":ram_size,"cmdline":cmdline},dtb
-
-def serial_marker_count(serial,marker):
-    # A kept early console and the normal console can emit the exact same
-    # timestamped printk record twice. Deduplicate only adjacent identical
-    # timestamped copies, never different events or bare repeated markers.
-    count=0;last=None
-    for line in serial.splitlines():
-        if line==marker:count+=1
-        elif re.match(rb"^\[ *[0-9]+\.[0-9]+\] ",line) and line.endswith(b"] "+marker):
-            if line!=last:count+=1
-        last=line
-    return count
 
 def run(m,arch,*,require_marker=None,pid1_marker=None,progress=None,service=None,
         resume=None,checkpoint=None,checkpoint_interval=0):
