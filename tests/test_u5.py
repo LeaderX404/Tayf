@@ -1,6 +1,6 @@
 import unittest,struct
 from universal.rv64_supervisor import Machine, MSTATUS,MEPC,SATP,STVEC,SEPC,MEDELEG,SCAUSE,STVAL,Fault
-from universal.elf64 import Process
+from elf64_reference import Process
 from universal.platforms import RiscV,Arm64
 from universal.virtio_net import BASE,HDR
 from universal.fabric import Fabric,Window

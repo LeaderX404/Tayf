@@ -2,9 +2,9 @@
 No host syscalls, dynamic loader, Linux kernel, or arbitrary filesystem access.
 """
 import struct
-from .rv64_supervisor import Machine as RV, Fault
-from .a64_system import Machine as ARM, Abort
-from .rv32 import Trap
+from universal.rv64_supervisor import Machine as RV, Fault
+from universal.a64_system import Machine as ARM, Abort
+from universal.rv32 import Trap
 RAM=1<<20
 STACK=0xf0000
 

@@ -2,7 +2,7 @@
 import argparse,hashlib,json,shutil,subprocess,tempfile
 from pathlib import Path
 from differential_u6 import elf
-from universal.elf64 import Process
+from elf64_reference import Process
 from u6_workload import gpu_workload
 def digest(path):
     with Path(path).open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
