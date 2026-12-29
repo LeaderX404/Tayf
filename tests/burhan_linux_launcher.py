@@ -44,5 +44,7 @@ def main():
         assert accept("aarch64",report,raw,b"PID1")["status"]=="failed"
     err=NativeWorkerFailure(subprocess.CompletedProcess([],1,stdout="",stderr="تجاوز مخزن تشغيل برهان"),{"entry":0x40000000},"a"*64)
     assert err.details["failure_kind"]=="runtime_arena_exhausted" and err.details["worker_returncode"]==1 and err.details["layout"]["entry"]==0x40000000
-    print("TAYF_NATIVE_LINUX_LAUNCHER=12/12 (synthetic guest integration and fail-closed receipts; no real Linux claim)")
+    err=NativeWorkerFailure(subprocess.CompletedProcess([],1,stdout="",stderr="تجاوز حد خطوات التنفيذ"),{"entry":0x40000000},"a"*64)
+    assert err.details["failure_kind"]=="runtime_step_limit" and err.details["worker_returncode"]==1
+    print("TAYF_NATIVE_LINUX_LAUNCHER=13/13 (synthetic guest integration and fail-closed receipts; no real Linux claim)")
 if __name__=="__main__":main()
