@@ -280,3 +280,7 @@ build/tayf-simt: أصلي/مسرعات-كمية.برهان أصلي/تشغيل-�
 .PHONY: test-burhan-simt
 test-burhan-simt: build/tayf-simt
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_simt.py
+
+.PHONY: test-burhan-arm-linux-mmu
+test-burhan-arm-linux-mmu:
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_arm_linux_mmu.py --seed "$(BURHAN_SEED)"
