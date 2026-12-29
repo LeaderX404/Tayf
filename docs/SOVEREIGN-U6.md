@@ -33,6 +33,7 @@
 ```sh
 aarch64-linux-gnu-gcc -O2 -static -no-pie -Wall -Wextra -Werror tests/fixtures/u6-linux-init.c -o build/init-a64
 riscv64-linux-gnu-gcc -O2 -static -no-pie -Wall -Wextra -Werror tests/fixtures/u6-linux-init.c -o build/init-rv64
+make build/tayf-native-guest build/tayf-initramfs BURHAN_SEED=/path/to/pinned/seed
 python3 tools/linux_u6.py --arch aarch64 --kernel /trusted/arm64/Image --kernel-sha256 "$ARM_IMAGE_SHA" --init build/init-a64 --init-sha256 "$ARM_INIT_SHA" --out build/linux-arm64-u6
 python3 tools/linux_u6.py --arch riscv64 --kernel /trusted/riscv64/Image --kernel-sha256 "$RV_IMAGE_SHA" --init build/init-rv64 --init-sha256 "$RV_INIT_SHA" --firmware /trusted/fw_dynamic.bin --firmware-sha256 "$SBI_SHA" --out build/linux-rv64-u6
 ```

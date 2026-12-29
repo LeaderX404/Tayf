@@ -6,18 +6,15 @@ import argparse,hashlib,json,os,secrets,shutil,socket,struct,subprocess,threadin
 from pathlib import Path
 try:
     from .make_initramfs import build
-    from .native_guest import build as native_probe
+    from .native_guest import build as native_probe,frame,initial_disk,written_sector
 except ImportError:
     from make_initramfs import build
-    from native_guest import build as native_probe
+    from native_guest import build as native_probe,frame,initial_disk,written_sector
 ARCH={"aarch64":(183,"ttyAMA0","cortex-a72"),"riscv64":(243,"ttyS0","rv64")}
 def digest(p):
     with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
 def exact(p,want):
     if not p.is_file() or len(want)!=64 or digest(p)!=want:raise ValueError("untrusted or mismatched input: "+str(p))
-def frame(nonce,reply=False):
-    local=bytes.fromhex("525400123456");peer=bytes.fromhex("020000000002")
-    return (local+peer if reply else peer+local)+b"\x88\xb5"+nonce.encode()+bytes([2 if reply else 1])+bytes(13)
 def ethernet(sock,nonce,state):
     def read(n):
         b=bytearray()
@@ -29,12 +26,13 @@ def ethernet(sock,nonce,state):
     with sock:
         sock.settimeout(120)
         try:
+            request,reply=frame(nonce),frame(nonce,True)
             for _ in range(512):
                 n=struct.unpack(">I",read(4))[0]
                 if not 14<=n<=65536:raise ValueError("QEMU Ethernet frame length")
                 data=read(n)
-                if data==frame(nonce):
-                    reply=frame(nonce,True);sock.sendall(struct.pack(">I",len(reply))+reply)
+                if data==request:
+                    sock.sendall(struct.pack(">I",len(reply))+reply)
                     state["received"]+=1
         except (OSError,EOFError):pass
         except ValueError as e:state["error"]=str(e)
@@ -74,8 +72,8 @@ def main():
         if a.native_probe:
             bootargs=("console=hvc0 earlycon=sbi keep_bootcon" if a.arch=="riscv64" else "console=ttyAMA0 earlycon=pl011,mmio32,0x09000000")+" loglevel=8 rdinit=/init panic=0 nokaslr maxcpus=1"
         rd=out/"initramfs.cpio";rd.write_bytes(build(data,machine));result["inputs"]["initramfs"]=digest(rd)
-        disk=out/"disk.raw";initial=bytes((i*73+31)&255 for i in range(512))+bytes(512*2047);disk.write_bytes(initial)
-        expected=initial[:512]+bytes((i*17+93)&255 for i in range(512))+initial[1024:]
+        disk=out/"disk.raw";initial=initial_disk();disk.write_bytes(initial)
+        expected=initial[:512]+written_sector()+initial[1024:]
         host,guest=socket.socketpair();peer={"received":0};worker=threading.Thread(target=ethernet,args=(host,nonce,peer),daemon=True);worker.start()
         cmd=[q,"-machine","virt","-accel","tcg","-cpu",cpu,"-m",str(a.ram_mib),"-smp","1","-nodefaults","-display","none","-monitor","none","-serial","stdio","-no-reboot","-kernel",str(kernel),"-initrd",str(rd),"-append",bootargs,"-global","virtio-mmio.force-legacy=false",
              "-blockdev",json.dumps({"driver":"raw","file":{"driver":"file","filename":str(disk)},"node-name":"disk"}),"-device","virtio-blk-device,drive=disk","-netdev",f"socket,id=net,fd={guest.fileno()}","-device","virtio-net-device,netdev=net,mac=52:54:00:12:34:56"]
