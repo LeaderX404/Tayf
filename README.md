@@ -98,3 +98,18 @@ make test-burhan-x86-boot BURHAN_SEED=/path/to/pinned/seed RUKN_BUILDER=/path/to
 الدخل قطاع BIOS الأول (512 بايت بترميز HEX على سطر واحد)، والخرج تقرير
 JSON الأصلي. هذا هو بديل نقطة تشغيل K0 ببايثون؛ ليس محاكي BIOS كاملًا
 ولا مسار IA-32 المتقدم بعد.
+
+### تشغيل IA-32 المتكامل وإقلاع رُكن K1/K2
+
+```sh
+make build/tayf-x86-pm build/tayf-x86-live BURHAN_SEED=/path/to/pinned/seed
+./build/tayf-x86-pm < disk.sparse
+make test-burhan-x86-pm BURHAN_SEED=/path/to/pinned/seed RUKN_ROOT=/path/to/pinned/Rukn-OS
+```
+
+ملف النقل المتناثر: ميزانية التعليمات، حجم القرص بالبايت، عدد القطاعات
+المصرح بها، ثم لكل قطاع فهرسه العددي وسطر HEX (512 بايت أو الجزء الأخير).
+الفهارس مرتبة، والقطاع الأول إلزامي، والقطاعات غير المرسلة أصفار بحسب
+العقد. الخرج تقرير JSON لمحرك IA-32. يمكن تشغيل جلسة التصحيح المحلية
+الحالية بعد بناء `tayf-x86-live`؛ يستخدم الجسر الأصلي محرك برهان،
+لا محرك Python. ما زال الجسر الشبكي المضيف نفسه بحاجة إلى الترحيل.

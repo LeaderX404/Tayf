@@ -1,6 +1,6 @@
 import unittest
-from universal.x86_pm import Machine, PageFault, PG, PE, WP, Trap
-from universal.x86_boot import BOOT
+from x86_pm_reference import Machine, PageFault, PG, PE, WP, Trap
+from x86_boot_reference import BOOT
 
 def image(code):
     return code+bytes(510-len(code))+b"\x55\xaa"

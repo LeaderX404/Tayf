@@ -4,19 +4,19 @@ Single client, bounded requests, no launch paths, eval, memory edits or host cal
 import json,secrets,socketserver,threading,time,hmac
 from datetime import datetime,timezone
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-from universal.x86_pm import Machine
+from integrations.ia32 import NativeIA32
 from universal.rv32 import Trap
 def now():return datetime.now(timezone.utc).isoformat()
 class Session:
     program='rukn';thread_name='IA-32'
     def instruction_pointer(self):return self.machine.ip
-    def __init__(self,image):
-        self.machine=Machine(image);self.token=secrets.token_urlsafe(24);self.lock=threading.Lock()
+    def __init__(self,image,binary=None):
+        self.machine=NativeIA32(image,binary);self.token=secrets.token_urlsafe(24);self.lock=threading.Lock()
         stamp=now();self.data={"id":"tayf-"+secrets.token_hex(8),"title":"Tayf / Rukn live","createdAt":stamp,"updatedAt":stamp,"model":"tayf.x86.pm.v1","events":[]}
         self.record("entry",0)
     def state(self):
-        m=self.machine
-        return {"eip":m.ip,"cpl":m.cpl,"cr3":m.cr3,"steps":m.steps,"halted":m.halted,"serial_hex":bytes(m.uart.output).hex()}
+        return dict(self.machine.snapshot)
+    def close(self):self.machine.close()
     def record(self,why,elapsed):
         st=now();self.data["updatedAt"]=st
         self.data["events"].append({"id":self.data["id"]+"-"+str(len(self.data["events"])),"timestamp":st,"type":"tool_call","agent":"Tayf","model":self.data["model"],"input":why,"output":json.dumps(self.state()),"duration":elapsed,"status":"completed"})
@@ -139,4 +139,5 @@ def main():
     except KeyboardInterrupt:pass
     finally:
         for srv in (dap,http):srv.shutdown();srv.server_close()
+        s.close()
 if __name__=="__main__":main()

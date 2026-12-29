@@ -1,5 +1,5 @@
 import unittest
-from universal.x86_boot import Machine, BOOT, UART, Trap
+from x86_boot_reference import Machine, BOOT, UART, Trap
 
 
 def image(code):

@@ -4,8 +4,8 @@ from pathlib import Path
 from burhan_oracle import SEED_SHA256
 from burhan_devices import ROOT,Cases,pair
 from test_x86_boot import image
-from universal.x86_pm import Machine,PageFault,Trap,PE
-from universal.x86_boot import Segment
+from x86_pm_reference import Machine,PageFault,Trap,PE
+from x86_boot_reference import Segment
 
 def cases():
     c=Cases("IA32 privilege, TSS stacks, interrupt gate and IRET")
