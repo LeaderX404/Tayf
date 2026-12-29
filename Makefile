@@ -49,20 +49,20 @@ test-sovereign: build/tayf-gemv
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_accelerators.py
 test-rukn-iksir: build/tayf-gemv
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/sovereign_gate.py --seed "$(BURHAN_SEED)" --rukn-builder "$(RUKN_BUILDER)"
-test-u4: build/tayf-simt
+test-u4: build/tayf-simt build/tayf-q1
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_x86_pm.py
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_system_isas.py
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_fabric_accelerators.py
 test-k1:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/k1_gate.py --seed "$(BURHAN_SEED)" --rukn-root "$(RUKN_ROOT)"
-test-q1-burhan:
+test-q1-burhan: build/tayf-q1
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/q1_burhan.py --seed "$(BURHAN_SEED)"
 test-ecosystem:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/ecosystem_gate.py --seed "$(BURHAN_SEED)" --rukn-root "$(RUKN_ROOT)" --bdb-root "$(BDB_ROOT)" --mirsad-root "$(MIRSAD_ROOT)" --mazal-root "$(MAZAL_ROOT)" --raqim-root "$(RAQIM_ROOT)"
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-arm64 build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
+	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-arm64 build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5: build/tayf-ethos
@@ -296,3 +296,15 @@ build/tayf-ethos: أصلي/مسرع-إيثوس.برهان أصلي/تشغيل-إ
 .PHONY: test-burhan-ethos
 test-burhan-ethos: build/tayf-ethos
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_ethos.py
+
+build/tayf-q1: أصلي/عشري32.برهان أصلي/مسرع-واحد.برهان أصلي/تشغيل-مسرع-واحد.برهان | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.q1-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 16d627c60867ff7ec81e03c5dedc99fb6000cf25a22d0ee1bfc8cb3b3978dcae "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/تشغيل-مسرع-واحد.برهان -o "$$dir/tayf-q1"; \
+	mv -- "$$dir/tayf-q1" "$@"
+
+.PHONY: test-burhan-q1
+test-burhan-q1: build/tayf-q1
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_q1_native.py --seed "$(BURHAN_SEED)"

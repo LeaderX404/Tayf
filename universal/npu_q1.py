@@ -20,37 +20,43 @@ def q1(packed,activations,scales,rows,cols,group=32):
     groups=cols//group
     if type(packed) is not bytes or len(packed)!=rows*cols//8 or len(activations)!=cols or len(scales)!=rows*groups:
         raise Trap("Q1 operand shape")
-    acts=tuple(f32(x) for x in activations)
-    scales=tuple(f32(x) for x in scales)
-    if any(s<0 for s in scales):
-        raise Trap("Q1 negative scale")
-    activation_bytes=bytearray()
-    act_scales=[]
-    for start in range(0,cols,group):
-        total=0.0
-        for a in acts[start:start+group]:
-            total=f32(total+abs(a))
-        act_scales.append(f32(total/group))
-        for pos in range(start,start+group,8):
-            bits=0
-            for a in acts[pos:pos+8]:
-                bits=(bits<<1)|int(a>=0)
-            activation_bytes.append(bits)
+    # Python only converts the public numeric API into IEEE-754 input words.
+    # All arithmetic, rounding, and sign products execute in Burhan.
+    import subprocess
+    from pathlib import Path
+    def word(x):
+        return struct.unpack("<I",struct.pack("<f",f32(x)))[0]
+    acts=tuple(map(word,activations))
+    scale_words=tuple(map(word,scales))
+    worker=Path(__file__).resolve().parents[1]/"build/tayf-q1"
+    if not worker.is_file():
+        raise Trap("native Q1 worker missing: make build/tayf-q1 BURHAN_SEED=...")
+    # The pinned runtime uses an arena. Independent output rows can be
+    # transferred in bounded batches without changing any computation.
     output,dots=[],[]
-    for row in range(rows):
-        row_sum=0.0
-        row_dots=[]
-        for g in range(groups):
-            start=g*group//8
-            dot=0
-            for b in range(start,start+group//8):
-                equal=(~(packed[row*cols//8+b]^activation_bytes[b]))&255
-                dot+=2*equal.bit_count()-8
-            row_dots.append(dot)
-            row_sum=f32(row_sum+f32(f32(dot*scales[row*groups+g])*act_scales[g]))
-        output.append(row_sum)
-        dots.append(tuple(row_dots))
-    return {"output":tuple(output),"dots":tuple(dots),"popcount_ops":rows*cols//8}
+    popcount=0
+    try:
+        for base in range(0,rows,32):
+            limit=min(base+32,rows)
+            lines=[f"{limit-base},{cols},{group}",",".join(map(str,acts))]
+            for row in range(base,limit):
+                lines.append(",".join(map(str,packed[row*(cols//8):(row+1)*(cols//8)])))
+                lines.append(",".join(map(str,scale_words[row*groups:(row+1)*groups])))
+            p=subprocess.run([worker],input="\n".join(lines)+"\n",text=True,capture_output=True,check=True,timeout=60)
+            counts,*result=p.stdout.splitlines()
+            count=int(counts)
+            if count!=(limit-base)*cols//8 or len(result)!=limit-base:
+                raise ValueError("native Q1 report")
+            popcount+=count
+            for line in result:
+                bits,*values=map(int,line.split(","))
+                if not 0<=bits<=0xffffffff or bits>>23&255==255 or len(values)!=groups or any(abs(v)>group or (v-group)%2 for v in values):
+                    raise ValueError("invalid Q1 output")
+                output.append(struct.unpack("<f",struct.pack("<I",bits))[0])
+                dots.append(tuple(values))
+    except (OSError,subprocess.SubprocessError,ValueError,struct.error) as exc:
+        raise Trap("native Q1 rejected input or failed") from exc
+    return {"output":tuple(output),"dots":tuple(dots),"popcount_ops":popcount}
 
 
 def iksir_fixture(rows=3,cols=64):
