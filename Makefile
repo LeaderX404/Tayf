@@ -62,7 +62,7 @@ test-ecosystem:
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
+	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5: build/tayf-ethos build/tayf-ptx
@@ -369,3 +369,15 @@ test-burhan-arm-linux-alu: build/tayf-arm64-linux
 .PHONY: test-burhan-linux-launcher
 test-burhan-linux-launcher: build/tayf-rv64-linux build/tayf-arm64-linux build/tayf-linux-plan build/tayf-initramfs
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_linux_launcher.py
+
+build/test-linux-image-load: أصلي/اختبار-تحميل-صورة-لينكس.برهان أصلي/ذاكرة.برهان أصلي/نقل-سداسي.برهان | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.image-load-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 16d627c60867ff7ec81e03c5dedc99fb6000cf25a22d0ee1bfc8cb3b3978dcae "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/اختبار-تحميل-صورة-لينكس.برهان -o "$$dir/test-linux-image-load"; \
+	mv -- "$$dir/test-linux-image-load" "$@"
+
+.PHONY: test-burhan-linux-load-diagnostic
+test-burhan-linux-load-diagnostic: build/test-linux-image-load
+	PYTHONDONTWRITEBYTECODE=1 python3 tests/burhan_linux_load.py

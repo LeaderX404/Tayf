@@ -18,6 +18,13 @@ from universal.linux_evidence import serial_marker_count
 ROOT=Path(__file__).resolve().parents[1]
 RUNNERS={"riscv64":("tayf-rv64-linux",0x80000000,243,("sbi-shutdown","sbi-legacy-shutdown")),
          "aarch64":("tayf-arm64-linux",0x40000000,183,("psci-system-off",))}
+class NativeWorkerFailure(ValueError):
+    def __init__(self,proc,layout,engine_sha256):
+        self.kind="runtime_arena_exhausted" if "تجاوز مخزن تشغيل برهان" in proc.stderr else "native_worker_failed"
+        self.details={"failure_kind":self.kind,"worker_returncode":proc.returncode,
+                      "layout":layout,"engine_sha256":engine_sha256}
+        super().__init__("native worker failed: "+proc.stderr[:512])
+
 def sha(b):return hashlib.sha256(b).hexdigest()
 def pair(a):return f"{a>>32},{a&0xffffffff}"
 
@@ -40,8 +47,11 @@ def execute(arch,kernel,initramfs,*,ram_size,budget,cmdline,timeout):
     # exhaustion cannot be converted into a partial success receipt.
     proc=subprocess.run([str(worker)],input="\n".join(lines)+"\n",text=True,
                         capture_output=True,timeout=timeout)
+    layout={"entry":entry,"initramfs_address":rd,"dtb_address":dt,"kernel_effective_size":size,
+            "ram_bytes":ram_size,"cmdline":cmdline,"dtb_sha256":sha(dtb)}
+    engine_sha256=sha(worker.read_bytes())
     if proc.returncode:
-        raise ValueError("native worker failed: "+proc.stderr[:512])
+        raise NativeWorkerFailure(proc,layout,engine_sha256)
     report=proc.stdout.splitlines()
     if len(report)!=3:raise ValueError("invalid native worker receipt")
     reason=report[0]
@@ -51,11 +61,9 @@ def execute(arch,kernel,initramfs,*,ram_size,budget,cmdline,timeout):
     if not (0<=user<=steps<=budget and 0<=hi<2**32 and 0<=lo<2**32 and traps>=0):
         raise ValueError("invalid native worker counters")
     serial=bytes.fromhex(report[2])
-    layout={"entry":entry,"initramfs_address":rd,"dtb_address":dt,"kernel_effective_size":size,
-            "ram_bytes":ram_size,"cmdline":cmdline,"dtb_sha256":sha(dtb)}
     return {"steps":steps,"user_steps":user,"last_pc":hex((hi<<32)|lo),"trap_count":traps,
             "shutdown":reason,"serial_bytes":len(serial),"serial_sha256":sha(serial),
-            "layout":layout,"engine_sha256":sha(worker.read_bytes())},serial,dtb
+            "layout":layout,"engine_sha256":engine_sha256},serial,dtb
 
 def accept(arch,result,serial,marker):
     count=serial_marker_count(serial,marker)
@@ -77,7 +85,8 @@ def main():
         p.error("invalid bounded boot inputs")
     a.out.mkdir(mode=0o700)
     result={"schema":"tayf.linux.burhan.v1","arch":a.arch,"backend":"tayf-burhan-native",
-            "status":"failed","pid1_status":"failed","closure":"PID1 only; no device or checkpoint acceptance"}
+            "status":"failed","pid1_status":"failed","closure":"PID1 only; no device or checkpoint acceptance",
+            "requested_budget":a.budget,"requested_ram_bytes":a.ram_mib<<20}
     rc=1
     try:
         if not a.kernel.is_file():
@@ -87,12 +96,14 @@ def main():
         if sha(kernel)!=a.kernel_sha256:raise ValueError("Linux Image digest mismatch")
         nonce=a.nonce or secrets.token_hex(16)
         init=guest(a.arch,nonce,False);rd=archive(init,RUNNERS[a.arch][2])
+        result.update(kernel_sha256=sha(kernel),nonce=nonce,init_sha256=sha(init),initramfs_sha256=sha(rd))
         receipt,serial,dtb=execute(a.arch,kernel,rd,ram_size=a.ram_mib<<20,budget=a.budget,
                                    cmdline=a.cmdline,timeout=a.timeout)
-        result.update(kernel_sha256=sha(kernel),nonce=nonce,init_sha256=sha(init),initramfs_sha256=sha(rd),**receipt)
+        result.update(receipt)
         result.update(accept(a.arch,result,serial,f"TAYF_NATIVE_PID1 {a.arch} {nonce}".encode()))
         (a.out/"initramfs.cpio").write_bytes(rd);(a.out/"board.dtb").write_bytes(dtb);(a.out/"serial.log").write_bytes(serial)
         if result["status"]=="pass":rc=0
+    except NativeWorkerFailure as exc:result.update(reason=str(exc),**exc.details)
     except (ValueError,OSError,subprocess.TimeoutExpired) as exc:result["reason"]=str(exc)
     finally:
         (a.out/"receipt.json").write_text(json.dumps(result,sort_keys=True)+"\n")
