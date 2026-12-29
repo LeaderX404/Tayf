@@ -62,7 +62,7 @@ test-ecosystem:
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-arm64 build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
+	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-arm64 build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5:
@@ -173,13 +173,25 @@ test-burhan-rv-layers:
 test-burhan-rv64:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_rv64.py --seed "$(BURHAN_SEED)"
 
-build/tayf-rv64: أصلي/نقل-سداسي.برهان أصلي/تشغيل-ريسك64.برهان أصلي/محرك-ريسك64.برهان أصلي/كلمات64.برهان أصلي/ترجمة-ريسك.برهان أصلي/ضغط-ريسك.برهان أصلي/تحميل-إلف64.برهان أصلي/ناقل.برهان أصلي/ذاكرة.برهان | build
+build/tayf-rv64: أصلي/واجهة-لينكس-ريسك.برهان أصلي/منصة-لينكس.برهان أصلي/مقاطعات.برهان أصلي/تسلسل.برهان أصلي/قرص-افتراضي.برهان أصلي/شبكة-افتراضية.برهان أصلي/ناقل-افتراضي.برهان أصلي/نقل-سداسي.برهان أصلي/تشغيل-ريسك64.برهان أصلي/محرك-ريسك64.برهان أصلي/كلمات64.برهان أصلي/ترجمة-ريسك.برهان أصلي/ضغط-ريسك.برهان أصلي/تحميل-إلف64.برهان أصلي/ناقل.برهان أصلي/ذاكرة.برهان | build
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.rv64-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
 	printf '%s  %s\n' 16d627c60867ff7ec81e03c5dedc99fb6000cf25a22d0ee1bfc8cb3b3978dcae "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-ريسك64.برهان -o "$$dir/tayf-rv64"; \
 	mv -- "$$dir/tayf-rv64" "$@"
+
+build/tayf-rv64-linux: أصلي/واجهة-لينكس-ريسك.برهان أصلي/منصة-لينكس.برهان أصلي/مقاطعات.برهان أصلي/تسلسل.برهان أصلي/قرص-افتراضي.برهان أصلي/شبكة-افتراضية.برهان أصلي/ناقل-افتراضي.برهان أصلي/نقل-سداسي.برهان أصلي/تشغيل-لينكس-ريسك.برهان أصلي/محرك-ريسك64.برهان أصلي/كلمات64.برهان أصلي/ترجمة-ريسك.برهان أصلي/ضغط-ريسك.برهان أصلي/تحميل-إلف64.برهان أصلي/ناقل.برهان أصلي/ذاكرة.برهان | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.rv64-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 16d627c60867ff7ec81e03c5dedc99fb6000cf25a22d0ee1bfc8cb3b3978dcae "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/تشغيل-لينكس-ريسك.برهان -o "$$dir/tayf-rv64-linux"; \
+	mv -- "$$dir/tayf-rv64-linux" "$@"
+
+.PHONY: test-burhan-rv-linux
+test-burhan-rv-linux: build/tayf-rv64-linux
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_rv_linux.py --seed "$(BURHAN_SEED)" --runner build/tayf-rv64-linux
 
 .PHONY: test-burhan-a64-system
 test-burhan-a64-system:
