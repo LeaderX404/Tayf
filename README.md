@@ -86,3 +86,15 @@ make test-burhan-a64-system BURHAN_SEED=/path/to/pinned/seed
 `universal.elf64.Process` إلى مرجع الاختبارات `tests/elf64_reference.py`؛
 مسار الإنتاج المقابل هو الملف التنفيذي الأصلي لكل معمارية (واجهة stdin
 وstdout أعلاه، وليست واجهة Python السابقة).
+
+### تشغيل قطاع إقلاع x86 الأصلي
+
+```sh
+make build/tayf-x86-boot BURHAN_SEED=/path/to/pinned/seed
+./build/tayf-x86-boot < boot-sector.hex
+make test-burhan-x86-boot BURHAN_SEED=/path/to/pinned/seed RUKN_BUILDER=/path/to/pinned/boot/build-k0.burhan
+```
+
+الدخل قطاع BIOS الأول (512 بايت بترميز HEX على سطر واحد)، والخرج تقرير
+JSON الأصلي. هذا هو بديل نقطة تشغيل K0 ببايثون؛ ليس محاكي BIOS كاملًا
+ولا مسار IA-32 المتقدم بعد.

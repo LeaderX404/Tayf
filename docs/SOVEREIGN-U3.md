@@ -20,7 +20,9 @@
 
 ```sh
 make test
-python3 -m universal.x86_boot /path/to/rukn.img
+make build/tayf-x86-boot BURHAN_SEED=/path/to/pinned/seed
+# قطاع الإقلاع الأول بترميز HEX في سطر واحد (512 بايت).
+./build/tayf-x86-boot < boot-sector.hex
 make build/tayf-rv32 BURHAN_ROOT=/checkout/of/pinned/Burhan
 ./build/tayf-rv32 --isa rv32im /path/to/static-rv32im.elf
 ```
