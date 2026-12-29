@@ -19,7 +19,7 @@ build/arm64-init.o: tests/fixtures/arm64-init.S | build
 	$(ARM64_AS) -o $@ $<
 build/arm64-init: build/arm64-init.o
 	$(ARM64_LD) -static -no-pie --build-id=none -o $@ $<
-test: build/tayf-initramfs build/tayf build/test-guest build/test-stage build/test-uart
+test: build/tayf-kvm-board build/tayf-initramfs build/tayf build/test-guest build/test-stage build/test-uart
 	./build/test-uart
 	./build/test-guest
 	sh tests/test_cli.sh
@@ -62,7 +62,7 @@ test-ecosystem:
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf-native-pid1 build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
+	rm -f build/tayf-kvm-board build/tayf-native-pid1 build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5: build/tayf-ethos build/tayf-ptx
@@ -405,3 +405,16 @@ build/tayf-native-pid1: أصلي/مولد-ضيف-لينكس.برهان أصلي/
 .PHONY: test-burhan-native-pid1
 test-burhan-native-pid1: build/tayf-native-pid1
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_native_pid1.py
+
+build/tayf-kvm-board: أصلي/لوحة-كي-في-إم.برهان أصلي/شجرة-أجهزة-لينكس.برهان | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.kvm-board-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/لوحة-كي-في-إم.برهان -o "$$dir/tayf-kvm-board"; \
+	mv -- "$$dir/tayf-kvm-board" "$@"
+
+.PHONY: test-burhan-kvm-board
+test-burhan-kvm-board: build/tayf-kvm-board build/tayf
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_kvm_board.py
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/test_board.py
