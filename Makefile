@@ -62,7 +62,7 @@ test-ecosystem:
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
+	rm -f build/tayf-native-pid1 build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5: build/tayf-ethos build/tayf-ptx
@@ -87,7 +87,7 @@ test-ecosystem-u6: build/tayf-ethos build/tayf-ptx
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/u6_ecosystem_gate.py --seed "$(BURHAN_SEED)" --wasm-seed "$(BURHAN_WASM_SEED)" --rukn-root "$(RUKN_ROOT)" --bdb-root "$(BDB_ROOT)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)" --mazal-root "$(MAZAL_ROOT)"
 
 .PHONY: test-native
-test-native: build/tayf-linux-plan build/tayf-initramfs
+test-native: build/tayf-native-pid1 build/tayf-linux-plan build/tayf-initramfs
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_native*.py'
 
 # External CPU references are optional; never linked to Tayf or used for boot.
@@ -95,7 +95,7 @@ test-native: build/tayf-linux-plan build/tayf-initramfs
 test-native-differential:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/native_differential.py --reference "$(TINYEMU_REFERENCE)" --unicorn "$(UNICORN_REFERENCE)"
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/native_a64_differential.py --reference "$(UNICORN_REFERENCE)"
-test-native-live: build/tayf-linux-plan build/tayf-initramfs
+test-native-live: build/tayf-native-pid1 build/tayf-linux-plan build/tayf-initramfs
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_live_gate.py --seed "$(BURHAN_SEED)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)" --rv-kernel "$(RV_IMAGE)" --arm-kernel "$(ARM_IMAGE)" --out "$(LIVE_OUT)"
 test-native-evidence:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_evidence_gate.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --rv-diff "$(RV_DIFF)" --arm-diff "$(ARM_DIFF)" --rv-boot "$(RV_BOOT)" --arm-boot "$(ARM_BOOT)" --live "$(LIVE_OUT)" --out "$(EVIDENCE_OUT)"
@@ -118,7 +118,7 @@ test-native-checkpoint-db:
 .PHONY: test-native-hotpaths-real test-native-upgrade test-native-upgrade-db
 test-native-hotpaths-real:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_hotpath_gate.py --reference "$(REFERENCE_BOOT)" --optimized "$(OPTIMIZED_BOOT)"
-test-native-upgrade: build/tayf-linux-plan build/tayf-initramfs
+test-native-upgrade: build/tayf-native-pid1 build/tayf-linux-plan build/tayf-initramfs
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_checkpoint_upgrade.py --reference "$(REFERENCE_ENGINE)" --optimized . --checkpoint "$(SOURCE_CHECKPOINT)" --kernel "$(ARM_IMAGE)" --old-fingerprint "$(REFERENCE_FINGERPRINT)" --delta "$(UPGRADE_DELTA)" --out "$(UPGRADE_OUT)"
 test-native-upgrade-db:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_checkpoint_upgrade_db.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --qualified "$(UPGRADE_OUT)" --out "$(EVIDENCE_OUT)"
@@ -166,7 +166,7 @@ test-burhan-rv32-native: build/tayf-rv32
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_rv32_native.py --binary build/tayf-rv32 --burhan-root "$(BURHAN_ROOT)"
 
 .PHONY: test-burhan-rv-layers
-test-burhan-rv-layers:
+test-burhan-rv-layers: build/tayf-native-pid1
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_rv_layers.py --seed "$(BURHAN_SEED)"
 
 .PHONY: test-burhan-rv64
@@ -355,7 +355,7 @@ build/tayf-initramfs: أصلي/أرشيف-إقلاع.برهان أصلي/تشغ�
 	mv -- "$$dir/tayf-initramfs" "$@"
 
 .PHONY: test-burhan-initramfs
-test-burhan-initramfs: build/tayf-initramfs
+test-burhan-initramfs: build/tayf-native-pid1 build/tayf-initramfs
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_initramfs.py
 
 .PHONY: test-burhan-arm-linux-atomic
@@ -393,3 +393,15 @@ build/test-linux-image-load: أصلي/اختبار-تحميل-صورة-لينك�
 .PHONY: test-burhan-linux-load-diagnostic
 test-burhan-linux-load-diagnostic: build/test-linux-image-load
 	PYTHONDONTWRITEBYTECODE=1 python3 tests/burhan_linux_load.py
+
+build/tayf-native-pid1: أصلي/مولد-ضيف-لينكس.برهان أصلي/نقل-سداسي.برهان | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.pid1-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/مولد-ضيف-لينكس.برهان -o "$$dir/tayf-native-pid1"; \
+	mv -- "$$dir/tayf-native-pid1" "$@"
+
+.PHONY: test-burhan-native-pid1
+test-burhan-native-pid1: build/tayf-native-pid1
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_native_pid1.py
