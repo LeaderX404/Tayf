@@ -177,7 +177,7 @@ build/tayf-rv64: أصلي/واجهة-لينكس-ريسك.برهان أصلي/م�
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.rv64-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-ريسك64.برهان -o "$$dir/tayf-rv64"; \
 	mv -- "$$dir/tayf-rv64" "$@"
 
@@ -185,8 +185,8 @@ build/tayf-rv64-linux: أصلي/واجهة-لينكس-ريسك.برهان أصل
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.rv64-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
-	"$$seed" أصلي/تشغيل-لينكس-ريسك.برهان -o "$$dir/tayf-rv64-linux"; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/تشغيل-لينكس-ريسك.برهان -o "$$dir/tayf-rv64-linux" --fuel-blocks 100; \
 	mv -- "$$dir/tayf-rv64-linux" "$@"
 
 .PHONY: test-burhan-rv-linux
@@ -201,7 +201,7 @@ build/tayf-arm64: أصلي/تشغيل-آرم64.برهان أصلي/نظام-آر
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.arm64-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-آرم64.برهان -o "$$dir/tayf-arm64"; \
 	mv -- "$$dir/tayf-arm64" "$@"
 
@@ -213,7 +213,7 @@ build/tayf-x86-boot: أصلي/تشغيل-إكس86.برهان أصلي/محرك-�
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.x86-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-إكس86.برهان -o "$$dir/tayf-x86-boot"; \
 	mv -- "$$dir/tayf-x86-boot" "$@"
 
@@ -232,7 +232,7 @@ build/tayf-x86-pm: أصلي/تشغيل-إكس32.برهان $(IA32_FILES) | build
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.ia32-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" "$<" -o "$$dir/tayf-x86-pm"; \
 	mv -- "$$dir/tayf-x86-pm" "$@"
 
@@ -240,7 +240,7 @@ build/tayf-x86-live: أصلي/جلسة-إكس32.برهان $(IA32_FILES) | build
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.ia32-live-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" "$<" -o "$$dir/tayf-x86-live"; \
 	mv -- "$$dir/tayf-x86-live" "$@"
 
@@ -249,7 +249,7 @@ build/tayf-gemv: أصلي/مسرعات-كمية.برهان أصلي/تشغيل-�
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.gemv-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-مسرعات-كمية.برهان -o "$$dir/tayf-gemv"; \
 	mv -- "$$dir/tayf-gemv" "$@"
 
@@ -261,7 +261,7 @@ build/tayf-kvm-plan: أصلي/خطة-إقلاع-عتاد.برهان أصلي/ت�
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.kvm-plan-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-خطة-عتاد.برهان -o "$$dir/tayf-kvm-plan"; \
 	mv -- "$$dir/tayf-kvm-plan" "$@"
 
@@ -273,7 +273,7 @@ build/tayf-simt: أصلي/مسرعات-كمية.برهان أصلي/تشغيل-�
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.simt-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-مسرع.برهان -o "$$dir/tayf-simt"; \
 	mv -- "$$dir/tayf-simt" "$@"
 
@@ -289,7 +289,7 @@ build/tayf-ethos: أصلي/مسرع-إيثوس.برهان أصلي/تشغيل-إ
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.ethos-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-إيثوس.برهان -o "$$dir/tayf-ethos"; \
 	mv -- "$$dir/tayf-ethos" "$@"
 
@@ -301,7 +301,7 @@ build/tayf-q1: أصلي/عشري32.برهان أصلي/مسرع-واحد.بره�
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.q1-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-مسرع-واحد.برهان -o "$$dir/tayf-q1"; \
 	mv -- "$$dir/tayf-q1" "$@"
 
@@ -313,7 +313,7 @@ build/tayf-ptx: أصلي/فك-بي-تي-إكس.برهان أصلي/محرك-بي
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.ptx-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-بي-تي-إكس.برهان -o "$$dir/tayf-ptx"; \
 	mv -- "$$dir/tayf-ptx" "$@"
 
@@ -325,7 +325,7 @@ build/tayf-linux-plan: أصلي/شجرة-أجهزة-لينكس.برهان أصل
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.linux-plan-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-خطة-لينكس.برهان -o "$$dir/tayf-linux-plan"; \
 	mv -- "$$dir/tayf-linux-plan" "$@"
 
@@ -337,8 +337,8 @@ build/tayf-arm64-linux: أصلي/تشغيل-لينكس-آرم.برهان أصل�
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.arm-linux-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
-	"$$seed" أصلي/تشغيل-لينكس-آرم.برهان -o "$$dir/tayf-arm64-linux"; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/تشغيل-لينكس-آرم.برهان -o "$$dir/tayf-arm64-linux" --fuel-blocks 100; \
 	mv -- "$$dir/tayf-arm64-linux" "$@"
 
 .PHONY: test-burhan-arm-linux-control
@@ -350,7 +350,7 @@ build/tayf-initramfs: أصلي/أرشيف-إقلاع.برهان أصلي/تشغ�
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.initramfs-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/تشغيل-أرشيف-إقلاع.برهان -o "$$dir/tayf-initramfs"; \
 	mv -- "$$dir/tayf-initramfs" "$@"
 
@@ -374,7 +374,7 @@ build/test-linux-image-load: أصلي/اختبار-تحميل-صورة-لينك�
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.image-load-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
-	printf '%s  %s\n' adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285 "$$seed" | sha256sum -c -; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/اختبار-تحميل-صورة-لينكس.برهان -o "$$dir/test-linux-image-load"; \
 	mv -- "$$dir/test-linux-image-load" "$@"
 

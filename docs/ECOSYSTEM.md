@@ -50,9 +50,17 @@ make test-integration-sources BURHAN_SEED=/path/to/seed \
 
 ## تحديث البذرة الأصلية لطيف: مخازن البايتات
 
-مراجعة البناء الحالية لأهداف طيف الأصلية في Makefile وCI:
+مراجعة البناء السابقة لأهداف طيف الأصلية في Makefile وCI:
 [برهان 721d574](https://github.com/LeaderX404/Burhan/tree/721d574ff31117d75b78c005b040078647c8a63a).
 - Git blob SHA-1: `b095e51212e9ef986b248fd10a81c17b67158212`.
 - SHA-256: `adcb1c9c6d4aee6e2e269c022319ae5ec73e964ad27494de7b72ec4381e11285`.
 - بوابة RV32 الخارجية التاريخية فقط تبقى على المراجعة القديمة أعلاه؛
   بقية بناء طيف الأصلي يستخدم البذرة الجديدة.
+
+## تحديث البذرة الأصلية لطيف: مخزن القيم الحية
+
+مرجع البناء المثبت: [برهان a13e08f](https://github.com/LeaderX404/Burhan/tree/a13e08fbca521b6ed221cd3be02d4aab9dba5e45) ([#190](https://github.com/LeaderX404/Burhan/pull/190)).
+- Git blob SHA-1: `51ec30bbc10b5e2f1dd5bb9858bbe33c2b34f5ac`.
+- SHA-256: `7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea`.
+- عاملَا Linux فقط يختاران نمط التنفيذ الطويل المحدود. تبقى نتائج اختبار الإقلاع الحي منفصلة عن اختبارات المكونات.
+- [أدلة التأهيل المحلية](validation/BURHAN-LIVE-HEAP.md).
