@@ -1,12 +1,13 @@
 # وصف لوحة طيف ARM64 الأولية
 
 ```sh
-make test
+make test BURHAN_SEED=/path/to/pinned/seed
+make build/tayf build/tayf-kvm-board BURHAN_SEED=/path/to/pinned/seed
 python3 tools/make_board.py --image Image --initrd initramfs.cpio --out board.dtb
 ./build/tayf stage Image board.dtb initramfs.cpio
 ```
 
-يمكن حذف `--initrd` والوسيطة المقابلة. الأداة تنتج DTB v17 دون QEMU أو dtc وتتحقق من الصور المحلية باستخدام `tayf plan`. عند وجود initrd، تُثبت عناوينه الفعلية في `/chosen` وتُعاد مقارنة الخطة قبل نشر الملف. لا تستبدل الأداة ملف خرج موجودًا. حُسبت عناوين بدء الإقلاع وفق [بروتوكول Linux ARM64](https://docs.kernel.org/arch/arm64/booting.html).
+يمكن حذف `--initrd` والوسيطة المقابلة. تولّد `أصلي/لوحة-كي-في-إم.برهان` شجرة DTB v17 كاملة دون QEMU أو dtc؛ بايثون ينقل العناوين ويستدعي العامل الأصلي فقط وتتحقق من الصور المحلية باستخدام `tayf plan`. عند وجود initrd، تُثبت عناوينه الفعلية في `/chosen` وتُعاد مقارنة الخطة قبل نشر الملف. لا تستبدل الأداة ملف خرج موجودًا. حُسبت عناوين بدء الإقلاع وفق [بروتوكول Linux ARM64](https://docs.kernel.org/arch/arm64/booting.html).
 
 | العنصر الموصوف | العقد المتفق عليه للربط المقبل |
 | --- | --- |
@@ -22,7 +23,7 @@ python3 tools/make_board.py --image Image --initrd initramfs.cpio --out board.dt
 ## بوابة قبول الإقلاع على مضيف ARM64
 
 المتطلبات: Linux على مضيف ARM64 مع GICv3 وصلاحية قراءة وكتابة `/dev/kvm`،
-وسجل Git نظيف، ومترجم C وأدوات GNU Binutils لـ ARM64 وPython 3.11 أو أحدث.
+وسجل Git نظيف، ومترجم C وأدوات GNU Binutils لـ ARM64 وPython 3.11 أو أحدث، وبذرة برهان مثبتة قابلة للتنفيذ على المضيف. يستلزم التأهيل على ARM64 عاملًا أصليًا لذلك المعمار؛ لا تُعد نتيجة بناء x86-64 تأهيلًا لمضيف ARM64.
 استخدم `Image` خامًا موثوقًا من Linux ARM64 مع دعم initramfs وطرفية 8250 و8250 console وOF وPSCI وGICv3 مدمجة في النواة.
 إذا كانت الأدوات المحلية تُسمّى `as` و`ld` بدل البادئة الافتراضية، مرّر
 `ARM64_AS=as ARM64_LD=ld` كمتغيري بيئة.
@@ -41,7 +42,7 @@ python3 tools/linux_gate.py --preflight
 بعد تأكيد العتاد:
 
 ```sh
-python3 tools/linux_gate.py --image /path/to/trusted/arm64/Image --out /tmp/tayf-evidence-run1
+BURHAN_SEED=/path/to/pinned/seed python3 tools/linux_gate.py --image /path/to/trusted/arm64/Image --out /tmp/tayf-evidence-run1
 ```
 
 يبني الاختبار `/init` من Assembly بدون مكتبات، ويضعه مع `/dev/console` في أرشيف
