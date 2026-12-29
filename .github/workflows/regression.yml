@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: LeaderX404/Burhan
-          ref: 721d574ff31117d75b78c005b040078647c8a63a
+          ref: a13e08fbca521b6ed221cd3be02d4aab9dba5e45
           path: build/burhan-pinned
           persist-credentials: false
       - name: Build and run independent regression suite
