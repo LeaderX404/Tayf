@@ -20,6 +20,7 @@ def group(name):
         c.add([3,*pair(pc),*pair(sp),*pair(sp1),el,nzcv,daif,steps],[1])
     def snapshot():
         want=[m.el,m.nzcv,m.daif,m.steps,int(m.stopped),len(m.exceptions),*pair(m.pc),*pair(m.sp),*pair(m.sp_el1)]
+        want.extend([0] if m.reservation is None else [3,*pair(m.reservation[0]),m.reservation[1]])
         for x in m.x:want.extend(pair(x))
         for k in KEYS:want.extend(pair(m.sys[SYS[k]]))
         if m.exceptions:
