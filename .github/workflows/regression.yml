@@ -27,4 +27,4 @@ jobs:
       - name: Build and run independent regression suite
         run: |
           export BURHAN_SEED="$PWD/build/burhan-pinned/لينكس/إكس86_64/بذرة1"
-          make test test-burhan-gemv test-burhan-rv-linux test-burhan-kvm-plan test-burhan-simt test-burhan-arm-linux-mmu test-burhan-ethos test-burhan-q1 test-burhan-ptx test-burhan-linux-plan
+          make test test-burhan-gemv test-burhan-rv-linux test-burhan-kvm-plan test-burhan-simt test-burhan-arm-linux-mmu test-burhan-ethos test-burhan-q1 test-burhan-ptx test-burhan-linux-plan test-burhan-arm-linux-control
