@@ -1,0 +1,88 @@
+name: Tayf ARM64 worker qualification
+
+on:
+  pull_request:
+    paths:
+      - 'أصلي/**'
+      - 'tests/arm64_worker_gate.py'
+      - '.github/workflows/arm64-qualification.yml'
+      - 'Makefile'
+  push:
+    branches: [main]
+    paths:
+      - 'أصلي/**'
+      - 'tests/arm64_worker_gate.py'
+      - '.github/workflows/arm64-qualification.yml'
+      - 'Makefile'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cross-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Checkout pinned Burhan
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: LeaderX404/Burhan
+          ref: a13e08fbca521b6ed221cd3be02d4aab9dba5e45
+          path: build/burhan-pinned
+          persist-credentials: false
+      - name: Build ARM64 workers using the actual Burhan cross compiler
+        shell: bash
+        run: |
+          root="$PWD/build/burhan-pinned"
+          seed="$root/لينكس/إكس86_64/بذرة1"
+          d="$PWD/build/arm-cross"
+          payload="$PWD/build/arm-payload"
+          mkdir -p "$d" "$payload"
+          printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$seed" | sha256sum -c -
+          for part in نواة تشغيل بذرة; do
+            "$seed" "$root/لينكس/آرم64/ربط_$part.برهان" -o "$d/link-$part"
+          done
+          "$d/link-نواة" "$root" > "$d/core.برهان"
+          "$seed" "$d/core.برهان" -o "$d/core"
+          "$d/link-تشغيل" "$root" > "$d/runtime.برهان"
+          "$d/core" < "$d/runtime.برهان" > "$d/runtime.hex"
+          "$d/link-بذرة" "$root" "$d/runtime.hex" > "$d/cross.برهان"
+          "$seed" "$d/cross.برهان" -o "$d/cross"
+          printf 'اطبع_سطر 42\n' > "$d/مسبار.برهان"
+          "$d/cross" "$d/مسبار.برهان" -o "$payload/arm-probe"
+          "$d/cross" أصلي/تشغيل-خطة-عتاد.برهان -o "$payload/tayf-kvm-plan"
+          "$d/cross" أصلي/لوحة-كي-في-إم.برهان -o "$payload/tayf-kvm-board"
+          for f in "$payload"/arm-probe "$payload"/tayf-kvm-*; do
+            LC_ALL=C readelf -h "$f" | grep -E 'Machine:.*AArch64'
+          done
+          make build/tayf-kvm-plan build/tayf-kvm-board BURHAN_SEED="$seed"
+          python3 tests/arm64_worker_gate.py generate --bin "$PWD/build" --expected "$payload/expected.json"
+          (cd "$payload"; sha256sum arm-probe tayf-kvm-plan tayf-kvm-board expected.json > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tayf-arm-workers
+          path: build/arm-payload
+          if-no-files-found: error
+          retention-days: 3
+  native-arm:
+    needs: cross-build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: tayf-arm-workers
+          path: build/arm-payload
+      - name: Execute ELF workers on ARM64 and compare exact results
+        shell: bash
+        run: |
+          (cd build/arm-payload; sha256sum -c SHA256SUMS)
+          chmod u+x build/arm-payload/{arm-probe,tayf-kvm-plan,tayf-kvm-board}
+          python3 tests/arm64_worker_gate.py verify --bin "$PWD/build/arm-payload" --expected "$PWD/build/arm-payload/expected.json"
