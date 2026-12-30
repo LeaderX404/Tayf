@@ -1,15 +1,6 @@
-"""Host-side receipt checks, independent of any guest engine."""
-import re
-
+"""Transport for the original Burhan serial evidence counter."""
 def serial_marker_count(serial,marker):
-    # A kept early console and the normal console can emit the exact same
-    # timestamped printk record twice. Deduplicate only adjacent identical
-    # timestamped copies, never different events or bare repeated markers.
-    count=0;last=None
-    for line in serial.splitlines():
-        if line==marker:count+=1
-        elif re.match(rb"^\[ *[0-9]+\.[0-9]+\] ",line) and line.endswith(b"] "+marker):
-            if line!=last:count+=1
-        last=line
-    return count
-
+    # Zero user steps ensures this request can never constitute an acceptance
+    # receipt. Only the native counter is consumed by this compatibility API.
+    from tools.linux_burhan import accept
+    return accept("aarch64",{"user_steps":0,"shutdown":"step-budget"},serial,marker)["marker_count"]

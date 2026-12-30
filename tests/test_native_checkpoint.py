@@ -3,6 +3,7 @@ import json
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -10,12 +11,23 @@ from universal.a64_linux import Machine as ARM
 from universal.rv64_linux import Machine as RV
 from universal.native_boot import run
 from universal.native_checkpoint import (write_checkpoint, read_checkpoint,
-                                         machine_state, canonical)
+                                         machine_state, canonical, fingerprint)
 from universal.virtio_net import Net
 
 
 class NativeCheckpoint(unittest.TestCase):
     identity = {"fixture": "checkpoint-equivalence"}
+
+    def test_evidence_worker_is_bound_to_checkpoint_identity(self):
+        root = Path(__file__).resolve().parents[1]
+        before = fingerprint(root)
+        original = Path.read_bytes
+        for changed in ("build/tayf-linux-evidence", "أصلي/بوابة-دليل-لينكس.برهان",
+                        "tools/linux_burhan.py"):
+            def modified(path):
+                return original(path) + (b"changed" if path == root / changed else b"")
+            with patch.object(Path,"read_bytes",modified):
+                self.assertNotEqual(fingerprint(root),before,changed)
 
     def machine(self, arch, budget):
         m = (ARM if arch == "aarch64" else RV)(ram_base=0, ram_size=8192,

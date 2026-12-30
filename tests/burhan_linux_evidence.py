@@ -3,7 +3,8 @@ import random,subprocess,tempfile
 from pathlib import Path
 from unittest.mock import patch
 from tools.linux_burhan import accept
-from universal.linux_evidence import serial_marker_count
+from linux_evidence_reference import serial_marker_count
+from universal.linux_evidence import serial_marker_count as native_count
 
 ROOT=Path(__file__).resolve().parents[1]
 WORKER=ROOT/"build"/"tayf-linux-evidence"
@@ -68,6 +69,15 @@ def main():
     for i,args in enumerate(cases):
         actual=accept(*args);expected=oracle(*args)
         assert actual==expected,(i,args[0],args[1],args[2][-180:],actual,expected)
+    # The compatibility API must count on the native worker, not on the oracle.
+    for i,args in enumerate(cases[:60]):
+        _,_,serial,marker=args
+        assert native_count(serial,marker)==serial_marker_count(serial,marker),i
+    with patch("tools.linux_burhan.subprocess.run",side_effect=subprocess.TimeoutExpired("gate",120)):
+        try:native_count(GOOD+MARK+END,MARK)
+        except ValueError:pass
+        else:raise AssertionError("counter fell back on native worker timeout")
+    print("TAYF_LEGACY_SERIAL_NATIVE_COUNT=60/60 exact comparisons; timeout failed closed")
     # Large stream (includes patterns and markers spanning chunk boundaries).
     serial=b"x"*65535+b"\r\n"+GOOD+line+b"\n"+line+END
     args=("aarch64",{"user_steps":1,"shutdown":"psci-system-off"},serial,MARK)
