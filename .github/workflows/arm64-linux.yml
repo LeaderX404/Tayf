@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: LeaderX404/Burhan
-          ref: 4500eb4c9cc98f4f6dfae1807a85f9786c6cac25
+          ref: 7d1605676e9e89f6ae1cc2ae2bdab2fb52b27376
           path: build/burhan-pinned
           persist-credentials: false
       - name: Build ARM64 workers using the actual Burhan cross compiler
@@ -44,7 +44,7 @@ jobs:
           d="$PWD/build/arm-cross"
           payload="$PWD/build/arm-payload"
           mkdir -p "$d" "$payload"
-          printf '%s  %s\n' ada79f4f49daad3d2c17419cf78c0f7ed1fde8f867f3483248553f9dc2fd596f "$seed" | sha256sum -c -
+          printf '%s  %s\n' 57c0e7bbc2ce60e0984547e36f1b6679e9d08309a282390a6644efd8a5c282ef "$seed" | sha256sum -c -
           for part in نواة تشغيل بذرة; do
             "$seed" "$root/لينكس/آرم64/ربط_$part.برهان" -o "$d/link-$part"
           done
@@ -58,6 +58,7 @@ jobs:
           "$d/cross" أصلي/تشغيل-لينكس-آرم.برهان -o "$payload/tayf-arm64-linux"
           "$d/cross" أصلي/تشغيل-خطة-لينكس.برهان -o "$payload/tayf-linux-plan"
           "$d/cross" أصلي/تشغيل-أرشيف-إقلاع.برهان -o "$payload/tayf-initramfs"
+          "$d/cross" أصلي/تشغيل-أرشيف-ملف.برهان -o "$payload/tayf-initramfs-file"
           "$d/cross" أصلي/مسبار-أجهزة-لينكس.برهان -o "$payload/tayf-native-guest"
           "$d/cross" أصلي/بوابة-دليل-لينكس.برهان -o "$payload/tayf-linux-evidence"
           "$d/cross" أصلي/اختبار-تحميل-صورة-لينكس.برهان -o "$payload/test-linux-image-load"
@@ -97,6 +98,7 @@ jobs:
           python3 tests/burhan_linux_load.py
           python3 tests/arm64_linux_worker_gate.py
           PYTHONPATH="$PWD:$PWD/tests" python3 tests/arm64_file_stage_gate.py
+          PYTHONPATH="$PWD:$PWD/tests" python3 tests/burhan_file_archive.py --worker build/tayf-initramfs-file
       - name: Rebuild and compare all Linux worker ELFs on ARM64
         shell: bash
         run: |
@@ -105,6 +107,7 @@ jobs:
           build/arm-compiler أصلي/تشغيل-لينكس-آرم.برهان -o "build/rebuilt/tayf-arm64-linux"
           build/arm-compiler أصلي/تشغيل-خطة-لينكس.برهان -o "build/rebuilt/tayf-linux-plan"
           build/arm-compiler أصلي/تشغيل-أرشيف-إقلاع.برهان -o "build/rebuilt/tayf-initramfs"
+          build/arm-compiler أصلي/تشغيل-أرشيف-ملف.برهان -o "build/rebuilt/tayf-initramfs-file"
           build/arm-compiler أصلي/مسبار-أجهزة-لينكس.برهان -o "build/rebuilt/tayf-native-guest"
           build/arm-compiler أصلي/بوابة-دليل-لينكس.برهان -o "build/rebuilt/tayf-linux-evidence"
           build/arm-compiler أصلي/اختبار-تحميل-صورة-لينكس.برهان -o "build/rebuilt/test-linux-image-load"
@@ -114,4 +117,4 @@ jobs:
           for f in build/rebuilt/*; do
             cmp "$f" "build/$(basename "$f")"
           done
-          echo 'TAYF_ARM64_LINUX_SELF_HOSTED=10/10 byte-identical ELF outputs'
+          echo 'TAYF_ARM64_LINUX_SELF_HOSTED=11/11 byte-identical ELF outputs'

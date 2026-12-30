@@ -21,10 +21,10 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: LeaderX404/Burhan
-          ref: 4500eb4c9cc98f4f6dfae1807a85f9786c6cac25
+          ref: 7d1605676e9e89f6ae1cc2ae2bdab2fb52b27376
           path: build/burhan-pinned
           persist-credentials: false
       - name: Build and run independent regression suite
         run: |
           export BURHAN_SEED="$PWD/build/burhan-pinned/لينكس/إكس86_64/بذرة1"
-          make test test-burhan-native-guest test-burhan-kvm-board test-burhan-native-pid1 test-burhan-gemv test-burhan-rv-linux test-burhan-kvm-plan test-burhan-simt test-burhan-arm-linux-mmu test-burhan-ethos test-burhan-q1 test-burhan-ptx test-burhan-linux-plan test-burhan-arm-linux-control test-burhan-initramfs test-burhan-arm-linux-atomic test-burhan-arm-linux-alu test-burhan-linux-launcher test-burhan-linux-evidence test-burhan-linux-load-diagnostic test-burhan-file-plan test-burhan-file-stage
+          make test test-burhan-native-guest test-burhan-kvm-board test-burhan-native-pid1 test-burhan-gemv test-burhan-rv-linux test-burhan-kvm-plan test-burhan-simt test-burhan-arm-linux-mmu test-burhan-ethos test-burhan-q1 test-burhan-ptx test-burhan-linux-plan test-burhan-arm-linux-control test-burhan-initramfs test-burhan-arm-linux-atomic test-burhan-arm-linux-alu test-burhan-linux-launcher test-burhan-linux-evidence test-burhan-linux-load-diagnostic test-burhan-file-plan test-burhan-file-stage test-burhan-file-archive
