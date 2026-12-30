@@ -76,11 +76,24 @@ class NPU:
 
 
 def iksir_q8_fixture(rows, cols):
-    """Input formulas from Iksir's pinned gemv_bench.rs; no weights downloaded."""
+    """Native Iksir Q8 fixture; no weights downloaded."""
     if type(rows) is not int or type(cols) is not int or not 1 <= rows <= MAX_DIM or not 1 <= cols <= MAX_DIM:
         raise Trap("fixture dimensions outside budget")
-    return (tuple((i * 131 + 17) % 255 - 127 for i in range(rows * cols)),
-            tuple((i * 29 + 3) % 255 - 127 for i in range(cols)))
+    import subprocess
+    from pathlib import Path
+    worker = Path(__file__).resolve().parents[1] / "build/tayf-gemv"
+    try:
+        p = subprocess.run([worker], input=f"3,0,{rows},{cols}\n", text=True,
+                           capture_output=True, check=True, timeout=60)
+        values = [tuple(map(int, line.split(","))) for line in p.stdout.splitlines()]
+        if len(values) != rows + 1 or p.stderr or any(len(row) != cols for row in values):
+            raise ValueError("native fixture shape")
+        vector, *weights = values
+        weights = tuple(chain.from_iterable(weights))
+        validate(weights, vector, rows, cols)
+        return weights, vector
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        raise Trap("native Q8 fixture execution failed") from e
 
 
 @dataclass(frozen=True)
