@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from tools.linux_burhan import accept
 from linux_evidence_reference import serial_marker_count
-from universal.linux_evidence import serial_marker_count as native_count
+from universal.linux_evidence import serial_marker_count as native_count, boot_evidence
 
 ROOT=Path(__file__).resolve().parents[1]
 WORKER=ROOT/"build"/"tayf-linux-evidence"
@@ -19,6 +19,65 @@ def oracle(arch,report,serial,marker):
            and b"Kernel panic - not syncing:" not in serial and b"TAYF_NATIVE_FAIL" not in serial)
     return {"status":"pass" if valid else "failed","pid1_status":"pass" if valid else "failed",
             "marker_count":count,"reason":None if valid else "Linux/PID1/shutdown evidence incomplete"}
+
+def compat_oracle(arch,user,stopped,shutdown,serial,marker=None,pid1_marker=None):
+    # Independent pre-migration compatibility runner policy, including the
+    # historical broad shutdown set and independent PID1 vs final FAIL.
+    count=serial_marker_count(serial,marker) if marker else 0
+    pc=serial_marker_count(serial,pid1_marker) if pid1_marker else count
+    base=bool(user>0 and stopped and shutdown in ("sbi-shutdown","sbi-legacy-shutdown","psci-system-off")
+              and all(x in serial for x in (b"Linux version ",b"Run /init as init process",b"reboot: Power down"))
+              and b"Kernel panic - not syncing:" not in serial)
+    pid=base and pc==1
+    final=bool(marker and count==1 and pid and b"TAYF_NATIVE_FAIL" not in serial)
+    return {"status":"pass" if final else "failed","pid1_status":"pass" if pid else "failed",
+            "marker_count":count,"pid1_marker_count":pc}
+
+def test_compat(cases):
+    second=b"TAYF_DEVICE_STAGE mount"
+    checks=0
+    for arch,r,serial,mark in cases:
+        args=(arch,r["user_steps"],True,r["shutdown"],serial,mark,second if checks%2 else None)
+        assert boot_evidence(*args)==compat_oracle(*args),args
+        checks+=1
+    # Explicitly exercise the independence of PID1 evidence, the final
+    # device marker, stopped state, architecture and missing markers.
+    for arch in ("aarch64","riscv64"):
+        for user in (0,1):
+            for stopped in (False,True):
+                for shutdown in (None,"sbi-shutdown","psci-system-off","step-budget"):
+                    for marker,pid in ((MARK,None),(MARK,second),(None,second),(None,None),(MARK,MARK),(b"",b"")):
+                        serial=GOOD+MARK+b"\n"+second+END+(b"TAYF_NATIVE_FAIL" if checks%3==0 else b"")
+                        args=(arch,user,stopped,shutdown,serial,marker,pid)
+                        assert boot_evidence(*args)==compat_oracle(*args),args
+                        checks+=1
+    # Both markers may straddle chunk boundaries and the duplicate
+    # printk lines must be independently deduplicated for each marker.
+    for off in (0,510,511,512,513):
+        serial=b"x"*off+b"\r\n"+GOOD+b"[ 1.00] "+MARK+b"\r\n[ 1.00] "+MARK+b"\n[ 1.01] "+second+b"\r\n[ 1.01] "+second+END
+        args=("aarch64",1,True,"psci-system-off",serial,MARK,second)
+        assert boot_evidence(*args)==compat_oracle(*args),args
+        checks+=1
+    serial=GOOD+MARK+b"\n"+second+END
+    serial+=b"x"*(2097152-len(serial))
+    args=("aarch64",1,True,"psci-system-off",serial,MARK,second)
+    assert boot_evidence(*args)==compat_oracle(*args)
+    checks+=1
+    req=("aarch64",1,True,"psci-system-off",GOOD+MARK+END,MARK,None)
+    for reply in ("1,0,1,1\n","1,1,2,1\n","0,1,1,0\n","0,0,01,1\n","1,1,1,1\nextra\n"):
+        with patch("tools.linux_burhan.subprocess.run",return_value=subprocess.CompletedProcess([],0,reply,"")):
+            try:boot_evidence(*req)
+            except ValueError:pass
+            else:raise AssertionError("invalid compatibility receipt accepted")
+    with patch("tools.linux_burhan.subprocess.run",side_effect=subprocess.TimeoutExpired("gate",120)):
+        try:boot_evidence(*req)
+        except ValueError:pass
+        else:raise AssertionError("compatibility fallback on timeout")
+    for wire in ("1,1,0,2\npsci-system-off\n50\n51\n","1,1,0,1\npsci-system-off\n50\n",
+                 "1,1,0,1\npsci-system-off\n50\nzz\n"):
+        r=subprocess.run([str(WORKER)],input=wire,text=True,capture_output=True,timeout=10)
+        assert r.returncode!=0 and not r.stdout,(wire,r)
+    print(f"TAYF_COMPAT_NATIVE_POLICY={checks}/{checks} exact dual-marker decisions; 9/9 fail-closed")
 
 def main():
     rng=random.Random(0x54415946)
@@ -69,6 +128,7 @@ def main():
     for i,args in enumerate(cases):
         actual=accept(*args);expected=oracle(*args)
         assert actual==expected,(i,args[0],args[1],args[2][-180:],actual,expected)
+    test_compat(cases)
     # The compatibility API must count on the native worker, not on the oracle.
     for i,args in enumerate(cases[:60]):
         _,_,serial,marker=args

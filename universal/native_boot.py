@@ -12,7 +12,7 @@ from .a64_linux import Machine as ARM
 
 ARCH={"riscv64":(RV,0x80000000,243,b"RSC\x05"),"aarch64":(ARM,0x40000000,183,b"ARM\x64")}
 from .linux_plan import image_info, plan as boot_plan
-from .linux_evidence import serial_marker_count
+from .linux_evidence import serial_marker_count, boot_evidence
 
 def prepare(arch,kernel,initramfs,*,ram_size=128<<20,disk=None,cmdline=None,budget=10_000_000):
     entry,rd,dt,size,cmdline,dtb=boot_plan(arch,kernel,initramfs,ram_size,disk,cmdline)
@@ -55,11 +55,5 @@ def run(m,arch,*,require_marker=None,pid1_marker=None,progress=None,service=None
             ("A64 native step budget","RV64 native step budget") and m.steps!=last_checkpoint):
         save()
     serial=bytes(m.uart.output);traps=(m.traps if arch=="riscv64" else m.exceptions)
-    marker_count=serial_marker_count(serial,require_marker) if require_marker else 0
-    # A stop or serial string alone is insufficient. Require a userspace
-    # transition plus actual guest shutdown and Linux serial identification.
-    base=bool(user_steps>0 and m.stopped and m.stop_reason in ("sbi-shutdown","sbi-legacy-shutdown","psci-system-off") and b"reboot: Power down" in serial and b"Kernel panic - not syncing:" not in serial and b"Linux version " in serial and b"Run /init as init process" in serial)
-    pid1_count=serial_marker_count(serial,pid1_marker) if pid1_marker else marker_count
-    pid1_pass=base and pid1_count==1
-    passed=bool(require_marker and marker_count==1 and pid1_pass and b"TAYF_NATIVE_FAIL" not in serial)
-    return {"status":"pass" if passed else "failed","backend":"tayf-native-independent","steps":m.steps,"requested_budget":m.budget,"user_steps":user_steps,"last_pc":hex(m.pc),"recent_pc":[hex(x) for x in recent],"trap_count":len(traps),"recent_traps":traps[-8:],"device_faults":m.device_faults,"serial_bytes":len(serial),"serial_sha256":hashlib.sha256(serial).hexdigest(),"marker_count":marker_count,"pid1_marker_count":pid1_count,"pid1_status":"pass" if pid1_pass else "failed","shutdown":m.stop_reason,"reason":reason or (None if passed else "Linux/PID1/shutdown evidence incomplete")}
+    evidence=boot_evidence(arch,user_steps,m.stopped,m.stop_reason,serial,require_marker,pid1_marker)
+    return {**evidence,"backend":"tayf-native-independent","steps":m.steps,"requested_budget":m.budget,"user_steps":user_steps,"last_pc":hex(m.pc),"recent_pc":[hex(x) for x in recent],"trap_count":len(traps),"recent_traps":traps[-8:],"device_faults":m.device_faults,"serial_bytes":len(serial),"serial_sha256":hashlib.sha256(serial).hexdigest(),"shutdown":m.stop_reason,"reason":reason or (None if evidence["status"]=="pass" else "Linux/PID1/shutdown evidence incomplete")}

@@ -66,28 +66,36 @@ def execute(arch,kernel,initramfs,*,ram_size,budget,cmdline,timeout):
             "shutdown":reason,"serial_bytes":len(serial),"serial_sha256":sha(serial),
             "layout":layout,"engine_sha256":engine_sha256},serial,dtb
 
-def accept(arch,result,serial,marker):
-    """Transport bounded byte evidence to the original Burhan acceptance gate."""
+def _evidence_request(arch,user,shutdown,serial,marker,stopped=None,pid1_marker=None):
     worker=ROOT/"build"/"tayf-linux-evidence"
     if not worker.is_file():
         raise ValueError("native evidence gate missing: make build/tayf-linux-evidence BURHAN_SEED=...")
-    user=result["user_steps"];shutdown=result["shutdown"]
     if (arch not in RUNNERS or type(user) is not int or not 0<=user<=500_000_000
             or not isinstance(shutdown,str) or not shutdown.isascii()
             or "\r" in shutdown or "\n" in shutdown or len(shutdown)>256
             or not isinstance(marker,bytes) or not isinstance(serial,bytes)
-            or len(marker)>1024 or len(serial)>2097152):
+            or len(marker)>1024 or len(serial)>2097152
+            or (stopped is not None and (type(stopped) is not bool or
+                not isinstance(pid1_marker,bytes) or len(pid1_marker)>1024))):
         raise ValueError("native evidence transport bounds")
     arch_id={"riscv64":0,"aarch64":1}[arch]
-    wire=f"{arch_id},{user},{len(serial)}\n{shutdown}\n{marker.hex()}\n"+"".join(
-        serial[i:i+512].hex()+"\n" for i in range(0,len(serial),512))
+    head=f"{arch_id},{user},{len(serial)}"
+    if stopped is not None:head+=f",{int(stopped)}"
+    wire=f"{head}\n{shutdown}\n{marker.hex()}\n"
+    if stopped is not None:wire+=pid1_marker.hex()+"\n"
+    wire+="".join(serial[i:i+512].hex()+"\n" for i in range(0,len(serial),512))
     try:
         proc=subprocess.run([str(worker)],input=wire,text=True,capture_output=True,timeout=120)
     except (OSError,subprocess.TimeoutExpired) as exc:
         raise ValueError("native evidence gate unavailable") from exc
     if proc.returncode or proc.stderr:
         raise ValueError("native evidence rejected: "+proc.stderr.strip()[:256])
-    match=re.fullmatch(r"([01]),(0|[1-9][0-9]*)\n",proc.stdout)
+    return proc.stdout
+
+def accept(arch,result,serial,marker):
+    """Transport bounded byte evidence to the original Burhan acceptance gate."""
+    reply=_evidence_request(arch,result["user_steps"],result["shutdown"],serial,marker)
+    match=re.fullmatch(r"([01]),(0|[1-9][0-9]*)\n",reply)
     if not match:
         raise ValueError("invalid native evidence receipt")
     passed=match[1]=="1";count=int(match[2])
@@ -95,6 +103,24 @@ def accept(arch,result,serial,marker):
         raise ValueError("invalid native evidence counters")
     return {"status":"pass" if passed else "failed","pid1_status":"pass" if passed else "failed",
             "marker_count":count,"reason":None if passed else "Linux/PID1/shutdown evidence incomplete"}
+
+def compat_accept(arch,user,stopped,shutdown,serial,marker=None,pid1_marker=None):
+    """Native decision and both counters for the checkpoint-capable compatibility engine."""
+    if type(stopped) is not bool or (marker is not None and not isinstance(marker,bytes)) or (pid1_marker is not None and not isinstance(pid1_marker,bytes)):
+        raise ValueError("native compatibility evidence types")
+    reply=_evidence_request(arch,user,"" if shutdown is None else shutdown,serial,
+                            marker or b"",stopped,pid1_marker or b"")
+    m=re.fullmatch(r"([01]),([01]),(0|[1-9][0-9]*),(0|[1-9][0-9]*)\n",reply)
+    if not m:
+        raise ValueError("invalid native compatibility receipt")
+    passed,pid1_pass,count,pid1_count=map(int,m.groups())
+    if (max(count,pid1_count)>len(serial)+1 or (not marker and count!=0)
+            or (not pid1_marker and count!=pid1_count)
+            or (passed and (not pid1_pass or count!=1 or not marker))
+            or (pid1_pass and (pid1_count!=1 or not stopped or user==0))):
+        raise ValueError("invalid native compatibility counters")
+    return {"status":"pass" if passed else "failed","pid1_status":"pass" if pid1_pass else "failed",
+            "marker_count":count,"pid1_marker_count":pid1_count}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
