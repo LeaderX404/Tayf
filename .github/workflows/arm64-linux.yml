@@ -1,0 +1,110 @@
+name: Tayf ARM64 Linux worker qualification
+
+on:
+  pull_request:
+    paths:
+      - 'أصلي/**'
+      - '.github/workflows/arm64-linux.yml'
+      - 'tests/**'
+      - 'tools/**'
+      - 'Makefile'
+  push:
+    branches: [main]
+    paths:
+      - 'أصلي/**'
+      - '.github/workflows/arm64-linux.yml'
+      - 'tests/**'
+      - 'tools/**'
+      - 'Makefile'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cross-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Checkout pinned Burhan
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: LeaderX404/Burhan
+          ref: 9375f77cd0ddb23986cc85346d0c11ee1a532ae6
+          path: build/burhan-pinned
+          persist-credentials: false
+      - name: Build ARM64 workers using the actual Burhan cross compiler
+        shell: bash
+        run: |
+          root="$PWD/build/burhan-pinned"
+          seed="$root/لينكس/إكس86_64/بذرة1"
+          d="$PWD/build/arm-cross"
+          payload="$PWD/build/arm-payload"
+          mkdir -p "$d" "$payload"
+          printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$seed" | sha256sum -c -
+          for part in نواة تشغيل بذرة; do
+            "$seed" "$root/لينكس/آرم64/ربط_$part.برهان" -o "$d/link-$part"
+          done
+          "$d/link-نواة" "$root" > "$d/core.برهان"
+          "$seed" "$d/core.برهان" -o "$d/core"
+          "$d/link-تشغيل" "$root" > "$d/runtime.برهان"
+          "$d/core" < "$d/runtime.برهان" > "$d/runtime.hex"
+          "$d/link-بذرة" "$root" "$d/runtime.hex" > "$d/cross.برهان"
+          "$seed" "$d/cross.برهان" -o "$d/cross"
+          "$d/cross" أصلي/تشغيل-لينكس-ريسك.برهان -o "$payload/tayf-rv64-linux"
+          "$d/cross" أصلي/تشغيل-لينكس-آرم.برهان -o "$payload/tayf-arm64-linux"
+          "$d/cross" أصلي/تشغيل-خطة-لينكس.برهان -o "$payload/tayf-linux-plan"
+          "$d/cross" أصلي/تشغيل-أرشيف-إقلاع.برهان -o "$payload/tayf-initramfs"
+          "$d/cross" أصلي/مسبار-أجهزة-لينكس.برهان -o "$payload/tayf-native-guest"
+          "$d/cross" أصلي/بوابة-دليل-لينكس.برهان -o "$payload/tayf-linux-evidence"
+          "$d/cross" أصلي/اختبار-تحميل-صورة-لينكس.برهان -o "$payload/test-linux-image-load"
+          "$d/cross" "$d/cross.برهان" -o "$payload/arm-compiler"
+          for f in "$payload"/*; do
+            LC_ALL=C readelf -h "$f" | grep -E 'Machine:.*AArch64'
+          done
+          (cd "$payload"; sha256sum * > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tayf-arm-linux-workers
+          path: build/arm-payload
+          if-no-files-found: error
+          retention-days: 3
+  native-arm:
+    needs: cross-build
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: tayf-arm-linux-workers
+          path: build
+      - name: Verify and execute native Linux workers on ARM64
+        shell: bash
+        run: |
+          test "$(uname -m)" = aarch64
+          (cd build; sha256sum -c SHA256SUMS)
+          chmod u+x build/tayf-* build/test-linux-image-load build/arm-compiler
+          PYTHONPATH="$PWD:$PWD/tests" python3 tests/burhan_linux_launcher.py
+          python3 tests/burhan_linux_load.py
+          python3 tests/arm64_linux_worker_gate.py
+      - name: Rebuild and compare all Linux worker ELFs on ARM64
+        shell: bash
+        run: |
+          mkdir -p build/rebuilt
+          build/arm-compiler أصلي/تشغيل-لينكس-ريسك.برهان -o "build/rebuilt/tayf-rv64-linux"
+          build/arm-compiler أصلي/تشغيل-لينكس-آرم.برهان -o "build/rebuilt/tayf-arm64-linux"
+          build/arm-compiler أصلي/تشغيل-خطة-لينكس.برهان -o "build/rebuilt/tayf-linux-plan"
+          build/arm-compiler أصلي/تشغيل-أرشيف-إقلاع.برهان -o "build/rebuilt/tayf-initramfs"
+          build/arm-compiler أصلي/مسبار-أجهزة-لينكس.برهان -o "build/rebuilt/tayf-native-guest"
+          build/arm-compiler أصلي/بوابة-دليل-لينكس.برهان -o "build/rebuilt/tayf-linux-evidence"
+          build/arm-compiler أصلي/اختبار-تحميل-صورة-لينكس.برهان -o "build/rebuilt/test-linux-image-load"
+          for f in build/rebuilt/*; do
+            cmp "$f" "build/$(basename "$f")"
+          done
+          echo 'TAYF_ARM64_LINUX_SELF_HOSTED=7/7 byte-identical ELF outputs'
