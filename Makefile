@@ -87,7 +87,7 @@ test-ecosystem-u6: build/tayf-ethos build/tayf-ptx
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/u6_ecosystem_gate.py --seed "$(BURHAN_SEED)" --wasm-seed "$(BURHAN_WASM_SEED)" --rukn-root "$(RUKN_ROOT)" --bdb-root "$(BDB_ROOT)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)" --mazal-root "$(MAZAL_ROOT)"
 
 .PHONY: test-native
-test-native: build/tayf-native-guest build/tayf-native-pid1 build/tayf-linux-plan build/tayf-initramfs
+test-native: build/tayf-linux-evidence build/tayf-native-guest build/tayf-native-pid1 build/tayf-linux-plan build/tayf-initramfs
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_native*.py'
 
 # External CPU references are optional; never linked to Tayf or used for boot.
@@ -95,16 +95,16 @@ test-native: build/tayf-native-guest build/tayf-native-pid1 build/tayf-linux-pla
 test-native-differential:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/native_differential.py --reference "$(TINYEMU_REFERENCE)" --unicorn "$(UNICORN_REFERENCE)"
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/native_a64_differential.py --reference "$(UNICORN_REFERENCE)"
-test-native-live: build/tayf-native-guest build/tayf-native-pid1 build/tayf-linux-plan build/tayf-initramfs
+test-native-live: build/tayf-linux-evidence build/tayf-native-guest build/tayf-native-pid1 build/tayf-linux-plan build/tayf-initramfs
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_live_gate.py --seed "$(BURHAN_SEED)" --mirsad-root "$(MIRSAD_ROOT)" --raqim-root "$(RAQIM_ROOT)" --rv-kernel "$(RV_IMAGE)" --arm-kernel "$(ARM_IMAGE)" --out "$(LIVE_OUT)"
 test-native-evidence:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_evidence_gate.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --rv-diff "$(RV_DIFF)" --arm-diff "$(ARM_DIFF)" --rv-boot "$(RV_BOOT)" --arm-boot "$(ARM_BOOT)" --live "$(LIVE_OUT)" --out "$(EVIDENCE_OUT)"
 
 # Strict acceptance: missing engines/receipts never become PASS.
 .PHONY: test-u6-closure test-u6-closure-db
-test-u6-closure: build/tayf-native-guest build/tayf-initramfs
+test-u6-closure: build/tayf-linux-evidence build/tayf-native-guest build/tayf-initramfs
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 tests/u6_closure_gate.py --nonce "$(U6_NONCE)" $(if $(RV_BOOT),--native-rv "$(RV_BOOT)") $(if $(ARM_BOOT),--native-arm "$(ARM_BOOT)") $(if $(RV_PID1),--pid1-rv "$(RV_PID1)") $(if $(ARM_PID1),--pid1-arm "$(ARM_PID1)") $(if $(QEMU_USER),--qemu-user "$(QEMU_USER)") $(if $(QEMU_RV_SYSTEM),--qemu-system-rv "$(QEMU_RV_SYSTEM)") $(if $(QEMU_ARM_SYSTEM),--qemu-system-arm "$(QEMU_ARM_SYSTEM)") $(if $(U6_COMPETITORS),--competitors "$(U6_COMPETITORS)")
-test-u6-closure-db: build/tayf-native-guest build/tayf-initramfs
+test-u6-closure-db: build/tayf-linux-evidence build/tayf-native-guest build/tayf-initramfs
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/u6_closure_db.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --native-rv "$(RV_BOOT)" --qemu-user "$(QEMU_USER)" --qemu-system-rv "$(QEMU_RV_SYSTEM)" --nonce "$(U6_NONCE)" --out "$(EVIDENCE_OUT)"
 
 # Checkpoint equivalence is not the PID1/guest-device closure gate.
@@ -118,7 +118,7 @@ test-native-checkpoint-db:
 .PHONY: test-native-hotpaths-real test-native-upgrade test-native-upgrade-db
 test-native-hotpaths-real:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_hotpath_gate.py --reference "$(REFERENCE_BOOT)" --optimized "$(OPTIMIZED_BOOT)"
-test-native-upgrade: build/tayf-native-guest build/tayf-native-pid1 build/tayf-linux-plan build/tayf-initramfs
+test-native-upgrade: build/tayf-linux-evidence build/tayf-native-guest build/tayf-native-pid1 build/tayf-linux-plan build/tayf-initramfs
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_checkpoint_upgrade.py --reference "$(REFERENCE_ENGINE)" --optimized . --checkpoint "$(SOURCE_CHECKPOINT)" --kernel "$(ARM_IMAGE)" --old-fingerprint "$(REFERENCE_FINGERPRINT)" --delta "$(UPGRADE_DELTA)" --out "$(UPGRADE_OUT)"
 test-native-upgrade-db:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/native_checkpoint_upgrade_db.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --qualified "$(UPGRADE_OUT)" --out "$(EVIDENCE_OUT)"
@@ -127,7 +127,7 @@ test-native-upgrade-db:
 .PHONY: test-integration-sources test-closure-plumbing
 test-integration-sources:
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/integration_sources.py --seed "$(BURHAN_SEED)" --bdb-root "$(BDB_ROOT)" --mirsad-root "$(MIRSAD_ROOT)"
-test-closure-plumbing: build/tayf-native-guest build/tayf-initramfs
+test-closure-plumbing: build/tayf-linux-evidence build/tayf-native-guest build/tayf-initramfs
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_u6_closure.py
 
 # Native Burhan component differential gate. The legacy engine remains the
