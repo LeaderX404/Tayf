@@ -7,7 +7,7 @@ import tempfile
 
 from universal.models import world
 
-SEED_SHA256 = "7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea"
+SEED_SHA256 = "13d1c410db9c77c4729f72208f9ea3fb4648cc84b07f8b770d8327bb7d392dc3"
 SOURCE = Path(__file__).resolve().parent / "fixtures/dot-oracle.برهان"
 
 
