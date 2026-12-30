@@ -3,7 +3,7 @@ import argparse, hashlib, math, random, struct, subprocess, tempfile
 from pathlib import Path
 from burhan_devices import ROOT,SEED_SHA256
 from universal.npu_q1 import q1, iksir_fixture
-from npu_q1_reference import q1 as reference
+from npu_q1_reference import q1 as reference, iksir_fixture as ref_fixture
 from universal.rv32 import Trap
 
 def f(x):return struct.unpack("<f",struct.pack("<I",x))[0]
@@ -55,6 +55,18 @@ def main():
             assert got["dots"]==want["dots"] and got["popcount_ops"]==want["popcount_ops"]
             assert tuple(map(b,got["output"]))==tuple(map(b,want["output"])),(i,got,want)
         count+=1
+    shapes=((1,32),(1,512),(512,32),(3,64),(512,512))
+    for rows,cols in shapes:
+        w,x,s=iksir_fixture(rows,cols)
+        rw,rx,rs=ref_fixture(rows,cols)
+        assert w==rw and tuple(map(b,x))==tuple(map(b,rx)) and tuple(map(b,s))==tuple(map(b,rs)),(rows,cols)
+    print(f"TAYF_NATIVE_Q1_FIXTURE={len(shapes)}/{len(shapes)} exact independent comparisons",flush=True)
+    invalid=("0,32,-1","513,32,-1","1,31,-1","1,544,-1","1,33,-1")
+    for head in invalid:
+        r=subprocess.run([ROOT/"build/tayf-q1"],input=head+"\n",
+                         text=True,capture_output=True,timeout=10)
+        assert r.returncode!=0,head
+    print(f"TAYF_NATIVE_Q1_FIXTURE_REJECT={len(invalid)}/{len(invalid)}",flush=True)
     for rows,cols in ((3,64),(512,512)):
         w,x,s=iksir_fixture(rows,cols)
         got=q1(w,x,s,rows,cols);want=reference(w,x,s,rows,cols)
