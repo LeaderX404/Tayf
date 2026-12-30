@@ -56,12 +56,13 @@ jobs:
           "$d/cross" "$d/مسبار.برهان" -o "$payload/arm-probe"
           "$d/cross" أصلي/تشغيل-خطة-عتاد.برهان -o "$payload/tayf-kvm-plan"
           "$d/cross" أصلي/لوحة-كي-في-إم.برهان -o "$payload/tayf-kvm-board"
-          for f in "$payload"/arm-probe "$payload"/tayf-kvm-*; do
+          "$d/cross" "$d/cross.برهان" -o "$payload/arm-compiler"
+          for f in "$payload"/arm-probe "$payload"/arm-compiler "$payload"/tayf-kvm-*; do
             LC_ALL=C readelf -h "$f" | grep -E 'Machine:.*AArch64'
           done
           make build/tayf-kvm-plan build/tayf-kvm-board BURHAN_SEED="$seed"
           python3 tests/arm64_worker_gate.py generate --bin "$PWD/build" --expected "$payload/expected.json"
-          (cd "$payload"; sha256sum arm-probe tayf-kvm-plan tayf-kvm-board expected.json > SHA256SUMS)
+          (cd "$payload"; sha256sum arm-probe arm-compiler tayf-kvm-plan tayf-kvm-board expected.json > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: tayf-arm-workers
@@ -84,5 +85,29 @@ jobs:
         shell: bash
         run: |
           (cd build/arm-payload; sha256sum -c SHA256SUMS)
-          chmod u+x build/arm-payload/{arm-probe,tayf-kvm-plan,tayf-kvm-board}
+          chmod u+x build/arm-payload/{arm-probe,arm-compiler,tayf-kvm-plan,tayf-kvm-board}
           python3 tests/arm64_worker_gate.py verify --bin "$PWD/build/arm-payload" --expected "$PWD/build/arm-payload/expected.json"
+      - name: Rebuild Tayf with the ARM64-hosted Burhan compiler
+        shell: bash
+        run: |
+          payload="$PWD/build/arm-payload"
+          native="$PWD/build/arm-native"
+          mkdir -p "$native"
+          printf 'اطبع_سطر 42\n' > "$native/مسبار.برهان"
+          "$payload/arm-compiler" "$native/مسبار.برهان" -o "$native/arm-probe"
+          "$payload/arm-compiler" أصلي/تشغيل-خطة-عتاد.برهان -o "$native/tayf-kvm-plan"
+          "$payload/arm-compiler" أصلي/لوحة-كي-في-إم.برهان -o "$native/tayf-kvm-board"
+          python3 tests/arm64_worker_gate.py verify --bin "$native" --expected "$payload/expected.json"
+          for f in arm-probe tayf-kvm-plan tayf-kvm-board; do
+            cmp "$native/$f" "$payload/$f"
+          done
+          echo 'TAYF_ARM64_SELF_HOSTED=3/3 byte-identical ELF outputs'
+
+      - name: Record KVM host availability separately from worker qualification
+        shell: bash
+        run: |
+          if test -c /dev/kvm && test -r /dev/kvm && test -w /dev/kvm; then
+            echo 'TAYF_ARM64_KVM_DEVICE=present-accessible; KVM_RUN not tested'
+          else
+            echo 'TAYF_ARM64_KVM_DEVICE=unavailable; live KVM qualification blocked'
+          fi
