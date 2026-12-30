@@ -64,7 +64,7 @@ test-ecosystem:
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf-initramfs-file build/tayf-kvm-smoke-arm64 build/tayf-kvm-probe-generator build/tayf-kvm-probe-arm64 build/tayf-linux-device-evidence build/tayf-native-guest build/tayf-kvm-board build/tayf-native-pid1 build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
+	rm -f build/tayf-board-files build/tayf-initramfs-file build/tayf-kvm-smoke-arm64 build/tayf-kvm-probe-generator build/tayf-kvm-probe-arm64 build/tayf-linux-device-evidence build/tayf-native-guest build/tayf-kvm-board build/tayf-native-pid1 build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5: build/tayf-ethos build/tayf-ptx
@@ -408,7 +408,7 @@ build/tayf-native-pid1: أصلي/مولد-ضيف-لينكس.برهان أصلي/
 test-burhan-native-pid1: build/tayf-native-pid1
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_native_pid1.py
 
-build/tayf-kvm-board: أصلي/لوحة-كي-في-إم.برهان أصلي/شجرة-أجهزة-لينكس.برهان | build
+build/tayf-kvm-board: أصلي/لوحة-كي-في-إم.برهان أصلي/بناء-لوحة-كي-في-إم.برهان أصلي/شجرة-أجهزة-لينكس.برهان | build
 	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
 	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.kvm-board-XXXXXXXX)"; \
 	trap 'rm -rf -- "$$dir"' EXIT; \
@@ -526,3 +526,16 @@ build/tayf-initramfs-file: أصلي/تشغيل-أرشيف-ملف.برهان أص
 .PHONY: test-burhan-file-archive
 test-burhan-file-archive: build/tayf-initramfs-file
 	PYTHONPATH=.:tests PYTHONDONTWRITEBYTECODE=1 python3 tests/burhan_file_archive.py --worker build/tayf-initramfs-file
+
+# Direct binary FDT from Image/initrd without a Python data-path.
+build/tayf-board-files: أصلي/تشغيل-لوحة-ملفات.برهان أصلي/بناء-لوحة-كي-في-إم.برهان أصلي/شجرة-أجهزة-لينكس.برهان أصلي/خطة-إقلاع-عتاد.برهان أصلي/كلمات64.برهان | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.board-files-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 57c0e7bbc2ce60e0984547e36f1b6679e9d08309a282390a6644efd8a5c282ef "$$seed" | sha256sum -c -; \
+	"$$seed" "$<" -o "$$dir/tayf-board-files"; \
+	mv -- "$$dir/tayf-board-files" "$@"
+
+.PHONY: test-burhan-file-board
+test-burhan-file-board: build/tayf-board-files build/tayf
+	PYTHONPATH=.:tests PYTHONDONTWRITEBYTECODE=1 python3 tests/burhan_file_board.py --worker build/tayf-board-files --c-oracle build/tayf
