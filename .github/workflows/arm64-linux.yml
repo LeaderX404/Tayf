@@ -60,6 +60,8 @@ jobs:
           "$d/cross" أصلي/تشغيل-أرشيف-إقلاع.برهان -o "$payload/tayf-initramfs"
           "$d/cross" أصلي/تشغيل-أرشيف-ملف.برهان -o "$payload/tayf-initramfs-file"
           "$d/cross" أصلي/مسبار-أجهزة-لينكس.برهان -o "$payload/tayf-native-guest"
+          "$d/cross" أصلي/تشغيل-ضيف-ثنائي.برهان -o "$payload/tayf-guest-binary"
+          "$d/cross" أصلي/تشغيل-لوحة-ملفات.برهان -o "$payload/tayf-board-files"
           "$d/cross" أصلي/بوابة-دليل-لينكس.برهان -o "$payload/tayf-linux-evidence"
           "$d/cross" أصلي/اختبار-تحميل-صورة-لينكس.برهان -o "$payload/test-linux-image-load"
           "$d/cross" أصلي/تشغيل-ملفات-عتاد.برهان -o "$payload/tayf-plan-files"
@@ -99,6 +101,8 @@ jobs:
           python3 tests/arm64_linux_worker_gate.py
           PYTHONPATH="$PWD:$PWD/tests" python3 tests/arm64_file_stage_gate.py
           PYTHONPATH="$PWD:$PWD/tests" python3 tests/burhan_file_archive.py --worker build/tayf-initramfs-file
+          PYTHONPATH="$PWD:$PWD/tests" python3 tests/burhan_guest_binary.py --worker build/tayf-guest-binary
+          PYTHONPATH="$PWD:$PWD/tests" python3 tests/burhan_binary_chain.py --bin build
       - name: Rebuild and compare all Linux worker ELFs on ARM64
         shell: bash
         run: |
@@ -109,6 +113,8 @@ jobs:
           build/arm-compiler أصلي/تشغيل-أرشيف-إقلاع.برهان -o "build/rebuilt/tayf-initramfs"
           build/arm-compiler أصلي/تشغيل-أرشيف-ملف.برهان -o "build/rebuilt/tayf-initramfs-file"
           build/arm-compiler أصلي/مسبار-أجهزة-لينكس.برهان -o "build/rebuilt/tayf-native-guest"
+          build/arm-compiler أصلي/تشغيل-ضيف-ثنائي.برهان -o "build/rebuilt/tayf-guest-binary"
+          build/arm-compiler أصلي/تشغيل-لوحة-ملفات.برهان -o "build/rebuilt/tayf-board-files"
           build/arm-compiler أصلي/بوابة-دليل-لينكس.برهان -o "build/rebuilt/tayf-linux-evidence"
           build/arm-compiler أصلي/اختبار-تحميل-صورة-لينكس.برهان -o "build/rebuilt/test-linux-image-load"
           build/arm-compiler أصلي/تشغيل-ملفات-عتاد.برهان -o "build/rebuilt/tayf-plan-files"
@@ -117,4 +123,4 @@ jobs:
           for f in build/rebuilt/*; do
             cmp "$f" "build/$(basename "$f")"
           done
-          echo 'TAYF_ARM64_LINUX_SELF_HOSTED=11/11 byte-identical ELF outputs'
+          echo 'TAYF_ARM64_LINUX_SELF_HOSTED=13/13 byte-identical ELF outputs'
