@@ -5,6 +5,7 @@ on:
     paths:
       - 'أصلي/**'
       - 'tests/arm64_worker_gate.py'
+      - 'tests/kvm_native_probe_gate.py'
       - '.github/workflows/arm64-qualification.yml'
       - 'Makefile'
   push:
@@ -12,6 +13,7 @@ on:
     paths:
       - 'أصلي/**'
       - 'tests/arm64_worker_gate.py'
+      - 'tests/kvm_native_probe_gate.py'
       - '.github/workflows/arm64-qualification.yml'
       - 'Makefile'
   workflow_dispatch:
@@ -62,7 +64,10 @@ jobs:
           done
           make build/tayf-kvm-plan build/tayf-kvm-board BURHAN_SEED="$seed"
           python3 tests/arm64_worker_gate.py generate --bin "$PWD/build" --expected "$payload/expected.json"
-          (cd "$payload"; sha256sum arm-probe arm-compiler tayf-kvm-plan tayf-kvm-board expected.json > SHA256SUMS)
+          make build/tayf-kvm-probe-generator build/tayf-kvm-probe-arm64 BURHAN_SEED="$seed"
+          PYTHONPATH=.:tests python3 tests/kvm_native_probe_gate.py generate --generator "$PWD/build/tayf-kvm-probe-generator" --out "$payload/kvm-probe"
+          cmp build/tayf-kvm-probe-arm64 "$payload/kvm-probe/hardware"
+          (cd "$payload"; sha256sum arm-probe arm-compiler tayf-kvm-plan tayf-kvm-board expected.json kvm-probe/{hardware,null,missing} > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: tayf-arm-workers
@@ -103,6 +108,18 @@ jobs:
           done
           echo 'TAYF_ARM64_SELF_HOSTED=3/3 byte-identical ELF outputs'
 
+      - name: Test native KVM probe with actual ARM64 kernel and compare native generator
+        shell: bash
+        run: |
+          payload="$PWD/build/arm-payload"
+          native="$PWD/build/arm-native"
+          chmod u+x "$payload"/kvm-probe/{hardware,null,missing}
+          PYTHONPATH=.:tests python3 tests/kvm_native_probe_gate.py native --out "$payload/kvm-probe"
+          "$payload/arm-compiler" أصلي/مسبار-كي-في-إم.برهان -o "$native/kvm-generator"
+          PYTHONPATH=.:tests python3 tests/kvm_native_probe_gate.py generate --generator "$native/kvm-generator" --out "$native/kvm-probe"
+          for f in hardware null missing; do
+            cmp "$payload/kvm-probe/$f" "$native/kvm-probe/$f"
+          done
       - name: Record KVM host availability separately from worker qualification
         shell: bash
         run: |
