@@ -1,5 +1,6 @@
 """Small independent-engine regression tests, never presented as Linux boots."""
 import struct,unittest
+from pathlib import Path
 from universal.native_boot import prepare,run,image_info,serial_marker_count
 from universal.rv64_linux import Machine as RV,SBI_TIME,SATP
 from universal.a64_linux import Machine as ARM
@@ -137,6 +138,23 @@ class Native(unittest.TestCase):
         m.uart.output.extend(b"Kernel panic - not syncing: regression fixture")
         r=run(m,"aarch64",require_marker=b"marker")
         self.assertEqual((r["status"],r["reason"],r["steps"]),("failed","Linux kernel panic observed",4096))
+    def test_native_dual_marker_acceptance_through_runner(self):
+        # Synthetic stopped machine, not a Linux boot. PID1 remains an
+        # independent observation even when the final device gate fails.
+        from unittest.mock import patch
+        m=ARM(ram_base=0,ram_size=4096,budget=1)
+        m.stopped=True;m.stop_reason="psci-system-off"
+        m.uart.output.extend(b"Linux version witness\nRun /init as init process\nPID1\nDEVICE\nreboot: Power down\n")
+        resume={"recent_pc":[],"user_steps":1,"last_serial_size":0}
+        args={"require_marker":b"DEVICE","pid1_marker":b"PID1","resume":resume}
+        r=run(m,"aarch64",**args)
+        self.assertEqual((r["status"],r["pid1_status"],r["marker_count"],r["pid1_marker_count"]),("pass","pass",1,1))
+        m.uart.output.extend(b"TAYF_NATIVE_FAIL\n")
+        r=run(m,"aarch64",**args)
+        self.assertEqual((r["status"],r["pid1_status"]),("failed","pass"))
+        with patch("tools.linux_burhan.ROOT",Path("/nonexistent-tayf-test-root")):
+            with self.assertRaises(ValueError):run(m,"aarch64",**args)
+
     def test_serial_spoof_not_boot(self):
         m=ARM(ram_base=0,ram_size=4096,budget=1)
         m.uart.output.extend(b"Linux version fake\nRun /init as init process\nmarker\n")
