@@ -19,7 +19,7 @@ build/arm64-init.o: tests/fixtures/arm64-init.S | build
 	$(ARM64_AS) -o $@ $<
 build/arm64-init: build/arm64-init.o
 	$(ARM64_LD) -static -no-pie --build-id=none -o $@ $<
-test: build/tayf-kvm-board build/tayf-initramfs build/tayf build/test-guest build/test-stage build/test-uart
+test: build/tayf-kvm-board build/tayf-kvm-plan build/tayf-initramfs build/tayf build/test-guest build/test-stage build/test-uart
 	./build/test-uart
 	./build/test-guest
 	sh tests/test_cli.sh
@@ -415,7 +415,7 @@ build/tayf-kvm-board: أصلي/لوحة-كي-في-إم.برهان أصلي/شج�
 	mv -- "$$dir/tayf-kvm-board" "$@"
 
 .PHONY: test-burhan-kvm-board
-test-burhan-kvm-board: build/tayf-kvm-board build/tayf
+test-burhan-kvm-board: build/tayf-kvm-board build/tayf-kvm-plan build/tayf
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/burhan_kvm_board.py
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/test_board.py
 
