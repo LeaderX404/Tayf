@@ -2,7 +2,7 @@
 import argparse,hashlib,json,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-SEED_SHA="ada79f4f49daad3d2c17419cf78c0f7ed1fde8f867f3483248553f9dc2fd596f"
+SEED_SHA="57c0e7bbc2ce60e0984547e36f1b6679e9d08309a282390a6644efd8a5c282ef"
 EXPECTED={"riscv64":"c7cb21efbf2810c8556cb055aa812807e82b2aaee76e5790f4b112ff1f9f9df5",
           "aarch64":"dbe1ff1bbc30e2771676a16a88eb397ad3e9884cba7c5b1db2bd576dc449fe40"}
 def attempt(data):
