@@ -34,6 +34,7 @@ test: build/tayf-kvm-board build/tayf-kvm-plan build/tayf-initramfs build/tayf b
 	$(MAKE) test-u6
 	$(MAKE) test-native
 	$(MAKE) test-closure-plumbing
+	$(MAKE) test-burhan-kvm-native-probe
 test-universal:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_universal.py
 test-burhan:
@@ -62,7 +63,7 @@ test-ecosystem:
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf-linux-device-evidence build/tayf-native-guest build/tayf-kvm-board build/tayf-native-pid1 build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
+	rm -f build/tayf-kvm-probe-generator build/tayf-kvm-probe-arm64 build/tayf-linux-device-evidence build/tayf-native-guest build/tayf-kvm-board build/tayf-native-pid1 build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5: build/tayf-ethos build/tayf-ptx
@@ -439,3 +440,27 @@ build/tayf-linux-device-evidence: أصلي/بوابة-دليل-أجهزة-لين
 	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
 	"$$seed" أصلي/بوابة-دليل-أجهزة-لينكس.برهان -o "$$dir/tayf-linux-device-evidence"; \
 	mv -- "$$dir/tayf-linux-device-evidence" "$@"
+
+
+# Native ARM64 KVM capability probe; the legacy C path remains until
+# the positive physical-hardware qualification succeeds.
+build/tayf-kvm-probe-generator: أصلي/مسبار-كي-في-إم.برهان أصلي/مجمع-ضيف-لينكس.برهان أصلي/قطاع-ضيف-لينكس.برهان | build
+	@test -n "$(BURHAN_SEED)" || { echo "Set BURHAN_SEED to the pinned seed" >&2; exit 1; }
+	@set -eu; seed="$$(realpath "$(BURHAN_SEED)")"; dir="$$(mktemp -d build/.kvm-probe-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	printf '%s  %s\n' 7e4fe44abf58e076ca79aa401ce1a31a9b004fbd344bd549a0181b23d77c63ea "$$seed" | sha256sum -c -; \
+	"$$seed" أصلي/مسبار-كي-في-إم.برهان -o "$$dir/generator"; \
+	mv -- "$$dir/generator" "$@"
+
+build/tayf-kvm-probe-arm64: build/tayf-kvm-probe-generator
+	@set -eu; dir="$$(mktemp -d build/.kvm-elf-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	./build/tayf-kvm-probe-generator hardware "$$dir/probe"; \
+	mv -- "$$dir/probe" "$@"
+
+.PHONY: test-burhan-kvm-native-probe
+test-burhan-kvm-native-probe: build/tayf-kvm-probe-generator build/tayf-kvm-probe-arm64
+	@set -eu; dir="$$(mktemp -d build/.kvm-test-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/kvm_native_probe_gate.py generate --generator build/tayf-kvm-probe-generator --out "$$dir"; \
+	cmp build/tayf-kvm-probe-arm64 "$$dir/hardware"
