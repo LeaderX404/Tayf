@@ -39,14 +39,14 @@ def fingerprint(root):
     h = hashlib.sha256()
     paths = sorted(Path(root).glob("universal/*.py"))
     paths += [Path(root) / "tools" / x for x in
-              ("linux_native.py", "native_guest.py", "make_initramfs.py", "linux_burhan.py")]
+              ("linux_native.py", "native_guest.py", "make_initramfs.py", "linux_burhan.py", "native_device_evidence.py")]
     # The boot planner now executes native code. Bind both the compiled worker
     # and its source to checkpoint identity, not merely the Python transport.
     paths += [Path(root) / "أصلي" / x for x in
               ("شجرة-أجهزة-لينكس.برهان", "خطة-إقلاع-لينكس.برهان",
                "تشغيل-خطة-لينكس.برهان", "نقل-سداسي.برهان",
-               "أرشيف-إقلاع.برهان", "تشغيل-أرشيف-إقلاع.برهان", "بوابة-دليل-لينكس.برهان")]
-    paths += [Path(root) / "build" / x for x in ("tayf-linux-plan", "tayf-initramfs", "tayf-linux-evidence")]
+               "أرشيف-إقلاع.برهان", "تشغيل-أرشيف-إقلاع.برهان", "بوابة-دليل-لينكس.برهان", "بوابة-دليل-أجهزة-لينكس.برهان", "قطاع-ضيف-لينكس.برهان")]
+    paths += [Path(root) / "build" / x for x in ("tayf-linux-plan", "tayf-initramfs", "tayf-linux-evidence", "tayf-linux-device-evidence")]
     for p in paths:
         h.update(str(p.relative_to(root)).encode() + b"\0" + hashlib.sha256(p.read_bytes()).digest())
     return h.hexdigest()

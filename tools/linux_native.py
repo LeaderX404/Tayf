@@ -3,7 +3,8 @@ import argparse,hashlib,json,secrets,sys
 from pathlib import Path
 from universal.native_boot import prepare,run
 from tools.make_initramfs import build
-from tools.native_guest import build as pid1,initial_disk,written_sector,frame
+from tools.native_guest import build as pid1,initial_disk,frame
+from tools.native_device_evidence import prove
 from universal.virtio_net import Net
 from universal.native_checkpoint import fingerprint,read_checkpoint,write_checkpoint
 def main():
@@ -63,14 +64,16 @@ def main():
         result.update(run(m,a.arch,require_marker=mark.encode(),pid1_marker=b"TAYF_DEVICE_STAGE mount" if a.devices else mark.encode(),progress=progress if a.progress else None,service=service if a.devices else None,
                           resume=resume,checkpoint=save,checkpoint_interval=a.checkpoint_every))
         if a.devices:
-            expected=initial_disk()[:512]+written_sector()+initial_disk()[1024:]
-            proof={"disk_match":m.block.disk==expected,"disk_sha256":hashlib.sha256(m.block.disk).hexdigest(),"read_ops":m.block.total_reads,"write_ops":m.block.total_writes,"flush_ops":m.block.total_flushes,"peer_matches":matches,"net_tx":m.net.total_tx,"net_rx":m.net.total_rx}
+            counters={"read_ops":m.block.total_reads,"write_ops":m.block.total_writes,"flush_ops":m.block.total_flushes,"peer_matches":matches,"net_tx":m.net.total_tx,"net_rx":m.net.total_rx}
+            disk=bytes(m.block.disk)
+            observed=prove(disk,counters)
+            proof={"disk_match":observed["disk_match"],"disk_sha256":hashlib.sha256(disk).hexdigest(),**counters}
             result["device_proof"]=proof
-            if not(proof["disk_match"] and proof["read_ops"]>=2 and proof["write_ops"]>=1 and proof["flush_ops"]>=1 and matches>=1 and proof["net_tx"]>=1 and proof["net_rx"]>=1):
+            if not observed["accepted"]:
                 result.update(status="failed",reason=result.get("reason") or "independent device proof incomplete")
         (a.out/"serial.log").write_bytes(m.uart.output)
         if result["status"]=="pass":rc=0
-    except (ValueError,OSError) as e:result["reason"]=str(e)
+    except (ValueError,OSError) as e:result.update(status="failed",reason=str(e))
     finally:
         (a.out/"receipt.json").write_text(json.dumps(result,sort_keys=True)+"\n")
         print(json.dumps(result,sort_keys=True))
