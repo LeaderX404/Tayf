@@ -1,5 +1,6 @@
 from pathlib import Path
 import struct
+import os
 import subprocess
 import sys
 import tempfile
@@ -90,6 +91,23 @@ class Board(unittest.TestCase):
 
     def test_wrong_image_never_creates_output(self):
         self.image.write_bytes(header(magic=0))
+        self.assertNotEqual(self.generate().returncode, 0)
+        self.assertFalse(self.out.exists())
+
+    def test_missing_planner_never_falls_back_to_c(self):
+        p = self.generate("--planner", self.out.parent / "missing-planner")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertFalse(self.out.exists())
+
+    def test_invalid_inputs_fail_closed(self):
+        self.initrd.write_bytes(b"")
+        self.assertNotEqual(self.generate("--initrd", self.initrd).returncode, 0)
+        self.assertFalse(self.out.exists())
+        self.image.write_bytes(bytes(63))
+        self.assertNotEqual(self.generate().returncode, 0)
+        self.assertFalse(self.out.exists())
+        self.image.unlink()
+        os.mkfifo(self.image)
         self.assertNotEqual(self.generate().returncode, 0)
         self.assertFalse(self.out.exists())
 

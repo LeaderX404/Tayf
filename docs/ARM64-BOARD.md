@@ -2,12 +2,12 @@
 
 ```sh
 make test BURHAN_SEED=/path/to/pinned/seed
-make build/tayf build/tayf-kvm-board BURHAN_SEED=/path/to/pinned/seed
+make build/tayf-kvm-board build/tayf-kvm-plan build/tayf BURHAN_SEED=/path/to/pinned/seed
 python3 tools/make_board.py --image Image --initrd initramfs.cpio --out board.dtb
 ./build/tayf stage Image board.dtb initramfs.cpio
 ```
 
-يمكن حذف `--initrd` والوسيطة المقابلة. تولّد `أصلي/لوحة-كي-في-إم.برهان` شجرة DTB v17 كاملة دون QEMU أو dtc؛ بايثون ينقل العناوين ويستدعي العامل الأصلي فقط وتتحقق من الصور المحلية باستخدام `tayf plan`. عند وجود initrd، تُثبت عناوينه الفعلية في `/chosen` وتُعاد مقارنة الخطة قبل نشر الملف. لا تستبدل الأداة ملف خرج موجودًا. حُسبت عناوين بدء الإقلاع وفق [بروتوكول Linux ARM64](https://docs.kernel.org/arch/arm64/booting.html).
+يمكن حذف `--initrd` والوسيطة المقابلة. تولّد `أصلي/لوحة-كي-في-إم.برهان` شجرة DTB v17 كاملة دون QEMU أو dtc؛ بايثون ينقل العناوين ويستدعي العامل الأصلي فقط وتنقل رأسي Image وDTB وأحجام الملفات إلى `build/tayf-kvm-plan` المكتوب ببرهان، دون استدعاء مخطط C. الخيار `--planner` يحدد عامل برهان بديلًا؛ أزيل الخيار القديم `--tayf` من مولّد اللوحة. ولتشغيل `tayf stage` يبقى بناء المضيف C مطلوبًا. عند وجود initrd، تُثبت عناوينه الفعلية في `/chosen` وتُعاد مقارنة الخطة قبل نشر الملف. لا تستبدل الأداة ملف خرج موجودًا. حُسبت عناوين بدء الإقلاع وفق [بروتوكول Linux ARM64](https://docs.kernel.org/arch/arm64/booting.html).
 
 | العنصر الموصوف | العقد المتفق عليه للربط المقبل |
 | --- | --- |
