@@ -23,7 +23,9 @@ class NativeCheckpoint(unittest.TestCase):
         before = fingerprint(root)
         original = Path.read_bytes
         for changed in ("build/tayf-linux-evidence", "أصلي/بوابة-دليل-لينكس.برهان",
-                        "tools/linux_burhan.py"):
+                        "tools/linux_burhan.py","build/tayf-linux-device-evidence",
+                        "أصلي/بوابة-دليل-أجهزة-لينكس.برهان","أصلي/قطاع-ضيف-لينكس.برهان",
+                        "tools/native_device_evidence.py"):
             def modified(path):
                 return original(path) + (b"changed" if path == root / changed else b"")
             with patch.object(Path,"read_bytes",modified):
