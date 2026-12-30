@@ -6,6 +6,7 @@ on:
       - 'أصلي/**'
       - 'tests/arm64_worker_gate.py'
       - 'tests/kvm_native_probe_gate.py'
+      - 'tests/kvm_native_smoke_gate.py'
       - '.github/workflows/arm64-qualification.yml'
       - 'Makefile'
   push:
@@ -14,6 +15,7 @@ on:
       - 'أصلي/**'
       - 'tests/arm64_worker_gate.py'
       - 'tests/kvm_native_probe_gate.py'
+      - 'tests/kvm_native_smoke_gate.py'
       - '.github/workflows/arm64-qualification.yml'
       - 'Makefile'
   workflow_dispatch:
@@ -64,10 +66,12 @@ jobs:
           done
           make build/tayf-kvm-plan build/tayf-kvm-board BURHAN_SEED="$seed"
           python3 tests/arm64_worker_gate.py generate --bin "$PWD/build" --expected "$payload/expected.json"
-          make build/tayf-kvm-probe-generator build/tayf-kvm-probe-arm64 BURHAN_SEED="$seed"
+          make build/tayf-kvm-probe-generator build/tayf-kvm-probe-arm64 build/tayf-kvm-smoke-arm64 BURHAN_SEED="$seed"
           PYTHONPATH=.:tests python3 tests/kvm_native_probe_gate.py generate --generator "$PWD/build/tayf-kvm-probe-generator" --out "$payload/kvm-probe"
           cmp build/tayf-kvm-probe-arm64 "$payload/kvm-probe/hardware"
-          (cd "$payload"; sha256sum arm-probe arm-compiler tayf-kvm-plan tayf-kvm-board expected.json kvm-probe/{hardware,null,missing} > SHA256SUMS)
+          PYTHONPATH=.:tests python3 tests/kvm_native_smoke_gate.py generate --generator "$PWD/build/tayf-kvm-probe-generator" --out "$payload/kvm-probe"
+          cmp build/tayf-kvm-smoke-arm64 "$payload/kvm-probe/smoke"
+          (cd "$payload"; sha256sum arm-probe arm-compiler tayf-kvm-plan tayf-kvm-board expected.json kvm-probe/{hardware,null,missing,smoke} > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: tayf-arm-workers
@@ -113,11 +117,13 @@ jobs:
         run: |
           payload="$PWD/build/arm-payload"
           native="$PWD/build/arm-native"
-          chmod u+x "$payload"/kvm-probe/{hardware,null,missing}
+          chmod u+x "$payload"/kvm-probe/{hardware,null,missing,smoke}
           PYTHONPATH=.:tests python3 tests/kvm_native_probe_gate.py native --out "$payload/kvm-probe"
+          PYTHONPATH=.:tests python3 tests/kvm_native_smoke_gate.py native --out "$payload/kvm-probe"
           "$payload/arm-compiler" أصلي/مسبار-كي-في-إم.برهان -o "$native/kvm-generator"
           PYTHONPATH=.:tests python3 tests/kvm_native_probe_gate.py generate --generator "$native/kvm-generator" --out "$native/kvm-probe"
-          for f in hardware null missing; do
+          PYTHONPATH=.:tests python3 tests/kvm_native_smoke_gate.py generate --generator "$native/kvm-generator" --out "$native/kvm-probe"
+          for f in hardware null missing smoke; do
             cmp "$payload/kvm-probe/$f" "$native/kvm-probe/$f"
           done
       - name: Record KVM host availability separately from worker qualification

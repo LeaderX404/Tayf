@@ -35,6 +35,7 @@ test: build/tayf-kvm-board build/tayf-kvm-plan build/tayf-initramfs build/tayf b
 	$(MAKE) test-native
 	$(MAKE) test-closure-plumbing
 	$(MAKE) test-burhan-kvm-native-probe
+	$(MAKE) test-burhan-kvm-native-smoke
 test-universal:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_universal.py
 test-burhan:
@@ -63,7 +64,7 @@ test-ecosystem:
 test-arm64: test
 	sh tests/test_arm64.sh
 clean:
-	rm -f build/tayf-kvm-probe-generator build/tayf-kvm-probe-arm64 build/tayf-linux-device-evidence build/tayf-native-guest build/tayf-kvm-board build/tayf-native-pid1 build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
+	rm -f build/tayf-kvm-smoke-arm64 build/tayf-kvm-probe-generator build/tayf-kvm-probe-arm64 build/tayf-linux-device-evidence build/tayf-native-guest build/tayf-kvm-board build/tayf-native-pid1 build/tayf build/tayf-rv32 build/tayf-rv64 build/tayf-rv64-linux build/tayf-gemv build/tayf-kvm-plan build/tayf-simt build/tayf-ethos build/tayf-q1 build/tayf-ptx build/tayf-linux-plan build/tayf-initramfs build/tayf-linux-evidence build/tayf-arm64 build/tayf-arm64-linux build/tayf-x86-boot build/tayf-x86-pm build/tayf-x86-live build/test-guest build/test-stage build/test-uart build/test-linux-image-load build/arm64-init build/arm64-init.o
 
 .PHONY: test-u5 test-k2 test-live
 test-u5: build/tayf-ethos build/tayf-ptx
@@ -464,3 +465,18 @@ test-burhan-kvm-native-probe: build/tayf-kvm-probe-generator build/tayf-kvm-prob
 	trap 'rm -rf -- "$$dir"' EXIT; \
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/kvm_native_probe_gate.py generate --generator build/tayf-kvm-probe-generator --out "$$dir"; \
 	cmp build/tayf-kvm-probe-arm64 "$$dir/hardware"
+
+
+# Native smoke candidate: KVM_RUN and MMIO marker, not a Linux boot claim.
+build/tayf-kvm-smoke-arm64: build/tayf-kvm-probe-generator
+	@set -eu; dir="$$(mktemp -d build/.kvm-smoke-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	./build/tayf-kvm-probe-generator smoke "$$dir/smoke"; \
+	mv -- "$$dir/smoke" "$@"
+
+.PHONY: test-burhan-kvm-native-smoke
+test-burhan-kvm-native-smoke: build/tayf-kvm-smoke-arm64
+	@set -eu; dir="$$(mktemp -d build/.kvm-smoke-test-XXXXXXXX)"; \
+	trap 'rm -rf -- "$$dir"' EXIT; \
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:tests python3 tests/kvm_native_smoke_gate.py generate --generator build/tayf-kvm-probe-generator --out "$$dir"; \
+	cmp build/tayf-kvm-smoke-arm64 "$$dir/smoke"
