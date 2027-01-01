@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: LeaderX404/Burhan
-          ref: 7d1605676e9e89f6ae1cc2ae2bdab2fb52b27376
+          ref: 610695f3ad35ca15e3ad61df5f88a64665f80526
           path: build/burhan-pinned
           persist-credentials: false
       - name: Build ARM64 workers using the actual Burhan cross compiler
