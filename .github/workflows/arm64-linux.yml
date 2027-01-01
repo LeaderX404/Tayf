@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: LeaderX404/Burhan
-          ref: 7d1605676e9e89f6ae1cc2ae2bdab2fb52b27376
+          ref: 610695f3ad35ca15e3ad61df5f88a64665f80526
           path: build/burhan-pinned
           persist-credentials: false
       - name: Build ARM64 workers using the actual Burhan cross compiler
@@ -67,6 +67,7 @@ jobs:
           "$d/cross" أصلي/تشغيل-ملفات-عتاد.برهان -o "$payload/tayf-plan-files"
           "$d/cross" أصلي/تشغيل-تهيئة-عتاد.برهان -o "$payload/tayf-stage-files"
           "$d/cross" أصلي/اختبار-تهيئة-عتاد.برهان -o "$payload/test-stage-files"
+          "$d/cross" أصلي/تشغيل-آلة-عتاد.برهان -o "$payload/tayf-kvm-session"
           "$d/cross" "$d/cross.برهان" -o "$payload/arm-compiler"
           for f in "$payload"/*; do
             LC_ALL=C readelf -h "$f" | grep -E 'Machine:.*AArch64'
@@ -103,6 +104,31 @@ jobs:
           PYTHONPATH="$PWD:$PWD/tests" python3 tests/burhan_file_archive.py --worker build/tayf-initramfs-file
           PYTHONPATH="$PWD:$PWD/tests" python3 tests/burhan_guest_binary.py --worker build/tayf-guest-binary
           PYTHONPATH="$PWD:$PWD/tests" python3 tests/burhan_binary_chain.py --bin build
+      - name: Stage a fixed board and prepare a real KVM VM only if available
+        shell: bash
+        run: |
+          set -eu
+          d="$RUNNER_TEMP/kvm-session"
+          mkdir -p "$d"
+          # A header-only synthetic Image, not executable guest code.
+          dd if=/dev/zero of="$d/Image" bs=64 count=1 status=none
+          printf '\000\000\010\000' | dd of="$d/Image" bs=1 seek=8 conv=notrunc status=none
+          printf '\000\000\060\000' | dd of="$d/Image" bs=1 seek=16 conv=notrunc status=none
+          printf '\002' | dd of="$d/Image" bs=1 seek=24 conv=notrunc status=none
+          printf 'ARMd' | dd of="$d/Image" bs=1 seek=56 conv=notrunc status=none
+          build/tayf-board-files "$d/Image" > "$d/board.dtb"
+          if build/tayf-kvm-session wrong "$d/Image" "$d/board.dtb" > "$d/out" 2>"$d/err"; then exit 1; fi
+          grep -F 'prepare|run' "$d/err"
+          test ! -s "$d/out"
+          if test -r /dev/kvm && test -w /dev/kvm; then
+            timeout 30 build/tayf-kvm-session prepare "$d/Image" "$d/board.dtb" | grep -Fx TAYF_KVM_PREPARED
+            echo 'TAYF_KVM=prepared; no guest execution'
+          else
+            if timeout 30 build/tayf-kvm-session prepare "$d/Image" "$d/board.dtb" > "$d/out" 2>"$d/err"; then exit 1; fi
+            grep -F 'KVM unavailable; no VM created' "$d/err"
+            test ! -s "$d/out"
+            echo 'TAYF_KVM=not tested on hardware; absence safely reported'
+          fi
       - name: Rebuild and compare all Linux worker ELFs on ARM64
         shell: bash
         run: |
@@ -120,7 +146,8 @@ jobs:
           build/arm-compiler أصلي/تشغيل-ملفات-عتاد.برهان -o "build/rebuilt/tayf-plan-files"
           build/arm-compiler أصلي/تشغيل-تهيئة-عتاد.برهان -o "build/rebuilt/tayf-stage-files"
           build/arm-compiler أصلي/اختبار-تهيئة-عتاد.برهان -o "build/rebuilt/test-stage-files"
+          build/arm-compiler أصلي/تشغيل-آلة-عتاد.برهان -o "build/rebuilt/tayf-kvm-session"
           for f in build/rebuilt/*; do
             cmp "$f" "build/$(basename "$f")"
           done
-          echo 'TAYF_ARM64_LINUX_SELF_HOSTED=13/13 byte-identical ELF outputs'
+          echo 'TAYF_ARM64_LINUX_SELF_HOSTED=14/14 byte-identical ELF outputs'
