@@ -28,3 +28,32 @@ jobs:
         run: |
           export BURHAN_SEED="$PWD/build/burhan-pinned/لينكس/إكس86_64/بذرة1"
           make test test-burhan-native-guest test-burhan-kvm-board test-burhan-native-pid1 test-burhan-gemv test-burhan-rv-linux test-burhan-kvm-plan test-burhan-simt test-burhan-arm-linux-mmu test-burhan-ethos test-burhan-q1 test-burhan-ptx test-burhan-linux-plan test-burhan-arm-linux-control test-burhan-initramfs test-burhan-arm-linux-atomic test-burhan-arm-linux-alu test-burhan-linux-launcher test-burhan-linux-evidence test-burhan-linux-load-diagnostic test-burhan-file-plan test-burhan-file-stage test-burhan-file-archive test-burhan-file-board test-burhan-guest-binary
+      - name: Execute direct ARM64 image through software emulator on x86-64
+        shell: bash
+        run: |
+          seed="$PWD/build/burhan-pinned/لينكس/إكس86_64/بذرة1"
+          "$seed" "$PWD/أصلي/تشغيل-صورة-محاكاة-آرم.برهان" -o "$PWD/build/tayf-arm-image"
+          "$seed" "$PWD/أصلي/اختبار-صورة-محاكاة-آرم.برهان" -o "$PWD/build/tayf-arm-fixture"
+          set -eu
+          d="$RUNNER_TEMP/soft-arm"
+          mkdir -p "$d"
+          printf I > "$d/initrd"
+          printf X > "$d/bad-initrd"
+          for mode in good bad loop; do
+            build/tayf-arm-fixture "$mode" > "$d/$mode.Image"
+          done
+          timeout 30 build/tayf-arm-image "$d/good.Image" "$d/initrd" 400 > "$d/out"
+          printf 'TAYF_SOFTWARE_BOOT\n' | cmp - "$d/out"
+          for mode in bad loop; do
+            if timeout 30 build/tayf-arm-image "$d/$mode.Image" "$d/initrd" 8 > "$d/out" 2>"$d/err"; then exit 1; fi
+            test ! -s "$d/out"
+            if test "$mode" = bad; then grep -F 'unsupported-or-trap' "$d/err"; else grep -F 'step-budget steps=8' "$d/err"; fi
+          done
+          if timeout 30 build/tayf-arm-image "$d/good.Image" "$d/bad-initrd" 400 > "$d/out" 2>"$d/err"; then exit 1; fi
+          test ! -s "$d/out"
+          grep -F 'unsupported-or-trap' "$d/err"
+          printf bad > "$d/malformed"
+          if timeout 30 build/tayf-arm-image "$d/malformed" "$d/initrd" 400 > "$d/out" 2>"$d/err"; then exit 1; fi
+          test ! -s "$d/out"
+          grep -F 'Linux Image header' "$d/err"
+          echo 'TAYF_SOFTWARE_ARM=executed image fixture, DTB/initrd checks, UART, PSCI; no KVM or Linux boot claim'
