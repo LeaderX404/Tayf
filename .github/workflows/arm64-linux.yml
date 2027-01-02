@@ -68,6 +68,8 @@ jobs:
           "$d/cross" أصلي/تشغيل-تهيئة-عتاد.برهان -o "$payload/tayf-stage-files"
           "$d/cross" أصلي/اختبار-تهيئة-عتاد.برهان -o "$payload/test-stage-files"
           "$d/cross" أصلي/تشغيل-آلة-عتاد.برهان -o "$payload/tayf-kvm-session"
+          "$d/cross" أصلي/تشغيل-صورة-محاكاة-آرم.برهان -o "$payload/tayf-arm-image"
+          "$d/cross" أصلي/اختبار-صورة-محاكاة-آرم.برهان -o "$payload/tayf-arm-fixture"
           "$d/cross" "$d/cross.برهان" -o "$payload/arm-compiler"
           for f in "$payload"/*; do
             LC_ALL=C readelf -h "$f" | grep -E 'Machine:.*AArch64'
@@ -129,6 +131,32 @@ jobs:
             test ! -s "$d/out"
             echo 'TAYF_KVM=not tested on hardware; absence safely reported'
           fi
+      - name: Execute the ARM64 software board without KVM
+        shell: bash
+        run: |
+          set -eu
+          d="$RUNNER_TEMP/soft-arm"
+          mkdir -p "$d"
+          printf I > "$d/initrd"
+          printf X > "$d/bad-initrd"
+          for mode in good bad loop; do
+            build/tayf-arm-fixture "$mode" > "$d/$mode.Image"
+          done
+          timeout 30 build/tayf-arm-image "$d/good.Image" "$d/initrd" 400 > "$d/out"
+          printf 'TAYF_SOFTWARE_BOOT\n' | cmp - "$d/out"
+          for mode in bad loop; do
+            if timeout 30 build/tayf-arm-image "$d/$mode.Image" "$d/initrd" 8 > "$d/out" 2>"$d/err"; then exit 1; fi
+            test ! -s "$d/out"
+            if test "$mode" = bad; then grep -F 'unsupported-or-trap' "$d/err"; else grep -F 'step-budget steps=8' "$d/err"; fi
+          done
+          if timeout 30 build/tayf-arm-image "$d/good.Image" "$d/bad-initrd" 400 > "$d/out" 2>"$d/err"; then exit 1; fi
+          test ! -s "$d/out"
+          grep -F 'unsupported-or-trap' "$d/err"
+          printf bad > "$d/malformed"
+          if timeout 30 build/tayf-arm-image "$d/malformed" "$d/initrd" 400 > "$d/out" 2>"$d/err"; then exit 1; fi
+          test ! -s "$d/out"
+          grep -F 'Linux Image header' "$d/err"
+          echo 'TAYF_SOFTWARE_ARM=executed image fixture, DTB/initrd checks, UART, PSCI; no KVM or Linux boot claim'
       - name: Rebuild and compare all Linux worker ELFs on ARM64
         shell: bash
         run: |
@@ -147,7 +175,9 @@ jobs:
           build/arm-compiler أصلي/تشغيل-تهيئة-عتاد.برهان -o "build/rebuilt/tayf-stage-files"
           build/arm-compiler أصلي/اختبار-تهيئة-عتاد.برهان -o "build/rebuilt/test-stage-files"
           build/arm-compiler أصلي/تشغيل-آلة-عتاد.برهان -o "build/rebuilt/tayf-kvm-session"
+          build/arm-compiler أصلي/تشغيل-صورة-محاكاة-آرم.برهان -o "build/rebuilt/tayf-arm-image"
+          build/arm-compiler أصلي/اختبار-صورة-محاكاة-آرم.برهان -o "build/rebuilt/tayf-arm-fixture"
           for f in build/rebuilt/*; do
             cmp "$f" "build/$(basename "$f")"
           done
-          echo 'TAYF_ARM64_LINUX_SELF_HOSTED=14/14 byte-identical ELF outputs'
+          echo 'TAYF_ARM64_LINUX_SELF_HOSTED=16/16 byte-identical ELF outputs'
