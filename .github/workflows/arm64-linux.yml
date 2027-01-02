@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: LeaderX404/Burhan
-          ref: 686db6ab702b26262fede26d48b95f8b79c87d4e
+          ref: 891bed53ace9eff4d7dac6a07adb9070130411ba
           path: build/burhan-pinned
           persist-credentials: false
       - name: Build ARM64 workers using the actual Burhan cross compiler
@@ -44,7 +44,7 @@ jobs:
           d="$PWD/build/arm-cross"
           payload="$PWD/build/arm-payload"
           mkdir -p "$d" "$payload"
-          printf '%s  %s\n' 13d1c410db9c77c4729f72208f9ea3fb4648cc84b07f8b770d8327bb7d392dc3 "$seed" | sha256sum -c -
+          printf '%s  %s\n' ada79f4f49daad3d2c17419cf78c0f7ed1fde8f867f3483248553f9dc2fd596f "$seed" | sha256sum -c -
           for part in نواة تشغيل بذرة; do
             "$seed" "$root/لينكس/آرم64/ربط_$part.برهان" -o "$d/link-$part"
           done
@@ -61,6 +61,9 @@ jobs:
           "$d/cross" أصلي/مسبار-أجهزة-لينكس.برهان -o "$payload/tayf-native-guest"
           "$d/cross" أصلي/بوابة-دليل-لينكس.برهان -o "$payload/tayf-linux-evidence"
           "$d/cross" أصلي/اختبار-تحميل-صورة-لينكس.برهان -o "$payload/test-linux-image-load"
+          "$d/cross" أصلي/تشغيل-ملفات-عتاد.برهان -o "$payload/tayf-plan-files"
+          "$d/cross" أصلي/تشغيل-تهيئة-عتاد.برهان -o "$payload/tayf-stage-files"
+          "$d/cross" أصلي/اختبار-تهيئة-عتاد.برهان -o "$payload/test-stage-files"
           "$d/cross" "$d/cross.برهان" -o "$payload/arm-compiler"
           for f in "$payload"/*; do
             LC_ALL=C readelf -h "$f" | grep -E 'Machine:.*AArch64'
@@ -89,10 +92,11 @@ jobs:
         run: |
           test "$(uname -m)" = aarch64
           (cd build; sha256sum -c SHA256SUMS)
-          chmod u+x build/tayf-* build/test-linux-image-load build/arm-compiler
+          chmod u+x build/tayf-* build/test-linux-image-load build/test-stage-files build/arm-compiler
           PYTHONPATH="$PWD:$PWD/tests" python3 tests/burhan_linux_launcher.py
           python3 tests/burhan_linux_load.py
           python3 tests/arm64_linux_worker_gate.py
+          PYTHONPATH="$PWD:$PWD/tests" python3 tests/arm64_file_stage_gate.py
       - name: Rebuild and compare all Linux worker ELFs on ARM64
         shell: bash
         run: |
@@ -104,7 +108,10 @@ jobs:
           build/arm-compiler أصلي/مسبار-أجهزة-لينكس.برهان -o "build/rebuilt/tayf-native-guest"
           build/arm-compiler أصلي/بوابة-دليل-لينكس.برهان -o "build/rebuilt/tayf-linux-evidence"
           build/arm-compiler أصلي/اختبار-تحميل-صورة-لينكس.برهان -o "build/rebuilt/test-linux-image-load"
+          build/arm-compiler أصلي/تشغيل-ملفات-عتاد.برهان -o "build/rebuilt/tayf-plan-files"
+          build/arm-compiler أصلي/تشغيل-تهيئة-عتاد.برهان -o "build/rebuilt/tayf-stage-files"
+          build/arm-compiler أصلي/اختبار-تهيئة-عتاد.برهان -o "build/rebuilt/test-stage-files"
           for f in build/rebuilt/*; do
             cmp "$f" "build/$(basename "$f")"
           done
-          echo 'TAYF_ARM64_LINUX_SELF_HOSTED=7/7 byte-identical ELF outputs'
+          echo 'TAYF_ARM64_LINUX_SELF_HOSTED=10/10 byte-identical ELF outputs'
